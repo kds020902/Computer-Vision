@@ -1,7 +1,7 @@
 제품 사진 배경 제거기 — 실행 방법
 
 [가장 쉬운 방법] 배포 주소를 브라우저(Chrome, Edge, Firefox 최신판)로 엽니다.
-  배포 주소: [Firebase 배포 후 기입]
+  배포 주소: https://matsul.web.app
 
 [직접 실행] Node.js 20 이상이 필요합니다 (확인한 버전: 22.23.4).
   1) 명령 창에서 source 폴더로 이동

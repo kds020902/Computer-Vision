@@ -25,7 +25,8 @@
 
 - 사용자가 03:45 UTC에 `Deploy product-bg-remover to Firebase Hosting` 워크플로를 실행했고 성공했다. 배포 대상은 **`https://matsul.web.app`**, 배포 커밋은 **68c95f7(검토 반영 전)**이다.
 - 라이브 확인: `/` 200(제목 "제품 사진 배경 제거기"), `/vendor/opencv/opencv.js` 200 text/javascript, SHA-256 일치, 없는 파일 404. 새 e2e를 라이브에 돌리면 앞 3개(런타임·ROI·GrabCut)는 통과하고 4번째(새 JSON 형식)에서 멈춘다. 옛 빌드이므로 예상된 결과다(`evidence/e2e-result-live-matsul-68c95f7.json`).
-- **확인 필요**: `matsul`은 이 과제를 위해 새로 만든 프로젝트가 아닌, 기존 프로젝트일 가능성이 있다(Codex 검토에도 이전 저장소의 `FIREBASE_SERVICE_ACCOUNT_MATSUL` 언급). 그렇다면 기존 사이트가 이 앱으로 바뀌었다. Firebase 콘솔 → Hosting → 출시 기록에서 되돌릴 수 있다. 사용자 확인 전에는 재배포하지 않는다.
+- 사용자가 matsul을 이 과제에 써도 된다고 확인(2026-11-18). Claude가 같은 워크플로를 실행해 **커밋 afe7bd8(검토 반영본)을 재배포**했다(run 44237293909, 성공).
+- 재배포 후 확인: `/`에 키보드 ROI 입력 포함(새 버전), opencv.js SHA-256 63366510… 일치, 없는 파일 404, **`BASE_URL=https://matsul.web.app npm run e2e` 31/31 통과**, 외부 요청 0건(`evidence/e2e-result-live-matsul.json`).
 
 ## 요약
 
@@ -35,7 +36,7 @@
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **에뮬레이터 완료, 실제 배포는 검토 반영 전 버전(68c95f7)이 matsul.web.app에 있음** | 위 "Firebase 배포 상태" |
+| P4 통합·배포 | **완료: https://matsul.web.app (afe7bd8), 라이브 e2e 31/31** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 
@@ -108,11 +109,10 @@
 
 ## 사용자 행동이 필요한 것
 
-1. **Firebase 대상 확인 후 재배포**: matsul이 이 과제용으로 써도 되는 프로젝트인지 확인. 맞으면 GitHub Actions에서 같은 워크플로를 다시 실행(검토 반영본 배포). 아니면 새 프로젝트를 만들어 variable `FIREBASE_PROJECT_ID`와 secret `FIREBASE_SERVICE_ACCOUNT`를 바꾸고, matsul은 콘솔의 출시 기록에서 되돌림. 서비스 계정 키는 채팅·문서에 붙여넣지 않는다.
-2. 보고서·제출 ZIP의 **학번·이름** 입력: `python scripts/make_submission.py --student-id <학번> --name <이름> --video <영상경로>`.
-3. **본인 얼굴이 나오는 5~10분 시연 영상** 녹화(대본: `docs/PRESENTATION_SCRIPT.md`).
-4. 보고서의 생성형 AI 사용 내역 표 확인·수정, 배포 URL 기입.
-5. LMS 실제 제출 위치 확인 후 2026-11-24(화) 23:55까지 제출.
+1. 보고서·제출 ZIP의 **학번·이름** 입력: `python scripts/make_submission.py --student-id <학번> --name <이름> --video <영상경로>`.
+2. **본인 얼굴이 나오는 5~10분 시연 영상** 녹화(대본: `docs/PRESENTATION_SCRIPT.md`, 앱 주소 https://matsul.web.app).
+3. 보고서의 생성형 AI 사용 내역 표 확인·수정.
+4. LMS 실제 제출 위치 확인 후 2026-11-24(화) 23:55까지 제출.
 
 ## 다음 작업 (선택)
 

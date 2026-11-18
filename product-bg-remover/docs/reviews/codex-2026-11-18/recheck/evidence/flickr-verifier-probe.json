@@ -1,0 +1,17 @@
+{
+  "offline_fixture": true,
+  "result": {
+    "fixture": {
+      "photo_id": "12345",
+      "coco_license": "CC BY 2.0",
+      "checked_at": "2026-11-18",
+      "page": "https://www.flickr.com/photos/example/12345",
+      "title": "Fixture",
+      "author": null,
+      "author_url": null,
+      "license_on_page": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+      "status": "verified"
+    }
+  },
+  "problem": "Recorded BY vs page BY-NC-ND mismatch, missing author, yet status=verified. This is not a finding about any actual Flickr photo."
+}

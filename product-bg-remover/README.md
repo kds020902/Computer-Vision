@@ -18,9 +18,9 @@ npx vite preview     # http://localhost:4173
 
 | 명령 | 내용 |
 | --- | --- |
-| `npm test` | 단위 테스트 15개 (라벨·좌표·ROI·합성·파일 검사) |
+| `npm test` | 단위 테스트 16개 (라벨·좌표·ROI·합성·파일 검사·라벨 해시) |
 | `node scripts/p0_grabcut_check.mjs` | Worker에서 `cv.grabCut` 실제 호출 검사 → `evidence/p0-grabcut-check.json` |
-| `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 23개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
+| `npx playwright install chromium` 후 `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 33개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
 | `node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3` | 실사 20장 평가 실행 |
 | `python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-real/metrics` | IoU·F1·처리 시간 집계 |
 

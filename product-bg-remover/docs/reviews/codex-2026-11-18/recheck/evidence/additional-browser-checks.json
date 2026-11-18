@@ -1,0 +1,27 @@
+{
+  "when": "2026-11-18T05:07:56.251Z",
+  "results": [
+    {
+      "case": "PNG save A, select B before encoding completes",
+      "filename": "portrait_transparent.png",
+      "imageAtSave": "synthetic-simple 480x360",
+      "imageAtDownload": {
+        "name": "portrait.png",
+        "width": 600,
+        "height": 1000
+      },
+      "bug": true
+    },
+    {
+      "case": "Transparent PNG save, switch to solid before encoding completes",
+      "filename": "synthetic-simple_solid-00ff00.png",
+      "bug": true
+    },
+    {
+      "case": "Mask PNG save A, select B before encoding completes",
+      "filename": "portrait_mask.png",
+      "bug": true
+    }
+  ],
+  "errors": []
+}

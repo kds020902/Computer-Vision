@@ -1,0 +1,10 @@
+{
+  "method": "Minimal layout reproduction from make_submission.py source inclusion rule; report conversion and full ZIP generation were not run",
+  "source_includes_evaluation": false,
+  "actual_manifest": "evaluation/manifest.csv",
+  "documented_cwd": "source",
+  "documented_manifest_resolves_to": "source/evaluation/manifest.csv",
+  "documented_command_returncode": 2,
+  "stderr": "Evaluation failed: [Errno 2] No such file or directory: 'C:\\\\Users\\\\예지 공\\\\Documents\\\\Codex\\\\2026-11-18\\\\1\\\\work\\\\tmp4h9w4jfb\\\\source\\\\evaluation\\\\manifest.csv'",
+  "run_eval_hardcodes": "ROOT/evaluation/real/cases.json"
+}

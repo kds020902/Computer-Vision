@@ -1,0 +1,115 @@
+{
+  "commit": "5e5c7d3898d500cae892dc76f91e43370c9d3897",
+  "groups_match_previous_exactly": true,
+  "rows": 240,
+  "case_sets": {
+    "dev": {
+      "all": [
+        "coco136772_bowl",
+        "coco50679_orange",
+        "coco362434_teddy-bear",
+        "coco407403_vase",
+        "coco232348_toaster"
+      ],
+      "verified": [
+        "coco136772_bowl",
+        "coco50679_orange",
+        "coco232348_toaster"
+      ]
+    },
+    "test": {
+      "all": [
+        "coco440507_suitcase",
+        "coco294162_laptop",
+        "coco378099_keyboard",
+        "coco256407_clock",
+        "coco269866_microwave",
+        "coco106330_teddy-bear",
+        "coco228981_cell-phone",
+        "coco23023_suitcase",
+        "coco525286_clock",
+        "coco407825_apple",
+        "coco359855_suitcase",
+        "coco180798_cell-phone",
+        "coco426253_microwave",
+        "coco551660_bowl",
+        "coco249025_vase"
+      ],
+      "verified": [
+        "coco440507_suitcase",
+        "coco294162_laptop",
+        "coco378099_keyboard",
+        "coco256407_clock",
+        "coco269866_microwave",
+        "coco228981_cell-phone",
+        "coco407825_apple",
+        "coco359855_suitcase",
+        "coco180798_cell-phone",
+        "coco426253_microwave",
+        "coco551660_bowl",
+        "coco249025_vase"
+      ]
+    }
+  },
+  "verified_eval_subset": [
+    {
+      "variant": "B0",
+      "images": 12,
+      "mean_iou": 0.8663633112213059,
+      "mean_f1": 0.9214508374993675
+    },
+    {
+      "variant": "B1",
+      "images": 12,
+      "mean_iou": 0.8447083367152873,
+      "mean_f1": 0.9062928103359683
+    },
+    {
+      "variant": "B2",
+      "images": 12,
+      "mean_iou": 0.8961376600452821,
+      "mean_f1": 0.9435922786774039
+    },
+    {
+      "variant": "B3",
+      "images": 12,
+      "mean_iou": 0.8965201453348747,
+      "mean_f1": 0.9438112402661122
+    }
+  ],
+  "export_race_pngs": [
+    {
+      "file": "export-during-background-change.png",
+      "size": [
+        480,
+        360
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "export-during-new-image.png",
+      "size": [
+        480,
+        360
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "mask-during-new-image.png",
+      "size": [
+        480,
+        360
+      ],
+      "alpha_extrema": [
+        255,
+        255
+      ]
+    }
+  ]
+}

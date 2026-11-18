@@ -1,0 +1,192 @@
+[
+  {
+    "sample": "coco269866_microwave",
+    "unrecordedBaseIterations": [
+      1,
+      3
+    ],
+    "appliedSettings": {
+      "roi": {
+        "x": 85,
+        "y": 25,
+        "width": 471,
+        "height": 393
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "mask",
+      "strokes": [
+        {
+          "kind": "fg",
+          "radius": 8,
+          "points": [
+            {
+              "x": 160,
+              "y": 275
+            },
+            {
+              "x": 480,
+              "y": 300
+            }
+          ]
+        },
+        {
+          "kind": "fg",
+          "radius": 8,
+          "points": [
+            {
+              "x": 180,
+              "y": 330
+            },
+            {
+              "x": 430,
+              "y": 350
+            }
+          ]
+        },
+        {
+          "kind": "fg",
+          "radius": 4,
+          "points": [
+            {
+              "x": 517,
+              "y": 70
+            },
+            {
+              "x": 525,
+              "y": 330
+            }
+          ]
+        }
+      ]
+    },
+    "differentBaseLabels": 27655,
+    "differentResultPixels": 2129,
+    "foregroundCounts": [
+      117414,
+      118099
+    ]
+  },
+  {
+    "sample": "coco228981_cell-phone",
+    "unrecordedBaseIterations": [
+      1,
+      3
+    ],
+    "appliedSettings": {
+      "roi": {
+        "x": 77,
+        "y": 108,
+        "width": 187,
+        "height": 282
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "mask",
+      "strokes": [
+        {
+          "kind": "fg",
+          "radius": 6,
+          "points": [
+            {
+              "x": 110,
+              "y": 160
+            },
+            {
+              "x": 110,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "kind": "fg",
+          "radius": 6,
+          "points": [
+            {
+              "x": 230,
+              "y": 160
+            },
+            {
+              "x": 230,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "kind": "fg",
+          "radius": 6,
+          "points": [
+            {
+              "x": 120,
+              "y": 330
+            },
+            {
+              "x": 225,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "kind": "fg",
+          "radius": 5,
+          "points": [
+            {
+              "x": 125,
+              "y": 148
+            },
+            {
+              "x": 225,
+              "y": 148
+            }
+          ]
+        }
+      ]
+    },
+    "differentBaseLabels": 2843,
+    "differentResultPixels": 58,
+    "foregroundCounts": [
+      28762,
+      28704
+    ]
+  },
+  {
+    "sample": "coco426253_microwave",
+    "unrecordedBaseIterations": [
+      1,
+      3
+    ],
+    "appliedSettings": {
+      "roi": {
+        "x": 15,
+        "y": 29,
+        "width": 609,
+        "height": 361
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "mask",
+      "strokes": [
+        {
+          "kind": "bg",
+          "radius": 3,
+          "points": [
+            {
+              "x": 600,
+              "y": 120
+            },
+            {
+              "x": 600,
+              "y": 330
+            }
+          ]
+        }
+      ]
+    },
+    "differentBaseLabels": 16312,
+    "differentResultPixels": 149,
+    "foregroundCounts": [
+      134131,
+      134018
+    ]
+  }
+]

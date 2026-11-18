@@ -2,6 +2,20 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-18 Codex 재검토(N1~N4) 반영 — 재검토 기준 5e5c7d3
+
+재검토 원문: `docs/reviews/codex-2026-11-18/recheck/`. 아래 확인은 Claude가 이 컨테이너(Linux x86_64, Node 22.23.4, Chromium 153 headless, Python 3 + Pillow 12.3)에서 직접 실행한 결과다. Codex가 Windows에서 보고한 결과(빌드·P0·e2e 31/31 통과, 240행 재계산 동일)는 Codex의 기록으로만 인용한다.
+
+| 지적 | 조치 | 확인 |
+| --- | --- | --- |
+| N1 저장 중 편집 시 PNG 내용과 파일명 불일치 | 클릭 시점(첫 await 전)에 세션·결과 id·배경 종류/색·미반영 여부를 고정, 파일명 `이름_r<결과id>_…`, 사진이 바뀌었거나 미반영이면 안내 | e2e: toBlob을 1.5초 지연시키고 저장 중 단색 전환 → `…_transparent.png`이며 실제 알파 0 존재; 마스크 저장 중 새 사진 → 이전 사진 이름·크기(500×375)와 "이전 사진" 안내 |
+| N2 보정 기록에 첫 실행 이력 없음 | 사각형 실행 성공 시 `baseRun`(ROI·반복·후처리·seed·이미지/결과 id·OpenCV 버전·라벨 FNV-1a) 보관, 보정 결과의 `run.applied.baseRun`에 포함 | e2e(실제 사진 샘플 여행가방): 첫 실행 1회/3회의 JSON에서 baseRun 반복·해시가 다름(1baa172f / b7d8eb3a), 기록된 baseRun→획 순서로 새 Worker에서 재생한 마스크가 앱 결과와 0픽셀 차이 |
+| N3 제출 ZIP 평가 자료 위치 | 평가 자료·검증 기록을 ZIP의 `source/evaluation`, `source/evidence`로 이동, 실행방법을 source 기준으로 재작성(Playwright 설치, Windows `PYTHON`), `run_eval.mjs`는 누락 사진을 알려 주고 종료(`--only` 또는 COCO 복원 안내) | 아래 "ZIP 재현 검사" |
+| N4 출처 검사기 verified 기준 | 페이지 CC 라이선스를 정규화해 COCO 기록과 비교, 저작자·제목 필수, 상태 `license-mismatch`/`conflicting-licenses`/`metadata-missing`/`current-license-not-confirmed`/`parse-error`/`unavailable` 구분, `--self-test` | 오프라인 8개 통과(다른 CC·ND·저작자 없음·라이선스 2개·CC 없음·파싱 불가·삭제·deed 접미사). 실제 재확인: verified 15(개발 3/평가 12), unavailable 4, current-license-not-confirmed 1 |
+| 보고서 문구 | 외부 서비스 일반론 한정, 출처 확인 기준·개발/평가 분포 명시, B2/B3 시간에 획 없는 사례 설명, "전체 20장(개발 5/평가 15)", 출처 확인 사진만의 **사후 보조 분석**(평가 12장: B0 0.866 / B1 0.845 / B2 0.896 / B3 0.897, Codex 재집계와 일치), 검사 수 갱신 | DOCX/PDF 재생성 |
+
+분할 알고리즘은 바꾸지 않았다. GC_EVAL(B4)은 하지 않았다.
+
 ## 2026-11-18 Codex 검토 반영 (검토 기준 565984d → 반영 a094137 이후)
 
 검토 원문: `docs/reviews/codex-2026-11-18/`. 아래는 Claude가 이 컨테이너(Linux x86_64, Node 22.23.4, Chromium 153 headless, Python 3 + Pillow 12.3)와 GitHub Actions에서 **직접 다시 실행한 결과만** 적었다. Codex의 확인 결과를 옮겨 적지 않았다.
@@ -17,7 +31,7 @@
 | 키보드 ROI | x/y/폭/높이 입력 + 기존 ROI 검증 | e2e: 입력 적용, 사진 전체 영역 거부 |
 | R6 재현 의존성 | `playwright` 1.63.0 devDependency 고정, 전역 경로 제거, `PYTHON` 환경변수, `make_submission.py`의 pandoc/LibreOffice 부재 메시지 | P0 통과, e2e 31/31(로컬 정적 서버), 31/31(Firebase Hosting 에뮬레이터). 깨끗한 Windows PC에서 P0·e2e는 미확인 |
 | R7 보고서 설명 | 점수 확인 후 획 작성(사후 보정), GT bbox 유래 ROI, B2 시간 범위, 15장·검정 없음, GT 래스터화, 주제 번호(DOCX 07/HTML 06), 획 취소 문구, 검토 반영 내용, AI 사용표에 Codex 검토 추가. DOCX/PDF 재생성(11쪽) | PDF 본문에서 해당 문장 확인 |
-| R7 출처 | Flickr 원본 페이지 재확인 `scripts/check_flickr_sources.py` → `evaluation/sources_verification.json` | 15장 verified(저작자·제목·CC 일치), 4장 unavailable(삭제·비공개: coco362434, coco106330, coco23023, coco525286), 1장 license-changed(coco407403, 현재 CC 표시 없음). 이 5장은 COCO 수집 당시 라이선스로 평가에 쓰되 제출 ZIP에 사진 파일 미포함(`NOT_INCLUDED.txt`), `references/CREDITS.md` 생성 |
+| R7 출처 | Flickr 원본 페이지 재확인 `scripts/check_flickr_sources.py` → `evaluation/sources_verification.json` | 15장 verified(저작자·제목·CC 일치), 4장 unavailable(삭제·비공개: coco362434, coco106330, coco23023, coco525286), 1장 current-license-not-confirmed(coco407403, 현재 CC 표시 없음; 재검토 N4 이후 명칭). 이 5장은 COCO 수집 당시 라이선스로 평가에 쓰되 제출 ZIP에 사진 파일 미포함(`NOT_INCLUDED.txt`), `references/CREDITS.md` 생성 |
 
 알고리즘(`src/opencv/grabcut.ts`)은 바꾸지 않았으므로 B0~B3 분할 실험은 다시 실행하지 않았다. 점수 재계산만 했고 기존과 같다. GC_EVAL(B4)은 하지 않았다.
 
@@ -52,9 +66,9 @@
 - F08 단색, F09 이미지 배경(cover 중앙 자르기), 새 상품 사진에서도 배경 유지(UI에 안내).
 - F10 처리 중 중복 실행 방지, 취소=Worker 종료·재시작, 60초 제한, jobId/imageId로 오래된 응답 무시, 실패 시 원본·이전 결과 보존.
 - F11 실행 설정 JSON(OpenCV 버전, ROI, 반복, 초기화 모드, 획, 시간, 라벨 수, UA), 처리 시간 표시.
-- F12 프로덕션 빌드 + 로컬 HTTP + Firebase Hosting 에뮬레이터에서 같은 흐름 확인. 실제 Firebase 배포는 미완료.
+- F12 프로덕션 빌드 + 로컬 HTTP + Firebase Hosting 에뮬레이터 + 실제 배포(https://matsul.web.app)에서 같은 흐름 확인.
 
-## 실행한 명령과 결과 (2026-11-18, 이 컨테이너: Linux x86_64, Xeon 2.1 GHz 4코어, Node 22.23.4, Chromium 153 headless)
+## 최초 구현 시점의 실행 기록 (2026-11-18 오전, 과거 기록 — 최신 결과는 문서 상단 표 참고) (이 컨테이너: Linux x86_64, Xeon 2.1 GHz 4코어, Node 22.23.4, Chromium 153 headless)
 
 | 명령 | 결과 |
 | --- | --- |
@@ -116,5 +130,4 @@
 
 ## 다음 작업 (선택)
 
-- 배포 후 실제 URL로 `BASE_URL=<url> npm run e2e` 재실행, STATUS에 URL·시각 기록.
 - GC_EVAL 재계산 비교 실험(실패 사례 3 개선 시도).

@@ -19,6 +19,13 @@ const runs = Number(args.runs || 3);
 const ROOT = ROOT_DIR;
 const EVAL = join(ROOT, 'evaluation');
 const cases = JSON.parse(readFileSync(join(EVAL, 'real/cases.json'), 'utf8')).filter((c) => !args.only || args.only.split(',').includes(c.sample_id));
+const missing = cases.filter((c) => !existsSync(join(EVAL, c.image))).map((c) => c.sample_id);
+if (missing.length) {
+  console.error(`사진 파일이 없는 사례: ${missing.join(', ')}\n` +
+    '제출 ZIP에는 출처를 재확인하지 못한 사진이 빠져 있습니다. --only <id,...>로 포함된 사진만 실행하거나, ' +
+    'COCO instances_val2017.json을 받아 `python scripts/prepare_real_eval.py <json경로>`로 사진을 복원하세요.');
+  process.exit(2);
+}
 const strokesPath = join(EVAL, 'real/strokes.json');
 const strokes = existsSync(strokesPath) ? JSON.parse(readFileSync(strokesPath, 'utf8')) : {};
 const workerFile = readdirSync(join(ROOT, 'dist/assets')).find((f) => f.startsWith('segmentation.worker-'));

@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-18T05:23:16.946Z",
+  "when": "2026-11-18T05:33:32.720Z",
   "base": "http://localhost:4321",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
   "passed": 33,
@@ -8,7 +8,7 @@
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 645 ms, page→ready 797 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 592 ms, page→ready 712 ms, setRNGSeed=true"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -18,7 +18,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 235 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 239 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",

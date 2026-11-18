@@ -41,7 +41,10 @@ const app = (expr) => page.evaluate(expr);
 const phase = () => app(() => window.__app.phase);
 const message = () => page.locator('#message').textContent();
 async function waitPhase(p, timeout = 90_000) { await page.waitForFunction((x) => window.__app.phase === x, p, { timeout }); }
-async function upload(file) { await page.setInputFiles('#file', join(INPUTS, file)); await page.waitForTimeout(400); }
+// Files are passed as in-memory payloads, not paths: Playwright on Linux does not fire `change` for paths with
+// non-ASCII characters (e.g. an unzipped submission under a Korean folder name). Real users pick files via the OS dialog.
+const filePayload = (file) => ({ name: file, mimeType: file.endsWith('.jpg') ? 'image/jpeg' : 'image/png', buffer: readFileSync(join(INPUTS, file)) });
+async function upload(file) { await page.setInputFiles('#file', filePayload(file)); await page.waitForTimeout(400); }
 
 /** Image pixel coordinates -> page coordinates through the letterboxed overlay canvas. */
 async function toClient(x, y) {
@@ -159,7 +162,7 @@ try {
   // 4. Solid and image backgrounds.
   await page.locator('#bgColor').evaluate((el) => { el.value = '#00ff00'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   const pngSolid = await save('#save', 'simple_solid.png');
-  await page.setInputFiles('#bgFile', join(INPUTS, 'background-gradient.png'));
+  await page.setInputFiles('#bgFile', filePayload('background-gradient.png'));
   await page.waitForFunction(() => document.querySelector('input[name="bg"][value="image"]').checked);
   const pngImage = await save('#save', 'simple_bgimage.png');
   await page.click('input[name="bg"][value="transparent"]');

@@ -3,34 +3,56 @@
 [가장 쉬운 방법] 배포 주소를 브라우저(Chrome, Edge, Firefox 최신판)로 엽니다.
   배포 주소: https://matsul.web.app
 
-[직접 실행] Node.js 20 이상이 필요합니다 (확인한 버전: 22.23.4).
-  1) 명령 창에서 source 폴더로 이동
-  2) npm ci                  ← package-lock.json 기준으로 의존성 설치
-  3) npm run build           ← 타입 검사 + 빌드 + dist 검사 (OpenCV.js SHA-256 확인)
-  4) npx vite preview        ← 표시되는 주소(보통 http://localhost:4173)를 브라우저로 엽니다
-  개발 모드: npm run dev
+[제출 ZIP 구조]
+  보고서.docx / 보고서.pdf, 실행방법.txt(이 파일), references/(출처·CREDITS), samples/(입출력 예시),
+  presentation/(시연 영상), source/(소스 전체: 앱, 테스트, 평가 자료 source/evaluation, 검증 기록 source/evidence)
+  아래 명령은 모두 source 폴더 안에서 실행합니다.
 
+[필요한 프로그램]
+  - Node.js 20 이상 (확인한 버전: 22.23.4, 24.19.0)
+  - 검사·평가용: Python 3.10 이상 + Pillow  →  python -m pip install -r requirements-eval.txt
+  - Windows에서 python 명령이 Microsoft Store 별칭으로 연결된 경우, 실제 Python 경로를 PYTHON 환경변수로 지정합니다.
+      PowerShell:  $env:PYTHON = "C:\Python312\python.exe"
+      cmd:         set PYTHON=C:\Python312\python.exe
+    (macOS/Linux 기본값은 python3, Windows 기본값은 python)
+
+[앱 실행]
+  1) npm ci                  ← package-lock.json 기준으로 의존성 설치
+  2) npm run build           ← 타입 검사 + 빌드 + dist 검사(OpenCV.js SHA-256 확인)
+  3) npx vite preview        ← 표시되는 주소(보통 http://localhost:4173)를 브라우저로 엽니다
+  개발 모드: npm run dev
   주의: index.html을 더블클릭(file://)하면 Worker와 OpenCV.js가 로드되지 않습니다. 반드시 HTTP 서버로 엽니다.
 
 [사용 순서]
-  1) 오른쪽 위 "OpenCV 4.13.0 준비됨"을 확인
+  1) 오른쪽 위 "OpenCV 4.13.0 준비됨" 확인
   2) 사진 선택(또는 끌어놓기, 샘플 버튼)
-  3) 사진 위에서 상품 전체를 감싸는 사각형을 드래그 → "배경 제거"
-  4) 잘못된 부분을 "＋ 살리기" / "－ 지우기"로 칠하고 "다시 계산" (획 취소 가능)
-  5) 배경: 투명 / 단색 / 이미지 선택 → "PNG 저장" (마스크 PNG, 실행 설정 JSON도 저장 가능)
+  3) 사진 위에서 상품 전체를 감싸는 사각형을 드래그(또는 "키보드로 영역 입력"에 x/y/폭/높이 입력) → "배경 제거"
+  4) 잘못된 부분을 "＋ 살리기" / "－ 지우기"로 칠하고 "다시 계산" (획 취소 후에도 "다시 계산"을 눌러야 결과가 바뀝니다)
+  5) 배경: 투명 / 단색 / 이미지 → "PNG 저장" (마스크 PNG, 실행 설정 JSON도 저장 가능. 파일명의 _r숫자는 같은 결과끼리 같습니다)
 
 [테스트]
-  npm test                        단위 테스트 (Vitest)
-  npm run e2e                     프로덕션 빌드를 headless Chromium으로 검사 (Playwright 필요)
-  node scripts/p0_grabcut_check.mjs   Worker에서 cv.grabCut 실제 호출 검사
+  npm test                                 단위 테스트 16개 (Vitest)
+  npx playwright install chromium          브라우저 검사용 Chromium 설치 (최초 1회)
+  node scripts/p0_grabcut_check.mjs        Worker에서 cv.grabCut 실제 호출 검사
+  npm run e2e                              프로덕션 빌드를 headless Chromium으로 33개 항목 검사 (Python 필요)
+  python scripts/check_evaluation.py       평가 도구 자체 검사 12개
+  python scripts/check_flickr_sources.py --self-test    출처 검사기 오프라인 검사
 
-[성능 평가 재현] Python 3.10 이상 + Pillow
-  python -m pip install -r requirements-eval.txt
-  node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3      (Playwright 필요, 약 5분)
-  python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-real/metrics
-  평가 사진 재구성: python scripts/prepare_real_eval.py <COCO instances_val2017.json 경로>
+[성능 평가 재현]
+  점수 재집계(사진 불필요, 저장된 예측·정답 마스크 사용):
+    python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-check
+  분할 재실행(사진 필요, 약 5분):
+    node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3
+    ※ 제출 ZIP에는 출처를 재확인하지 못한 사진 5장이 빠져 있어(evaluation/real/images/NOT_INCLUDED.txt) 그대로 실행하면
+      없는 사진을 알려 주고 멈춥니다. 포함된 사진만 실행하려면 --only <id,id,...>를 붙이고,
+      전체 복원은 COCO instances_val2017.json(annotations_trainval2017.zip, 약 241 MB)을 받아
+      python scripts/prepare_real_eval.py <instances_val2017.json 경로>  를 실행합니다.
+    ※ run_eval은 evaluation/manifest.csv의 해당 조건 행을 새 결과로 바꿉니다. 원본 기록을 보존하려면 폴더를 복사해 실행하세요.
 
 [자주 나는 문제]
   - "OpenCV 불러오기 실패": HTTP 서버로 열었는지, public/vendor/opencv/opencv.js가 있는지 확인
+  - 빌드에서 "opencv.js hash mismatch": 예전에 받은 Windows 체크아웃에 줄바꿈 변환이 남은 경우입니다.
+      git status로 로컬 수정이 없는지 확인한 뒤  git checkout -- public/vendor  로 원본 바이트를 다시 받습니다.
+      (검증 해시를 바꾸거나 검사를 끄지 마세요)
   - 처리가 60초를 넘으면 자동 중단: 반복 횟수를 줄이거나 작은 사진 사용
   - 빈 파일, 확장자만 바꾼 파일, 15 MB 초과, 1600만 픽셀 초과 파일은 거부됩니다

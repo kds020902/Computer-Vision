@@ -1,0 +1,11 @@
+Claude에게 이 묶음을 첨부하고 CODEX_RECHECK.md를 읽으라고 전달하세요.
+
+수정본 5e5c7d3을 Windows에서 독립 재검증했습니다. 타입/단위15/평가도구12/빌드/P0/E2E31 통과, 저장 마스크240행 수치 동일입니다.
+추가 수정 요청: 저장 중 변경 시 파일명 불일치, 보정 JSON의 baseRun 누락, 제출 ZIP 평가 경로 불일치, 출처 검사기의 잘못된 verified 판정.
+기존 평가15장을 유지하고, 출처 확인 분류를 사용한 평가12장 보조 분석은 별도로 표시하세요. 전체 verified15장에 개발3장이 포함되어 있습니다.
+
+GitHub에는 푸시하지 않았습니다. 로컬 저장소에는 docs/reviews/codex-2026-11-18/CODEX_RECHECK.md로 기록했습니다. Claude가 GitHub만 읽는다면 이 파일이나 ZIP을 직접 첨부해야 합니다.
+
+checks/의 JS 검사 실행: node <스크립트.cjs> <product-bg-remover 절대경로> <증거 출력 경로>
+Python probe 실행: python <스크립트.py> <product-bg-remover 절대경로> <증거 출력 경로>
+프로젝트 npm ci와 Playwright Chromium 설치가 필요합니다. 검사는 로컬 서버만 사용하며 앱 소스를 수정하지 않습니다.

@@ -70,10 +70,12 @@ def main():
         # Do not redistribute photos whose current source/licence could not be confirmed (metrics and GT stay).
         return [n for n in names if any(n.startswith(u) and n.endswith((".jpg", ".png")) for u in unverified)
                 and Path(directory).name in ("images", "failures")] + [n for n in names if n in ("smoke-results", "__pycache__") or n.startswith("local-")]
-    shutil.copytree(ROOT / "evaluation", out / "evaluation", ignore=skip_unverified)
-    (out / "evaluation/real/images/NOT_INCLUDED.txt").write_text(
+    # evaluation/ and evidence/ live inside source/ so every script (ROOT/evaluation) and the run guide work unchanged.
+    shutil.copytree(ROOT / "evaluation", out / "source/evaluation", ignore=skip_unverified)
+    (out / "source/evaluation/real/images/NOT_INCLUDED.txt").write_text(
         "출처 재확인(2026-11-18)에서 원본 페이지·라이선스를 확인할 수 없었던 사진은 이 ZIP에 넣지 않았습니다.\n"
-        "정답 마스크·예측 마스크·점수는 포함되어 있으며, 사진은 scripts/prepare_real_eval.py 가 COCO에서 다시 받습니다.\n"
+        "정답 마스크·예측 마스크·점수는 포함되어 있습니다. 점수 재집계(evaluate_masks.py)에는 사진이 필요 없습니다.\n"
+        "분할을 다시 실행하려면 `node scripts/run_eval.mjs --only <포함된 사진 id>`를 쓰거나, COCO instances_val2017.json으로 scripts/prepare_real_eval.py를 실행해 사진을 복원하세요.\n"
         + "\n".join(f"- {u}: {verification[u]['status']}" for u in unverified) + "\n", encoding="utf-8")
     credits = ["# 평가·샘플 사진 출처 (CREDITS)", "",
                "변경 표시: 아래 사진은 원본에서 객체 영역을 분리한 마스크·배경 제거 결과·비교 그림을 만드는 데 사용했습니다(원본 사진 자체는 수정하지 않음).",
@@ -83,7 +85,7 @@ def main():
         credits.append(f"| {k} | {v.get('title') or '-'} | {v.get('author') or '확인 불가'} | {v.get('license_on_page') or v['coco_license'] + ' (COCO 기록)'} | {v.get('page') or '-'} | {v['status']} |")
     credits += ["", "정답 마스크: COCO 2017 instance annotations (CC BY 4.0), 다각형을 래스터화해 사용. OpenCV.js 4.13.0: Apache License 2.0."]
     (out / "references/CREDITS.md").write_text("\n".join(credits) + "\n", encoding="utf-8")
-    shutil.copytree(ROOT / "evidence", out / "evaluation/browser-evidence")
+    shutil.copytree(ROOT / "evidence", out / "source/evidence")
 
     # 6. presentation
     if a.video:

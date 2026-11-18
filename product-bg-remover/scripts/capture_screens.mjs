@@ -19,7 +19,7 @@ await p.screenshot({ path: root + 'docs/images/app-2-result-transparent.png' });
 await p.click('.tool[data-tool="fg"]'); await drag([[425, 312], [426, 313]]);
 await p.screenshot({ path: root + 'docs/images/app-3-stroke.png' });
 await p.click('#recompute'); await p.waitForFunction(() => window.__app.phase === 'result-ready');
-await p.setInputFiles('#bgFile', root + 'tests/browser-inputs/background-gradient.png'); await p.waitForTimeout(300);
+await p.setInputFiles('#bgFile', { name: 'background-gradient.png', mimeType: 'image/png', buffer: readFileSync(root + 'tests/browser-inputs/background-gradient.png') }); await p.waitForTimeout(300);
 await p.screenshot({ path: root + 'docs/images/app-4-image-background.png' });
 await p.click('.tabs button[data-view="mask"]'); await p.screenshot({ path: root + 'docs/images/app-5-mask.png' });
 await b.close(); srv.close(); console.log('saved docs/images/app-*.png');

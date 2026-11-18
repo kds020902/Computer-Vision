@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "product-bg-remover",
+    "version": "1.0.0"
+  },
+  "opencv": {
+    "version": "4.13.0",
+    "initMs": 661,
+    "rngSeedSupported": true
+  },
+  "image": {
+    "name": "synthetic-simple.png",
+    "original": [
+      480,
+      360
+    ],
+    "work": [
+      480,
+      360
+    ],
+    "hadTransparency": false
+  },
+  "run": {
+    "applied": {
+      "roi": {
+        "x": 150,
+        "y": 40,
+        "width": 180,
+        "height": 280
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "rect",
+      "strokes": []
+    },
+    "initMode": "GC_INIT_WITH_RECT",
+    "strokes": 0,
+    "strokePoints": 0,
+    "timings": {
+      "buildMs": 5.400000035762787,
+      "grabCutMs": 377.30000001192093,
+      "postMs": 3.899999976158142,
+      "totalMs": 386.60000002384186
+    },
+    "roundTripMs": 388.39999997615814,
+    "labelCounts": [
+      122400,
+      0,
+      25388,
+      25012
+    ],
+    "foregroundPixels": 25012,
+    "heapBytes": 134217728,
+    "at": "2026-11-18T05:06:36.621Z",
+    "rngSeed": 12345
+  },
+  "pendingDraft": null,
+  "background": {
+    "kind": "transparent",
+    "color": "#ffffff",
+    "image": null
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+}

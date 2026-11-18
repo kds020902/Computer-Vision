@@ -1,0 +1,36 @@
+# Manual Firebase Hosting deploy of product-bg-remover (static files only; processing stays in the browser).
+# Needs two repository settings (Settings > Secrets and variables > Actions):
+#   secret   FIREBASE_SERVICE_ACCOUNT  - JSON key of a service account with the "Firebase Hosting Admin" role
+#   variable FIREBASE_PROJECT_ID       - the Firebase project ID
+name: Deploy product-bg-remover to Firebase Hosting
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "live = production URL, or a preview channel name (e.g. mini-project-check)"
+        required: true
+        default: live
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: product-bg-remover
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: product-bg-remover/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: ${{ github.event.inputs.channel }}
+          entryPoint: product-bg-remover

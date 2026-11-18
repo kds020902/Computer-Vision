@@ -1,40 +1,58 @@
 # 제품 사진 배경 제거기
 
-컴퓨터비전응용 개인 미니프로젝트 사전 준비 저장소입니다. 상품 사진에서 전경을 분리하고 투명 PNG, 단색 배경, 사용자 배경 합성을 제공합니다. **현재는 명세·협업 지침·Firebase 설정·평가 도구가 준비된 단계이며, 웹 앱 구현과 배포는 아직 수행하지 않았습니다.**
+컴퓨터비전응용 개인 미니프로젝트입니다. 상품을 감싸는 사각형을 그리면 **OpenCV GrabCut**이 배경을 분리하고, 살리기/지우기 획으로 보정해 다시 계산한 뒤 투명·단색·이미지 배경 PNG로 저장합니다. 처리는 브라우저의 Web Worker 안에서 OpenCV.js(WebAssembly)로 이루어지고 사진은 서버로 전송되지 않습니다. Firebase Hosting은 정적 파일만 제공합니다.
 
-## 바로 시작하기
+**현재 상태 (2026-11-18):** 앱 구현·브라우저 검증·실사 평가·보고서/발표 초안 완료. Firebase 실제 배포와 학번·이름 입력, 얼굴이 나오는 시연 녹화는 사용자 행동이 필요합니다. 자세한 근거는 [docs/STATUS.md](docs/STATUS.md)에 있습니다.
 
-Claude Code에서 이 폴더를 열고 [START_CLAUDE.txt](START_CLAUDE.txt)를 첫 메시지로 전달하세요. Claude 웹을 사용한다면 준비 패키지 ZIP을 첨부하고 같은 요청문을 전달하세요. 대화의 이전 내용을 알고 있다고 가정하지 않아도 되도록 작성했습니다.
-
-1. [CLAUDE.md](CLAUDE.md): 역할, 작업 순서, 완료 보고 규칙
-2. [기능 명세](docs/01_SPEC.md): 필수 기능과 화면 흐름
-3. [기술 설계](docs/02_TECHNICAL.md): OpenCV.js, 마스크, 좌표, 메모리 처리
-4. [작업 순서와 인수 기준](docs/03_TASKS.md): 단계별 완료 조건
-5. [실험 계획](docs/04_EVALUATION.md): 정답 마스크, 지표, 개선 전후 비교
-6. [Firebase 배포](docs/05_FIREBASE.md): 로컬 확인부터 배포까지
-7. [보고서와 시연](docs/06_SUBMISSION.md): 과제 제출 요구와 발표 구성
-8. [근거와 결정 기록](docs/07_SOURCES_DECISIONS.md): 원문 및 공식 문서
-
-## 확정한 조건
-
-- 주제: 가이드 06번 제품 사진 배경 제거기. 핵심 기술은 GrabCut과 마스킹.
-- 사용자 선택: Firebase 배포. 과제 자체의 필수 조건과 구분.
-- 협업: Codex가 설계·검토·실험 검증, Claude가 구현·수정·실행 증거 정리.
-- 과제 마감: **2026-11-24 화요일 23:55**. 보고서, 소스, 샘플, 얼굴이 나오는 5~10분 발표·시연 영상을 ZIP으로 제출.
-- 아래 UI·스택·데이터 수·일정은 Codex의 구현 결정 또는 제안이며 교수자의 추가 요구가 아님.
-
-## 파일 위치
-
-`references/`에는 받은 과제 안내와 주제 가이드 사본이 있습니다. `evaluation/`에는 실험 양식, `scripts/`에는 합성 샘플 생성기와 마스크 평가 도구가 있습니다. 실사 사진과 실험 수치는 아직 없습니다. 빈 결과 양식의 값을 실제 측정 전 채우지 마세요.
-
-평가 도구는 Python 3.10 이상과 Pillow가 필요합니다.
+## 실행
 
 ```text
-python -m pip install -r requirements-eval.txt
-python scripts/create_fixtures.py
-python scripts/evaluate_masks.py --manifest evaluation/fixtures-smoke.csv --out-dir evaluation/smoke-results
+npm ci
+npm run build        # 타입 검사 + Vite 빌드 + dist 검사(OpenCV.js SHA-256)
+npx vite preview     # http://localhost:4173
 ```
 
-합성 이미지와 자기 자신을 비교하는 검사는 평가 도구의 동작 확인입니다. 배경 제거 알고리즘의 실제 정확도를 뜻하지 않습니다. 실제 성능은 별도의 실사 사진과 수동 정답 마스크로 측정합니다.
+개발 모드는 `npm run dev`입니다. `index.html`을 파일로 직접 열면 Worker가 동작하지 않으므로 HTTP 서버로 엽니다. 사용 순서와 문제 해결은 [docs/실행방법.txt](docs/실행방법.txt)를 참고하세요.
 
-이전 컴퓨터비전 시험 대비 사이트, THE_TEST 문서 저장소, AI 옷장, 딥러닝 프로젝트와 별개입니다. 원격 저장소나 Firebase 프로젝트는 아직 지정되지 않았습니다.
+## 검증
+
+| 명령 | 내용 |
+| --- | --- |
+| `npm test` | 단위 테스트 15개 (라벨·좌표·ROI·합성·파일 검사) |
+| `node scripts/p0_grabcut_check.mjs` | Worker에서 `cv.grabCut` 실제 호출 검사 → `evidence/p0-grabcut-check.json` |
+| `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 23개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
+| `node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3` | 실사 20장 평가 실행 |
+| `python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-real/metrics` | IoU·F1·처리 시간 집계 |
+
+e2e와 평가 실행에는 Playwright(Chromium)가 필요합니다. 평가 도구는 Python 3.10 이상과 Pillow를 사용합니다(`requirements-eval.txt`).
+
+## 결과 요약 (실측, COCO 2017 val 실제 사진, 평가 세트 15장)
+
+| 조건 | IoU | F1 |
+| --- | --- | --- |
+| B0 사각형, 반복 1회 | 0.863 | 0.921 |
+| B1 사각형, 반복 3회 (앱 기본값) | 0.854 | 0.914 |
+| B2 B1 + 보정 획 | 0.896 | 0.944 |
+| B3 B2 + 3×3 후처리 | 0.896 | 0.944 |
+
+실패 사례 4건(보정 후 오히려 나빠진 1건 포함)은 [evaluation/failures.csv](evaluation/failures.csv)에 있습니다. 데이터 출처와 라이선스는 [evaluation/sources.csv](evaluation/sources.csv)에 있습니다.
+
+## 배포 (Firebase Hosting)
+
+`firebase.json`은 `dist/`를 제공하며, 없는 파일은 404로 응답합니다. 방법은 두 가지입니다.
+
+1. **GitHub Actions** (PC에 Node 설치 불필요): 저장소 Settings → Secrets and variables → Actions에서 secret `FIREBASE_SERVICE_ACCOUNT`(Firebase Hosting 관리자 권한 서비스 계정 JSON)와 variable `FIREBASE_PROJECT_ID`를 등록합니다. 그다음 Actions 탭에서 "Deploy product-bg-remover to Firebase Hosting"을 수동 실행합니다.
+2. **로컬 CLI**: `npm run build`, `npx firebase-tools login`, `npx firebase-tools deploy --only hosting --project <프로젝트ID>`.
+
+무료 Spark 요금제로 충분하며 다른 Firebase 서비스는 사용하지 않습니다.
+
+## 문서
+
+- [보고서 초안](docs/REPORT_DRAFT.md)(과제 목차 8개 항목), [발표 대본](docs/PRESENTATION_SCRIPT.md)
+- 제출 ZIP: `python scripts/make_submission.py --student-id <학번> --name <이름> --video <시연.mp4>` → `../outputs/컴퓨터비전응용_학번_이름.zip`
+- 준비 단계 명세: [기능](docs/01_SPEC.md) · [기술](docs/02_TECHNICAL.md) · [작업](docs/03_TASKS.md) · [평가](docs/04_EVALUATION.md) · [Firebase](docs/05_FIREBASE.md) · [제출](docs/06_SUBMISSION.md) · [근거](docs/07_SOURCES_DECISIONS.md)
+- 작업 지침: [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md)
+
+## 라이선스와 출처
+
+OpenCV.js 4.13.0 (Apache 2.0, `public/vendor/opencv/LICENSE.txt`). 앱 샘플 사진: "Suitcase" by Hajime NAKANO (CC BY 2.0), "Peach Rose in Vase" by mikepedroncelli (CC BY-SA 2.0). 평가 이미지는 COCO 2017과 Flickr의 이미지별 라이선스를 따릅니다(비상업 라이선스 사진은 평가에만 사용).

@@ -28,3 +28,9 @@ firebase.json의 rewrites는 단일 페이지 앱 탐색을 위한 설정이다.
 정확한 Firebase 프로젝트 ID, 배포 URL, 배포 시각, Git commit(존재하면), 실행한 체크, 브라우저와 입력 샘플을 STATUS.md에 남긴다. 인증이 없으면 인증 미완료라고 기록하고 dist와 실행·배포 설명을 준비한다. 배포 완료라는 문구나 web.app 주소를 임의 생성하지 않는다.
 
 공식 근거: https://firebase.google.com/docs/hosting/quickstart 및 https://firebase.google.com/docs/hosting/full-config (2026-11-18 확인).
+
+## 구현 단계 갱신 (2026-11-18, Claude)
+
+- Hosting 에뮬레이터(firebase-tools 15.36.0, `--project demo-product-bg-remover`)에서 rewrite가 없는 vendor 경로를 HTML 200으로 돌려주는 것을 확인해 `rewrites`를 제거했다. 앱은 단일 페이지라 필요 없다. 제거 후 없는 파일은 404이고 e2e 23개가 에뮬레이터에서 통과했다.
+- 해시된 `/assets/**`에는 1년 immutable 캐시를 지정했다. index.html과 vendor는 no-cache를 유지한다.
+- 실제 배포는 인증·프로젝트 ID가 없어 수행하지 않았다. 저장소 루트의 `.github/workflows/deploy-hosting.yml`(수동 실행, secret `FIREBASE_SERVICE_ACCOUNT`, variable `FIREBASE_PROJECT_ID`) 또는 로컬 CLI로 배포한다.

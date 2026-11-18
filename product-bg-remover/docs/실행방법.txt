@@ -1,0 +1,36 @@
+제품 사진 배경 제거기 — 실행 방법
+
+[가장 쉬운 방법] 배포 주소를 브라우저(Chrome, Edge, Firefox 최신판)로 엽니다.
+  배포 주소: [Firebase 배포 후 기입]
+
+[직접 실행] Node.js 20 이상이 필요합니다 (확인한 버전: 22.23.4).
+  1) 명령 창에서 source 폴더로 이동
+  2) npm ci                  ← package-lock.json 기준으로 의존성 설치
+  3) npm run build           ← 타입 검사 + 빌드 + dist 검사 (OpenCV.js SHA-256 확인)
+  4) npx vite preview        ← 표시되는 주소(보통 http://localhost:4173)를 브라우저로 엽니다
+  개발 모드: npm run dev
+
+  주의: index.html을 더블클릭(file://)하면 Worker와 OpenCV.js가 로드되지 않습니다. 반드시 HTTP 서버로 엽니다.
+
+[사용 순서]
+  1) 오른쪽 위 "OpenCV 4.13.0 준비됨"을 확인
+  2) 사진 선택(또는 끌어놓기, 샘플 버튼)
+  3) 사진 위에서 상품 전체를 감싸는 사각형을 드래그 → "배경 제거"
+  4) 잘못된 부분을 "＋ 살리기" / "－ 지우기"로 칠하고 "다시 계산" (획 취소 가능)
+  5) 배경: 투명 / 단색 / 이미지 선택 → "PNG 저장" (마스크 PNG, 실행 설정 JSON도 저장 가능)
+
+[테스트]
+  npm test                        단위 테스트 (Vitest)
+  npm run e2e                     프로덕션 빌드를 headless Chromium으로 검사 (Playwright 필요)
+  node scripts/p0_grabcut_check.mjs   Worker에서 cv.grabCut 실제 호출 검사
+
+[성능 평가 재현] Python 3.10 이상 + Pillow
+  python -m pip install -r requirements-eval.txt
+  node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3      (Playwright 필요, 약 5분)
+  python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-real/metrics
+  평가 사진 재구성: python scripts/prepare_real_eval.py <COCO instances_val2017.json 경로>
+
+[자주 나는 문제]
+  - "OpenCV 불러오기 실패": HTTP 서버로 열었는지, public/vendor/opencv/opencv.js가 있는지 확인
+  - 처리가 60초를 넘으면 자동 중단: 반복 횟수를 줄이거나 작은 사진 사용
+  - 빈 파일, 확장자만 바꾼 파일, 15 MB 초과, 1600만 픽셀 초과 파일은 거부됩니다

@@ -36,3 +36,13 @@
 ## 협업 경계
 
 사전 준비 파일은 현재 작업 폴더의 product-bg-remover에 둔다. 기존 THE_TEST는 범용 학습 사이트 제작 문서이며 이 과제의 원격 저장소로 지정되지 않았다. Firebase 프로젝트 ID도 아직 없다. Notion에는 새 구조나 새 과제 페이지를 만들지 않고 개발 명세는 이 작업 폴더에서 관리한다. 다른 에이전트가 이어받으면 README와 STATUS를 우선 읽는다.
+
+## 구현 단계 결정 (2026-11-18, Claude)
+
+| 결정 | 이유 | 상태 |
+| --- | --- | --- |
+| OpenCV.js 4.13.0 공식 단일 파일 빌드(WASM 내장) 자체 호스팅 | Worker에서 grabCut·INIT_WITH_MASK·EVAL·setRNGSeed 실제 동작 확인 | 완료, SHA-256 63366510… |
+| 실사 데이터 = COCO 2017 val 20장 + COCO 사람 작성 마스크 | 직접 촬영본 없음. 독립 정답과 이미지별 라이선스 확보 | 완료, `evaluation/sources.csv` |
+| ROI = COCO bbox + 여백, 획 = B1 결과만 보고 좌표 입력 | 사용자 조작 대체. 정답은 브라우저에 전달하지 않음 | 한계로 보고서에 명시 |
+| 재계산 = ROI 결과 라벨 + 획, GC_INIT_WITH_MASK, Worker 무상태 | 획 취소·메모리 단순화 | 보정 악화 사례 1건 확인, GC_EVAL 비교는 미실시 |
+| Firebase rewrite 제거 | 없는 vendor 파일이 HTML 200으로 응답 | 완료 |

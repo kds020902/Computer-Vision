@@ -1,0 +1,33 @@
+{
+  "commit": "6599377106018b11f3e90da01b4127a396f488b0",
+  "typecheck": "pass",
+  "unit_tests": 16,
+  "evaluation_tool_tests": 12,
+  "source_checker_offline_tests": 8,
+  "build": "pass",
+  "p0": "pass",
+  "windows_e2e": {
+    "passed": 33,
+    "failed": 0
+  },
+  "original_export_race_cases_fixed": 3,
+  "n3": {
+    "commit": "6599377",
+    "method": "Executed actual make_submission.py file-copy AST section from source-copy loop through evidence-copy; report conversion/full ZIP generation not run",
+    "source_directory": "C:\\Users\\예지 공\\Documents\\Codex\\2026-11-18\\1\\work\\N3 제출 배치 6599377\\source",
+    "evaluation_manifest_exists": true,
+    "evidence_directory_exists": true,
+    "omitted_photos": [
+      "coco106330_teddy-bear",
+      "coco23023_suitcase",
+      "coco362434_teddy-bear",
+      "coco407403_vase",
+      "coco525286_clock"
+    ],
+    "ground_truth_retained": true,
+    "documented_scoring_command_exit": 0,
+    "all_8_metric_groups_equal": true
+  },
+  "live_app_js_equals_local_build": true,
+  "new_actionable_findings": []
+}

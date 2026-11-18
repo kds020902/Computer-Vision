@@ -1,0 +1,169 @@
+{
+  "app": {
+    "name": "product-bg-remover",
+    "version": "1.0.0"
+  },
+  "opencv": {
+    "version": "4.13.0",
+    "initMs": 769,
+    "rngSeedSupported": true
+  },
+  "image": {
+    "name": "synthetic-simple.png",
+    "original": [
+      480,
+      360
+    ],
+    "work": [
+      480,
+      360
+    ],
+    "hadTransparency": false
+  },
+  "run": {
+    "resultId": 3,
+    "applied": {
+      "roi": {
+        "x": 150,
+        "y": 40,
+        "width": 180,
+        "height": 280
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "mask",
+      "strokes": [
+        {
+          "kind": "bg",
+          "radius": 12,
+          "points": [
+            {
+              "x": 180,
+              "y": 60
+            },
+            {
+              "x": 195,
+              "y": 60
+            },
+            {
+              "x": 210,
+              "y": 60
+            },
+            {
+              "x": 225,
+              "y": 60
+            },
+            {
+              "x": 240,
+              "y": 60
+            },
+            {
+              "x": 255,
+              "y": 60
+            },
+            {
+              "x": 270,
+              "y": 60
+            },
+            {
+              "x": 285,
+              "y": 60
+            },
+            {
+              "x": 300,
+              "y": 60
+            }
+          ]
+        }
+      ],
+      "baseRun": {
+        "resultId": 1,
+        "imageId": 1,
+        "roi": {
+          "x": 150,
+          "y": 40,
+          "width": 180,
+          "height": 280
+        },
+        "iterations": 3,
+        "postprocess": false,
+        "rngSeed": 12345,
+        "labelsFnv1a": "3b3329cd",
+        "opencvVersion": "4.13.0"
+      }
+    },
+    "initMode": "GC_INIT_WITH_MASK",
+    "strokes": 1,
+    "strokePoints": 9,
+    "timings": {
+      "buildMs": 3.700000047683716,
+      "grabCutMs": 599.7999999523163,
+      "postMs": 2.800000011920929,
+      "totalMs": 606.3000000119209
+    },
+    "roundTripMs": 607.8999999761581,
+    "labelCounts": [
+      125728,
+      0,
+      22490,
+      24582
+    ],
+    "foregroundPixels": 24582,
+    "heapBytes": 134217728,
+    "at": "2026-11-18T06:11:12.199Z",
+    "rngSeed": 12345
+  },
+  "pendingDraft": {
+    "note": "결과에 반영되지 않은 편집 중 보정 획",
+    "strokes": [
+      {
+        "kind": "fg",
+        "radius": 12,
+        "points": [
+          {
+            "x": 200,
+            "y": 300
+          },
+          {
+            "x": 210,
+            "y": 300
+          },
+          {
+            "x": 220,
+            "y": 300
+          },
+          {
+            "x": 230,
+            "y": 300
+          },
+          {
+            "x": 240,
+            "y": 300
+          },
+          {
+            "x": 250.00000000000003,
+            "y": 300
+          },
+          {
+            "x": 260,
+            "y": 300
+          },
+          {
+            "x": 270,
+            "y": 300
+          },
+          {
+            "x": 280,
+            "y": 300
+          }
+        ]
+      }
+    ]
+  },
+  "background": {
+    "kind": "transparent",
+    "color": "#ffffff",
+    "image": null
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+}

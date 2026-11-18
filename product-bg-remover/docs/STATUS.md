@@ -2,6 +2,12 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-18 Codex 최종 확인 (6599377)
+
+Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwright 1.63.0, Python 3.12.14)에서 독립 확인하고 **N1~N4 해결, 신규 수정 요청 없음**으로 판정했다. Codex 보고 결과: 타입·빌드 통과, 단위 16/16, 평가 도구 12/12, 출처 검사기 8/8, P0 통과, e2e 33/33, 배포 JS 자산이 로컬 수정본과 SHA-256 일치. Codex가 이번에 하지 않은 것: 전체 ZIP 생성·해제, DOCX/PDF 시각 검사, Flickr 실페이지 재조회, Safari·Firefox·실기기. 원문·증거: `docs/reviews/codex-2026-11-18/confirmation-6599377/`. (위 수치는 Codex의 기록이며 Claude가 재실행한 결과가 아니다.)
+
+개발 작업은 여기서 마감한다. 남은 일은 사용자 행동뿐이다: 학번·이름, 본인 얼굴 시연 영상, 생성형 AI 사용 내역 확인, 최종 제출본 확인, LMS 제출(2026-11-24 23:55).
+
 ## 2026-11-18 Codex 재검토(N1~N4) 반영 — 재검토 기준 5e5c7d3
 
 재검토 원문: `docs/reviews/codex-2026-11-18/recheck/`. 아래 확인은 Claude가 이 컨테이너(Linux x86_64, Node 22.23.4, Chromium 153 headless, Python 3 + Pillow 12.3)에서 직접 실행한 결과다. Codex가 Windows에서 보고한 결과(빌드·P0·e2e 31/31 통과, 240행 재계산 동일)는 Codex의 기록으로만 인용한다.

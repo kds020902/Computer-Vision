@@ -1,0 +1,17 @@
+{
+  "commit": "6599377",
+  "method": "Executed actual make_submission.py file-copy AST section from source-copy loop through evidence-copy; report conversion/full ZIP generation not run",
+  "source_directory": "C:\\Users\\예지 공\\Documents\\Codex\\2026-11-18\\1\\work\\N3 제출 배치 6599377\\source",
+  "evaluation_manifest_exists": true,
+  "evidence_directory_exists": true,
+  "omitted_photos": [
+    "coco106330_teddy-bear",
+    "coco23023_suitcase",
+    "coco362434_teddy-bear",
+    "coco407403_vase",
+    "coco525286_clock"
+  ],
+  "ground_truth_retained": true,
+  "documented_scoring_command_exit": 0,
+  "all_8_metric_groups_equal": true
+}

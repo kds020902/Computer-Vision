@@ -1,6 +1,31 @@
 # 진행 상태
 
-기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main` 브랜치, 폴더 `product-bg-remover/`
+기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
+
+## 2026-11-18 Codex 검토 반영 (검토 기준 565984d → 반영 a094137 이후)
+
+검토 원문: `docs/reviews/codex-2026-11-18/`. 아래는 Claude가 이 컨테이너(Linux x86_64, Node 22.23.4, Chromium 153 headless, Python 3 + Pillow 12.3)와 GitHub Actions에서 **직접 다시 실행한 결과만** 적었다. Codex의 확인 결과를 옮겨 적지 않았다.
+
+| 지적 | 조치 | 확인 |
+| --- | --- | --- |
+| R2 Windows 한글·공백 경로 빌드 실패 | `fileURLToPath`/`path.relative` 사용 (`scripts/_env.mjs` 등), `static_server` CLI 비교 수정 | Linux에서 한글+공백 경로로 옛 `verify_dist.mjs` 실패(`missing in dist: index.html`) 재현 → 수정본 통과. GitHub Actions `ci.yml`(windows-latest, ubuntu-latest, `$RUNNER_TEMP/한글 경로/`)에서 npm ci·typecheck·test·build 성공 (커밋 a094137) |
+| (추가 발견) Windows에서 opencv.js SHA-256 불일치 | `.gitattributes`에 `public/vendor/** -text` | 첫 Windows CI에서 줄바꿈 변환으로 실패 → 수정 후 성공 |
+| R1 앱 마스크 PNG를 평가 도구가 전부 전경으로 읽음 | `evaluate_masks.py` 형식 계약: 불투명 알파+R=G=B는 흑백, 알파가 변하면 컷아웃, 불투명 컬러는 오류, `--mode gray/alpha` | `check_evaluation.py` 12/12. Codex 첨부 UI 마스크 전경 25,012 px(수정 전 172,800). e2e에서 앱 binary 수 = 저장 마스크 = 저장 투명 PNG(25,012). 저장된 240개 점수 재계산 결과 기존과 동일 |
+| R3 획 취소 후 새 획: 미반영 안내 사라짐, JSON에 새 획 기록 | 성공한 실행마다 불변 스냅샷(`run.applied`: ROI·반복·후처리·모드·획 좌표), 적용 여부는 획 내용 비교, JSON에 `pendingDraft` 별도, 미반영 상태에서 PNG 저장 시 안내 | e2e: A 적용 → 취소 → B(같은 개수) → 미반영 표시, JSON applied=A·pendingDraft=B; 모두 지움도 미반영; 획 0개 재계산 후 반영 |
+| R4 느린 이전 선택이 나중 선택을 덮음 | 선택 시점 토큰(파일·드롭·샘플, 배경 별도), 모든 await 뒤 검사 | 옛 빌드에서 2.5초 지연 샘플 → 로컬 파일 순서로 재현(최종 이미지가 샘플) → 수정본은 로컬 파일 유지(e2e) |
+| R5 영역 재실행 실패·취소 시 획 손실 | 성공 시에만 획 초기화(안내 표시), 실패·취소 시 결과·획 보존 | e2e: 취소 후 획 1개·이전 결과 유지, 성공 후 획 0개·안내 |
+| 키보드 ROI | x/y/폭/높이 입력 + 기존 ROI 검증 | e2e: 입력 적용, 사진 전체 영역 거부 |
+| R6 재현 의존성 | `playwright` 1.63.0 devDependency 고정, 전역 경로 제거, `PYTHON` 환경변수, `make_submission.py`의 pandoc/LibreOffice 부재 메시지 | P0 통과, e2e 31/31(로컬 정적 서버), 31/31(Firebase Hosting 에뮬레이터). 깨끗한 Windows PC에서 P0·e2e는 미확인 |
+| R7 보고서 설명 | 점수 확인 후 획 작성(사후 보정), GT bbox 유래 ROI, B2 시간 범위, 15장·검정 없음, GT 래스터화, 주제 번호(DOCX 07/HTML 06), 획 취소 문구, 검토 반영 내용, AI 사용표에 Codex 검토 추가. DOCX/PDF 재생성(11쪽) | PDF 본문에서 해당 문장 확인 |
+| R7 출처 | Flickr 원본 페이지 재확인 `scripts/check_flickr_sources.py` → `evaluation/sources_verification.json` | 15장 verified(저작자·제목·CC 일치), 4장 unavailable(삭제·비공개: coco362434, coco106330, coco23023, coco525286), 1장 license-changed(coco407403, 현재 CC 표시 없음). 이 5장은 COCO 수집 당시 라이선스로 평가에 쓰되 제출 ZIP에 사진 파일 미포함(`NOT_INCLUDED.txt`), `references/CREDITS.md` 생성 |
+
+알고리즘(`src/opencv/grabcut.ts`)은 바꾸지 않았으므로 B0~B3 분할 실험은 다시 실행하지 않았다. 점수 재계산만 했고 기존과 같다. GC_EVAL(B4)은 하지 않았다.
+
+### Firebase 배포 상태 (확인한 사실)
+
+- 사용자가 03:45 UTC에 `Deploy product-bg-remover to Firebase Hosting` 워크플로를 실행했고 성공했다. 배포 대상은 **`https://matsul.web.app`**, 배포 커밋은 **68c95f7(검토 반영 전)**이다.
+- 라이브 확인: `/` 200(제목 "제품 사진 배경 제거기"), `/vendor/opencv/opencv.js` 200 text/javascript, SHA-256 일치, 없는 파일 404. 새 e2e를 라이브에 돌리면 앞 3개(런타임·ROI·GrabCut)는 통과하고 4번째(새 JSON 형식)에서 멈춘다. 옛 빌드이므로 예상된 결과다(`evidence/e2e-result-live-matsul-68c95f7.json`).
+- **확인 필요**: `matsul`은 이 과제를 위해 새로 만든 프로젝트가 아닌, 기존 프로젝트일 가능성이 있다(Codex 검토에도 이전 저장소의 `FIREBASE_SERVICE_ACCOUNT_MATSUL` 언급). 그렇다면 기존 사이트가 이 앱으로 바뀌었다. Firebase 콘솔 → Hosting → 출시 기록에서 되돌릴 수 있다. 사용자 확인 전에는 재배포하지 않는다.
 
 ## 요약
 
@@ -10,7 +35,7 @@
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **로컬·에뮬레이터 완료, 실제 배포 미완료** | Firebase 인증·프로젝트 ID 없음 (아래 "사용자 행동") |
+| P4 통합·배포 | **에뮬레이터 완료, 실제 배포는 검토 반영 전 버전(68c95f7)이 matsul.web.app에 있음** | 위 "Firebase 배포 상태" |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 
@@ -83,7 +108,7 @@
 
 ## 사용자 행동이 필요한 것
 
-1. **Firebase 배포**(아래 중 하나): (a) 이 세션에 쓸 수 있는 Firebase 프로젝트 ID와 CI 토큰/서비스 계정 제공, 또는 (b) 본인 PC에서 `npm ci && npm run build && npx firebase-tools login && npx firebase-tools deploy --only hosting --project <프로젝트ID>` 실행. 무료 Spark 요금제로 충분하며 요금제 변경 불필요.
+1. **Firebase 대상 확인 후 재배포**: matsul이 이 과제용으로 써도 되는 프로젝트인지 확인. 맞으면 GitHub Actions에서 같은 워크플로를 다시 실행(검토 반영본 배포). 아니면 새 프로젝트를 만들어 variable `FIREBASE_PROJECT_ID`와 secret `FIREBASE_SERVICE_ACCOUNT`를 바꾸고, matsul은 콘솔의 출시 기록에서 되돌림. 서비스 계정 키는 채팅·문서에 붙여넣지 않는다.
 2. 보고서·제출 ZIP의 **학번·이름** 입력: `python scripts/make_submission.py --student-id <학번> --name <이름> --video <영상경로>`.
 3. **본인 얼굴이 나오는 5~10분 시연 영상** 녹화(대본: `docs/PRESENTATION_SCRIPT.md`).
 4. 보고서의 생성형 AI 사용 내역 표 확인·수정, 배포 URL 기입.

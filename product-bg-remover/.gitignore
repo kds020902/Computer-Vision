@@ -15,3 +15,4 @@ evaluation/smoke-results/
 evaluation/local-private/
 evaluation/local-test-work/
 *.zip
+tests/browser-inputs/too-big.png

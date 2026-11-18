@@ -1,0 +1,21 @@
+{
+  "name": "product-bg-remover",
+  "private": true,
+  "version": "1.0.0",
+  "description": "OpenCV.js GrabCut 기반 반자동 제품 사진 배경 제거기 (브라우저 처리, Firebase Hosting 정적 배포)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/verify_dist.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e_browser.mjs",
+    "eval:run": "node scripts/run_eval.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

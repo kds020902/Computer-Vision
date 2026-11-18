@@ -1,0 +1,47 @@
+{
+  "when": "2026-11-18T02:59:46.378Z",
+  "browser": "Chromium 153.0.8010.12 headless",
+  "worker": "dedicated Worker, importScripts",
+  "pass": true,
+  "opencv": "4.13.0",
+  "grabCutType": "function",
+  "grabCutMs": 28.09999999962747,
+  "constants": {
+    "GC_BGD": 0,
+    "GC_FGD": 1,
+    "GC_PR_BGD": 2,
+    "GC_PR_FGD": 3,
+    "GC_INIT_WITH_RECT": 0,
+    "GC_INIT_WITH_MASK": 1,
+    "GC_EVAL": 2
+  },
+  "mask": {
+    "rows": 96,
+    "cols": 96,
+    "isCV_8UC1": true,
+    "labelCounts": [
+      5296,
+      0,
+      2205,
+      1715
+    ],
+    "otherValues": 0
+  },
+  "models": {
+    "bgd": [
+      1,
+      65,
+      true
+    ],
+    "fgd": [
+      1,
+      65,
+      true
+    ]
+  },
+  "iouVsKnownForeground": 1,
+  "setRNGSeed": "function",
+  "initWithMask": "ok",
+  "eval": "ok",
+  "deleted": true
+}

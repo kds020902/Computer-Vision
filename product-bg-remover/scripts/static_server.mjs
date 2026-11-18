@@ -1,4 +1,4 @@
-// Minimal static server for dist/ that mimics firebase.json: real files first, otherwise index.html (SPA rewrite).
+// Minimal static server for dist/ that mimics firebase.json: real files only, 404 otherwise (no SPA rewrite).
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -10,7 +10,7 @@ export function serve(root, port) {
     let file = normalize(join(root, urlPath));
     if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
     try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); await stat(file); }
-    catch { file = join(root, 'index.html'); }
+    catch { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
     const body = await readFile(file);
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
     res.end(body);

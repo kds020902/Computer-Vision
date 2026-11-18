@@ -2,4 +2,4 @@ OpenCV.js 4.13.0 (official prebuilt, single-file build: WebAssembly embedded in 
 Source URL: https://docs.opencv.org/4.13.0/opencv.js
 Downloaded: 2026-11-18
 SHA-256: 63366510248adf3a7eddf3e793dd825404efb7df3749f4d6f8557c7fa4ca8aa0
-License: Apache License 2.0 (LICENSE in this folder, from https://raw.githubusercontent.com/opencv/opencv/4.13.0/LICENSE)
+License: Apache License 2.0 (LICENSE.txt in this folder, from https://raw.githubusercontent.com/opencv/opencv/4.13.0/LICENSE)

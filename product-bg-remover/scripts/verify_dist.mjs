@@ -3,7 +3,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 const dist = new URL('../dist/', import.meta.url).pathname;
-const must = ['index.html', 'vendor/opencv/opencv.js', 'vendor/opencv/LICENSE'];
+const must = ['index.html', 'vendor/opencv/opencv.js', 'vendor/opencv/LICENSE.txt'];
 for (const f of must) if (!existsSync(join(dist, f))) { console.error('missing in dist:', f); process.exit(1); }
 const js = readFileSync(join(dist, 'vendor/opencv/opencv.js'));
 if (js.subarray(0, 200).toString().includes('<html')) { console.error('opencv.js looks like HTML'); process.exit(1); }

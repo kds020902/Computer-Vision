@@ -1,0 +1,124 @@
+{
+  "when": "2026-11-18T02:37:35.178Z",
+  "base": "http://localhost:4321",
+  "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
+      "ok": true,
+      "detail": "version 4.13.0, worker init 658 ms, page→ready 779 ms, setRNGSeed=true"
+    },
+    {
+      "name": "F03 ROI from reverse drag maps to image pixels",
+      "ok": true,
+      "detail": "{\"x\":150,\"y\":40,\"width\":180,\"height\":280}"
+    },
+    {
+      "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
+      "ok": true,
+      "detail": "iterations 3, grabCut 250 ms, labels [122400,0,25388,25012], fg 25012px"
+    },
+    {
+      "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F05 strokes → GC_INIT_WITH_MASK recompute, strokes kept as GC_BGD/GC_FGD",
+      "ok": true,
+      "detail": "430 pixels changed vs ROI-only result"
+    },
+    {
+      "name": "F05 undo removes the last stroke and keeps earlier seeds",
+      "ok": true,
+      "detail": "{\"n\":1,\"kinds\":[\"bg\"]}"
+    },
+    {
+      "name": "F05 recompute after undo uses the remaining stroke",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 ROI mapping at 390 px viewport",
+      "ok": true,
+      "detail": "{\"x\":100,\"y\":50,\"width\":301,\"height\":250}"
+    },
+    {
+      "name": "portrait input processed at native size",
+      "ok": true,
+      "detail": "[600,1000,600]"
+    },
+    {
+      "name": "small image with existing alpha accepted and flagged",
+      "ok": true,
+      "detail": "{\"w\":120,\"alpha\":true}"
+    },
+    {
+      "name": "F02 rejects empty / fake / broken / oversized files and keeps the current work",
+      "ok": true,
+      "detail": "{\"empty.png\":{\"message\":\"빈 파일입니다. 다른 사진을 선택해 주세요.\",\"keptImage\":true},\"fake-image.png\":{\"message\":\"JPG, PNG, WebP 이미지가 아닙니다. 확장자만 바꾼 파일은 열 수 없습니다.\",\"keptImage\":true},\"broken.png\":{\"message\":\"이미지를 해석할 수 없습니다. 손상된 파일일 수 있습니다. 다른 사진을 선택해 주세요.\",\"keptImage\":true},\"too-big.png\":{\"message\":\"파일이 너무 큽니다 (16.0 MB). 15 MB 이하의 사진을 사용해 주세요.\",\"keptImage\":true}}"
+    },
+    {
+      "name": "F03 full-image ROI refused with guidance",
+      "ok": true,
+      "detail": "영역이 사진 전체와 같습니다. 사각형 바깥이 배경 표본이 되므로 상품 주변에 여백을 남겨 주세요."
+    },
+    {
+      "name": "F10 recovers with a normal input after errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F10 cancel stops processing, keeps the image, restarts the worker",
+      "ok": true,
+      "detail": "{\"phase\":\"image-ready\",\"msg\":\"작업을 취소했습니다. 사진과 이전 결과는 그대로 남아 있습니다.\",\"runtime\":\"loading\"}"
+    },
+    {
+      "name": "new photo during processing discards the old job (no stale result)",
+      "ok": true,
+      "detail": "{\"name\":\"portrait.png\",\"binary\":null,\"phase\":\"image-ready\"}"
+    },
+    {
+      "name": "10 uploads + 20 segmentations without errors; WASM heap stable after warm-up",
+      "ok": true,
+      "detail": "heap bytes: first 134217728, after 3rd 268435456, last 268435456"
+    },
+    {
+      "name": "reset returns to the original image state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no external requests and no uploads (all processing in the browser)",
+      "ok": true,
+      "detail": "10 requests, external 0, non-GET 0"
+    },
+    {
+      "name": "no uncaught page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F07 transparent PNG: real alpha 0 outside, 255 on product, RGB from original",
+      "ok": true,
+      "detail": "{\"mode\":\"RGBA\",\"size\":[480,360],\"alpha0_pixels\":147788,\"alpha255_pixels\":25012,\"corner_alpha\":0,\"alpha_matches_mask\":true,\"fg_rgb_matches_original\":true,\"ok\":true}"
+    },
+    {
+      "name": "F08 solid PNG: opaque, background pixels #00ff00",
+      "ok": true,
+      "detail": "{\"size\":[480,360],\"all_opaque\":true,\"bg_is_green\":true,\"bg_pixels\":148218,\"ok\":true}"
+    },
+    {
+      "name": "F09 image-background PNG: opaque, gradient background composited",
+      "ok": true,
+      "detail": "{\"size\":[480,360],\"all_opaque\":true,\"distinct_bg_colours\":46734,\"fg_matches_original\":true,\"corner_rgb\":[21,80,0],\"ok\":true}"
+    },
+    {
+      "name": "original alpha preserved: transparent input columns stay alpha 0",
+      "ok": true,
+      "detail": "{\"size\":[120,90],\"left_columns_alpha_max\":0,\"opaque_pixels\":2025,\"ok\":true}"
+    }
+  ]
+}

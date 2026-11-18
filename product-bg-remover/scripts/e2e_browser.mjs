@@ -1,0 +1,250 @@
+// End-to-end browser check of the production build (dist/) in headless Chromium.
+// Usage: npm run build && npm run e2e   (optionally: BASE_URL=https://<deployed-site> npm run e2e)
+// Writes evidence/e2e-result.json and downloaded PNGs to evidence/e2e-downloads/, then verifies PNG pixels with Python.
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync, readFileSync, openSync, writeSync, closeSync } from 'node:fs';
+import { join } from 'node:path';
+import { serve } from './static_server.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const { chromium } = playwright;
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const INPUTS = join(ROOT, 'tests/browser-inputs');
+const OUT = join(ROOT, 'evidence');
+const DL = join(OUT, 'e2e-downloads');
+rmSync(DL, { recursive: true, force: true });
+mkdirSync(DL, { recursive: true });
+const tooBig = join(INPUTS, 'too-big.png');
+if (!existsSync(tooBig)) { // 16 MB file with a PNG signature (kept out of git)
+  const fd = openSync(tooBig, 'w'); writeSync(fd, readFileSync(join(INPUTS, 'portrait.png')).subarray(0, 8)); writeSync(fd, Buffer.alloc(16 * 1024 * 1024)); closeSync(fd);
+}
+
+const results = [];
+const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+
+let server = null;
+let base = process.env.BASE_URL;
+if (!base) { server = await serve(join(ROOT, 'dist'), 4321); base = 'http://localhost:4321'; }
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 } });
+const page = await context.newPage();
+const consoleErrors = [];
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+const requests = [];
+page.on('request', (r) => requests.push({ url: r.url(), method: r.method() }));
+
+const app = (expr) => page.evaluate(expr);
+const phase = () => app(() => window.__app.phase);
+const message = () => page.locator('#message').textContent();
+async function waitPhase(p, timeout = 90_000) { await page.waitForFunction((x) => window.__app.phase === x, p, { timeout }); }
+async function upload(file) { await page.setInputFiles('#file', join(INPUTS, file)); await page.waitForTimeout(400); }
+
+/** Image pixel coordinates -> page coordinates through the letterboxed overlay canvas. */
+async function toClient(x, y) {
+  return page.evaluate(([x, y]) => {
+    const c = document.getElementById('overlay');
+    const r = c.getBoundingClientRect();
+    const s = Math.min(r.width / c.width, r.height / c.height);
+    const left = r.left + (r.width - c.width * s) / 2;
+    const top = r.top + (r.height - c.height * s) / 2;
+    return { x: left + x * s, y: top + y * s };
+  }, [x, y]);
+}
+async function dragImage(points) {
+  await page.locator('#stageWrap').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  const p0 = await toClient(...points[0]);
+  await page.mouse.move(p0.x, p0.y);
+  await page.mouse.down();
+  for (const pt of points.slice(1)) { const p = await toClient(...pt); await page.mouse.move(p.x, p.y, { steps: 8 }); }
+  await page.mouse.up();
+}
+async function save(button, name) {
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click(button)]);
+  const path = join(DL, name);
+  await dl.saveAs(path);
+  return path;
+}
+
+try {
+  // 1. Initial load: processing disabled until OpenCV is ready.
+  const t0 = Date.now();
+  await page.goto(base + '/');
+  const disabledEarly = await page.locator('#run').isDisabled();
+  await page.waitForFunction(() => window.__app.runtime.kind === 'ready', null, { timeout: 120_000 });
+  const rt = await app(() => window.__app.runtime);
+  check('F01 runtime: run button disabled before ready, then OpenCV ready', disabledEarly && rt.kind === 'ready',
+    `version ${rt.version}, worker init ${Math.round(rt.initMs)} ms, page→ready ${Date.now() - t0} ms, setRNGSeed=${rt.hasSetRNGSeed}`);
+
+  // 2. Sample → ROI → GrabCut → transparent PNG.
+  await page.click('button[data-sample="synthetic-simple"]');
+  await page.waitForFunction(() => window.__app.session?.work.width === 480);
+  await dragImage([[330, 320], [150, 40]]); // drag from bottom-right to top-left: direction must not matter
+  const roi = await app(() => window.__app.session.roi);
+  check('F03 ROI from reverse drag maps to image pixels', roi && Math.abs(roi.x - 150) <= 1 && Math.abs(roi.y - 40) <= 1 &&
+    Math.abs(roi.width - 180) <= 2 && Math.abs(roi.height - 280) <= 2, JSON.stringify(roi));
+  await page.click('#run');
+  await waitPhase('result-ready');
+  const run1 = await app(() => window.__app.session.lastRun);
+  check('F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)',
+    run1.initMode === 'GC_INIT_WITH_RECT' && run1.foregroundPixels > 0 && run1.labelCounts.length === 4,
+    `iterations ${run1.iterations}, grabCut ${run1.timings.grabCutMs.toFixed(0)} ms, labels [${run1.labelCounts}], fg ${run1.foregroundPixels}px`);
+  const pngTransparent = await save('#save', 'simple_transparent.png');
+  const pngMask = await save('#saveMask', 'simple_mask.png');
+  const jsonPath = await save('#saveJson', 'simple_run.json');
+  const runJson = JSON.parse(readFileSync(jsonPath, 'utf8'));
+  check('F11 run settings JSON has ROI, iterations, timings, OpenCV version',
+    runJson.roi && runJson.run.iterations === 3 && runJson.run.timings.grabCutMs > 0 && runJson.opencv.version === '4.13.0');
+
+  // 3. Corrections: fg + bg strokes, recompute with GC_INIT_WITH_MASK, undo.
+  const before = await app(() => Array.from(window.__app.session.binary));
+  await page.click('.tool[data-tool="bg"]');
+  await dragImage([[180, 60], [300, 60]]);
+  await page.click('.tool[data-tool="fg"]');
+  await dragImage([[240, 150], [240, 250]]);
+  const nStrokes = await app(() => window.__app.session.strokes.length);
+  await page.click('#recompute');
+  await waitPhase('result-ready');
+  const run2 = await app(() => window.__app.session.lastRun);
+  const after = await app(() => Array.from(window.__app.session.binary));
+  const changed = before.reduce((n, v, i) => n + (v !== after[i] ? 1 : 0), 0);
+  const seedRespected = await app(() => {
+    const s = window.__app.session; const w = s.work.width;
+    return s.labels[60 * w + 240] === 0 && s.labels[200 * w + 240] === 1; // strokes are hard constraints GC_BGD / GC_FGD
+  });
+  check('F05 strokes → GC_INIT_WITH_MASK recompute, strokes kept as GC_BGD/GC_FGD', nStrokes === 2 && run2.initMode === 'GC_INIT_WITH_MASK' && run2.strokes === 2 && seedRespected,
+    `${changed} pixels changed vs ROI-only result`);
+  await page.click('#undo');
+  const afterUndo = await app(() => ({ n: window.__app.session.strokes.length, kinds: window.__app.session.strokes.map((s) => s.kind) }));
+  check('F05 undo removes the last stroke and keeps earlier seeds', afterUndo.n === 1 && afterUndo.kinds[0] === 'bg', JSON.stringify(afterUndo));
+  await page.click('#recompute');
+  await waitPhase('result-ready');
+  check('F05 recompute after undo uses the remaining stroke', (await app(() => window.__app.session.lastRun.strokes)) === 1);
+
+  // 4. Solid and image backgrounds.
+  await page.locator('#bgColor').evaluate((el) => { el.value = '#00ff00'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const pngSolid = await save('#save', 'simple_solid.png');
+  await page.setInputFiles('#bgFile', join(INPUTS, 'background-gradient.png'));
+  await page.waitForFunction(() => document.querySelector('input[name="bg"][value="image"]').checked);
+  const pngImage = await save('#save', 'simple_bgimage.png');
+  await page.click('input[name="bg"][value="transparent"]');
+  const finalMask = await save('#saveMask', 'simple_mask_final.png');
+
+  // 5. Viewport change: ROI still maps to the same pixels (mobile width).
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#reset');
+  await page.locator('#stageWrap').scrollIntoViewIfNeeded();
+  await dragImage([[100, 50], [400, 300]]);
+  const roiMobile = await app(() => window.__app.session.roi);
+  check('F03 ROI mapping at 390 px viewport', roiMobile && Math.abs(roiMobile.x - 100) <= 2 && Math.abs(roiMobile.y - 50) <= 2 &&
+    Math.abs(roiMobile.x + roiMobile.width - 400) <= 2 && Math.abs(roiMobile.y + roiMobile.height - 300) <= 2, JSON.stringify(roiMobile));
+  await page.setViewportSize({ width: 1366, height: 900 });
+
+  // 6. Portrait and small-with-alpha inputs.
+  await upload('portrait.png');
+  const portrait = await app(() => [window.__app.session.work.width, window.__app.session.work.height, window.__app.session.origW]);
+  await dragImage([[150, 200], [450, 850]]);
+  await page.click('#run');
+  await waitPhase('result-ready');
+  check('portrait input processed at native size', portrait[0] === 600 && portrait[1] === 1000 &&
+    (await app(() => window.__app.session.lastRun.foregroundPixels)) > 0, JSON.stringify(portrait));
+  await upload('small-with-alpha.png');
+  const smallInfo = await app(() => ({ w: window.__app.session.work.width, alpha: window.__app.session.hadTransparency }));
+  await dragImage([[25, 10], [100, 80]]);
+  await page.click('#run');
+  await waitPhase('result-ready');
+  const pngAlpha = await save('#save', 'small_with_alpha_transparent.png');
+  check('small image with existing alpha accepted and flagged', smallInfo.w === 120 && smallInfo.alpha, JSON.stringify(smallInfo));
+
+  // 7. Invalid inputs are rejected and the app recovers with a normal input.
+  const errs = {};
+  for (const f of ['empty.png', 'fake-image.png', 'broken.png', 'too-big.png']) {
+    await upload(f);
+    errs[f] = { message: (await message()).trim(), keptImage: (await app(() => window.__app.session?.name)) === 'small-with-alpha.png' };
+  }
+  check('F02 rejects empty / fake / broken / oversized files and keeps the current work',
+    Object.values(errs).every((e) => e.keptImage && e.message.length > 0), JSON.stringify(errs));
+  await upload('portrait.png');
+  const w = await app(() => window.__app.session.work.width);
+  await dragImage([[0.3, 0.3], [599.7, 999.7]]); // full-image ROI must be refused
+  const fullRoiMsg = (await message()).trim();
+  check('F03 full-image ROI refused with guidance', (await app(() => window.__app.session.roi)) === null && /사진 전체와 같습니다/.test(fullRoiMsg), fullRoiMsg);
+  await dragImage([[150, 200], [450, 850]]);
+  await page.click('#run');
+  await waitPhase('result-ready');
+  check('F10 recovers with a normal input after errors', w === 600);
+
+  // 8. Cancel during processing, then a different photo: no stale result.
+  await upload('large-noisy.jpg');
+  await page.selectOption('#iters', '5');
+  await dragImage([[300, 150], [900, 750]]);
+  await page.click('#run');
+  await page.waitForTimeout(150);
+  const wasProcessing = (await phase()) === 'processing';
+  await page.click('#cancel');
+  await page.waitForTimeout(300);
+  const afterCancel = { phase: await phase(), msg: (await message()).trim(), runtime: (await app(() => window.__app.runtime.kind)) };
+  await page.waitForFunction(() => window.__app.runtime.kind === 'ready', null, { timeout: 120_000 });
+  check('F10 cancel stops processing, keeps the image, restarts the worker', wasProcessing && afterCancel.phase !== 'processing' &&
+    (await app(() => window.__app.session.name)) === 'large-noisy.jpg', JSON.stringify(afterCancel));
+  await page.click('#run'); // start again, then replace the photo while it runs
+  await page.waitForTimeout(150);
+  await upload('portrait.png');
+  await page.waitForFunction(() => window.__app.runtime.kind === 'ready', null, { timeout: 120_000 });
+  await page.waitForTimeout(500);
+  const stale = await app(() => ({ name: window.__app.session.name, binary: window.__app.session.binary, phase: window.__app.phase }));
+  check('new photo during processing discards the old job (no stale result)', stale.name === 'portrait.png' && stale.binary === null && stale.phase === 'image-ready', JSON.stringify({ ...stale, binary: stale.binary === null ? null : 'present' }));
+  await page.selectOption('#iters', '3');
+
+  // 9. Ten uploads and ten segmentations; WASM heap should stay bounded.
+  const heaps = [];
+  const files = ['portrait.png', 'large-noisy.jpg'];
+  for (let i = 0; i < 10; i++) {
+    await upload(files[i % 2]);
+    const isLarge = i % 2 === 1;
+    await dragImage(isLarge ? [[300, 150], [900, 750]] : [[150, 200], [450, 850]]);
+    await page.click('#run');
+    await waitPhase('result-ready');
+    heaps.push(await app(() => window.__app.session.lastRun.heapBytes));
+  }
+  for (let i = 0; i < 10; i++) { await page.click('#recompute'); await waitPhase('result-ready'); heaps.push(await app(() => window.__app.session.lastRun.heapBytes)); }
+  const grew = heaps[heaps.length - 1] - heaps[2];
+  check('10 uploads + 20 segmentations without errors; WASM heap stable after warm-up', heaps.length === 20 && grew === 0,
+    `heap bytes: first ${heaps[0]}, after 3rd ${heaps[2]}, last ${heaps[heaps.length - 1]}`);
+  await page.click('#reset');
+  check('reset returns to the original image state', (await phase()) === 'image-ready' && (await app(() => window.__app.session.binary)) === null);
+
+  // 10. Privacy: the app sends no image data anywhere.
+  const external = requests.filter((r) => !r.url.startsWith(base) && !r.url.startsWith('data:') && !r.url.startsWith('blob:'));
+  const posts = requests.filter((r) => r.method !== 'GET');
+  check('no external requests and no uploads (all processing in the browser)', external.length === 0 && posts.length === 0,
+    `${requests.length} requests, external ${external.length}, non-GET ${posts.length}`);
+  check('no uncaught page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
+
+  // 11. Pixel-level verification of the downloaded PNGs (Python + Pillow).
+  const py = execFileSync('python3', ['-I', join(ROOT, 'scripts/check_png.py'), pngTransparent, pngMask, pngSolid, pngImage, pngAlpha, finalMask], { encoding: 'utf8' });
+  const pix = JSON.parse(py);
+  check('F07 transparent PNG: real alpha 0 outside, 255 on product, RGB from original', pix.transparent.ok, JSON.stringify(pix.transparent));
+  check('F08 solid PNG: opaque, background pixels #00ff00', pix.solid.ok, JSON.stringify(pix.solid));
+  check('F09 image-background PNG: opaque, gradient background composited', pix.image.ok, JSON.stringify(pix.image));
+  check('original alpha preserved: transparent input columns stay alpha 0', pix.alpha.ok, JSON.stringify(pix.alpha));
+} catch (e) {
+  check('script error', false, String(e && e.stack || e));
+} finally {
+  await page.screenshot({ path: join(OUT, 'e2e-last-screen.png') }).catch(() => {});
+  await browser.close();
+  if (server) server.close();
+}
+
+const summary = {
+  when: new Date().toISOString(), base, browser: `Chromium ${browser.version()} (headless, Playwright)`,
+  passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results,
+};
+writeFileSync(join(OUT, 'e2e-result.json'), JSON.stringify(summary, null, 2));
+console.log(`\n${summary.passed} passed, ${summary.failed} failed → evidence/e2e-result.json`);
+process.exit(summary.failed ? 1 : 0);

@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "product-bg-remover",
+    "version": "1.0.0"
+  },
+  "opencv": {
+    "version": "4.13.0",
+    "initMs": 658,
+    "rngSeedSupported": true
+  },
+  "image": {
+    "name": "synthetic-simple.png",
+    "original": [
+      480,
+      360
+    ],
+    "work": [
+      480,
+      360
+    ],
+    "hadTransparency": false
+  },
+  "roi": {
+    "x": 150,
+    "y": 40,
+    "width": 180,
+    "height": 280
+  },
+  "run": {
+    "mode": "rect",
+    "initMode": "GC_INIT_WITH_RECT",
+    "iterations": 3,
+    "postprocess": false,
+    "strokes": 0,
+    "strokePoints": 0,
+    "timings": {
+      "buildMs": 3.5999999998603016,
+      "grabCutMs": 250.4000000001397,
+      "postMs": 2.3999999999068677,
+      "totalMs": 256.39999999990687
+    },
+    "roundTripMs": 258.10000000009313,
+    "labelCounts": [
+      122400,
+      0,
+      25388,
+      25012
+    ],
+    "foregroundPixels": 25012,
+    "heapBytes": 134217728,
+    "at": "2026-11-18T02:36:44.042Z",
+    "rngSeed": 12345
+  },
+  "strokes": [],
+  "background": {
+    "kind": "transparent",
+    "color": "#ffffff",
+    "image": null
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+}

@@ -6,3 +6,5 @@
 *.csv text eol=lf
 *.png binary
 *.docx binary
+# Vendored third-party files must stay byte-identical (SHA-256 checked at build time): no line-ending conversion.
+public/vendor/** -text

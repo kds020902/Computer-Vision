@@ -4,7 +4,7 @@ python scripts/make_submission.py --student-id 20261234 --name 홍길동 [--vide
 Without arguments it builds a draft with [학번]/[이름] placeholders and no video (marked as missing).
 Output: ../outputs/<name>.zip and ../outputs/<name>/ (outside the repository's source tree).
 """
-import argparse, json, shutil, subprocess, zipfile
+import argparse, json, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,13 +29,20 @@ def main():
     md = (ROOT / "docs/REPORT_DRAFT.md").read_text(encoding="utf-8")
     if a.student_id != "[학번]": md = md.replace("[학번]", a.student_id)
     if a.name != "[이름]": md = md.replace("[이름]", a.name)
+    pandoc = shutil.which("pandoc")
+    soffice = shutil.which("soffice") or shutil.which("soffice.exe") or shutil.which("libreoffice")
+    if not pandoc:
+        sys.exit("pandoc이 없습니다. https://pandoc.org/installing.html 에서 설치하거나, 저장소의 docs/보고서_초안.docx를 직접 수정해 쓰세요.")
     tmp = ROOT / "docs/_report_tmp.md"; tmp.write_text(md, encoding="utf-8")
     try:
-        subprocess.run(["pandoc", str(tmp), "-o", str(out / "보고서.docx"), "--resource-path", str(ROOT / "docs")], check=True)
+        subprocess.run([pandoc, str(tmp), "-o", str(out / "보고서.docx"), "--resource-path", str(ROOT / "docs")], check=True)
     finally:
         tmp.unlink()
-    pdf = subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(out), str(out / "보고서.docx")], capture_output=True)
-    if pdf.returncode != 0: print("PDF conversion failed; DOCX only")
+    if soffice:
+        pdf = subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(out), str(out / "보고서.docx")], capture_output=True)
+        if pdf.returncode != 0: print("PDF 변환 실패: DOCX만 포함합니다.")
+    else:
+        print("LibreOffice(soffice)가 없어 PDF는 만들지 않았습니다. Word에서 DOCX를 PDF로 저장해도 됩니다.")
 
     # 2. run guide, sources
     shutil.copy(ROOT / "docs/실행방법.txt", out / "실행방법.txt")
@@ -57,7 +64,25 @@ def main():
                                   "output: 브라우저 종단 검사에서 실제로 저장한 PNG/마스크/설정 JSON, 앱 화면 캡처.\n", encoding="utf-8")
 
     # 5. evaluation: everything needed to re-score (images, GT, predictions, manifest, metrics, failures, logs)
-    shutil.copytree(ROOT / "evaluation", out / "evaluation", ignore=shutil.ignore_patterns("smoke-results", "local-*", "__pycache__"))
+    verification = json.loads((ROOT / "evaluation/sources_verification.json").read_text(encoding="utf-8"))
+    unverified = sorted(k for k, v in verification.items() if v["status"] != "verified")
+    def skip_unverified(directory, names):
+        # Do not redistribute photos whose current source/licence could not be confirmed (metrics and GT stay).
+        return [n for n in names if any(n.startswith(u) and n.endswith((".jpg", ".png")) for u in unverified)
+                and Path(directory).name in ("images", "failures")] + [n for n in names if n in ("smoke-results", "__pycache__") or n.startswith("local-")]
+    shutil.copytree(ROOT / "evaluation", out / "evaluation", ignore=skip_unverified)
+    (out / "evaluation/real/images/NOT_INCLUDED.txt").write_text(
+        "출처 재확인(2026-11-18)에서 원본 페이지·라이선스를 확인할 수 없었던 사진은 이 ZIP에 넣지 않았습니다.\n"
+        "정답 마스크·예측 마스크·점수는 포함되어 있으며, 사진은 scripts/prepare_real_eval.py 가 COCO에서 다시 받습니다.\n"
+        + "\n".join(f"- {u}: {verification[u]['status']}" for u in unverified) + "\n", encoding="utf-8")
+    credits = ["# 평가·샘플 사진 출처 (CREDITS)", "",
+               "변경 표시: 아래 사진은 원본에서 객체 영역을 분리한 마스크·배경 제거 결과·비교 그림을 만드는 데 사용했습니다(원본 사진 자체는 수정하지 않음).",
+               "NC 라이선스 사진은 비상업 과제 평가에만 사용했고 웹 앱에는 포함하지 않았습니다. SA 사진에서 파생된 결과물은 같은 라이선스 조건을 따릅니다.", "",
+               "| 사진 | 제목 | 저작자 | 라이선스 | 원본 페이지 | 상태 |", "| --- | --- | --- | --- | --- | --- |"]
+    for k, v in verification.items():
+        credits.append(f"| {k} | {v.get('title') or '-'} | {v.get('author') or '확인 불가'} | {v.get('license_on_page') or v['coco_license'] + ' (COCO 기록)'} | {v.get('page') or '-'} | {v['status']} |")
+    credits += ["", "정답 마스크: COCO 2017 instance annotations (CC BY 4.0), 다각형을 래스터화해 사용. OpenCV.js 4.13.0: Apache License 2.0."]
+    (out / "references/CREDITS.md").write_text("\n".join(credits) + "\n", encoding="utf-8")
     shutil.copytree(ROOT / "evidence", out / "evaluation/browser-evidence")
 
     # 6. presentation

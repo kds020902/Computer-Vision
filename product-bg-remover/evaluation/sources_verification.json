@@ -1,0 +1,211 @@
+{
+ "coco136772_bowl": {
+  "photo_id": "3335126997",
+  "coco_license": "CC BY-NC 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/john/3335126997",
+  "title": "Breakfast fruit bowl",
+  "author": "John Watson",
+  "author_url": "https://www.flickr.com/photos/john",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc/2.0/",
+  "status": "verified"
+ },
+ "coco50679_orange": {
+  "photo_id": "2249195647",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/32123311@N00/2249195647",
+  "title": "Parking Lot Orange",
+  "author": "jbloom",
+  "author_url": "https://www.flickr.com/photos/32123311@N00",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco362434_teddy-bear": {
+  "photo_id": "2684292681",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "status": "unavailable",
+  "resolved": "https://www.flickr.com/photos///",
+  "detail": "photo page not found or login required (deleted or private)"
+ },
+ "coco407403_vase": {
+  "photo_id": "85373199",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/dubpics/85373199",
+  "title": "Flower",
+  "author": "monosnaps",
+  "author_url": "https://www.flickr.com/photos/dubpics",
+  "license_on_page": "https://www.flickrhelp.com/hc/en-us/articles/10710266545556-Using-Flickr-images-shared-by-other-members",
+  "status": "license-changed",
+  "detail": "page no longer shows a Creative Commons licence (all rights reserved)"
+ },
+ "coco232348_toaster": {
+  "photo_id": "5926562644",
+  "coco_license": "CC BY 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/ex_magician/5926562644",
+  "title": "Toaster",
+  "author": "Michael (a.k.a. moik) McCullough",
+  "author_url": "https://www.flickr.com/photos/ex_magician",
+  "license_on_page": "https://creativecommons.org/licenses/by/2.0/",
+  "status": "verified"
+ },
+ "coco440507_suitcase": {
+  "photo_id": "81948760",
+  "coco_license": "CC BY 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/jetalone/81948760",
+  "title": "Suitcase",
+  "author": "Hajime NAKANO",
+  "author_url": "https://www.flickr.com/photos/jetalone",
+  "license_on_page": "https://creativecommons.org/licenses/by/2.0/",
+  "status": "verified"
+ },
+ "coco294162_laptop": {
+  "photo_id": "2823769497",
+  "coco_license": "CC BY-NC 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/kerryank/2823769497",
+  "title": "eee",
+  "author": "Kerry J",
+  "author_url": "https://www.flickr.com/photos/kerryank",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc/2.0/",
+  "status": "verified"
+ },
+ "coco378099_keyboard": {
+  "photo_id": "1215225336",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/willemvanbergen/1215225336",
+  "title": "New iMac keyboard and mouse",
+  "author": "Willem van Bergen",
+  "author_url": "https://www.flickr.com/photos/willemvanbergen",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco256407_clock": {
+  "photo_id": "8051701595",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/bibi/8051701595",
+  "title": "Tea time?",
+  "author": "Bianca Bueno",
+  "author_url": "https://www.flickr.com/photos/bibi",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco269866_microwave": {
+  "photo_id": "5884743726",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/uwwresnet/5884743726",
+  "title": "Microwave",
+  "author": "UW-Whitewater University Housing",
+  "author_url": "https://www.flickr.com/photos/uwwresnet",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco106330_teddy-bear": {
+  "photo_id": "358741229",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "status": "unavailable",
+  "resolved": "https://identity.flickr.com/login?redir=https%3A%2F%2Fwww.flickr.com%2Fphoto.gne%3Frb%3D1%26id%3D358741229",
+  "detail": "photo page not found or login required (deleted or private)"
+ },
+ "coco228981_cell-phone": {
+  "photo_id": "16227769",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/leftsider/16227769",
+  "title": "DSC04007",
+  "author": "Bryan Collick",
+  "author_url": "https://www.flickr.com/photos/leftsider",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco23023_suitcase": {
+  "photo_id": "9123612706",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "status": "unavailable",
+  "resolved": "https://www.flickr.com/photos///",
+  "detail": "photo page not found or login required (deleted or private)"
+ },
+ "coco525286_clock": {
+  "photo_id": "6283834311",
+  "coco_license": "CC BY-SA 2.0",
+  "checked_at": "2026-11-18",
+  "status": "unavailable",
+  "resolved": "https://www.flickr.com/photos///",
+  "detail": "photo page not found or login required (deleted or private)"
+ },
+ "coco407825_apple": {
+  "photo_id": "345296581",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/welovepandas/345296581",
+  "title": "apple clock",
+  "author": "Emma",
+  "author_url": "https://www.flickr.com/photos/welovepandas",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco359855_suitcase": {
+  "photo_id": "6568702131",
+  "coco_license": "CC BY-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/mikecogh/6568702131",
+  "title": "Bruised and Battered",
+  "author": "Michael Coghlan",
+  "author_url": "https://www.flickr.com/photos/mikecogh",
+  "license_on_page": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "status": "verified"
+ },
+ "coco180798_cell-phone": {
+  "photo_id": "3527457915",
+  "coco_license": "CC BY-NC-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/7948097@N06/3527457915",
+  "title": "DSC01881",
+  "author": "Sophie",
+  "author_url": "https://www.flickr.com/photos/7948097@N06",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+  "status": "verified"
+ },
+ "coco426253_microwave": {
+  "photo_id": "4980536343",
+  "coco_license": "CC BY-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/dfarrell07/4980536343",
+  "title": "DSC05227",
+  "author": "Daniel Farrell",
+  "author_url": "https://www.flickr.com/photos/dfarrell07",
+  "license_on_page": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "status": "verified"
+ },
+ "coco551660_bowl": {
+  "photo_id": "5596929409",
+  "coco_license": "CC BY-NC 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/isutekitaja/5596929409",
+  "title": "Broccoli side dish or salad - depends on your taste",
+  "author": "Marju Randmer",
+  "author_url": "https://www.flickr.com/photos/isutekitaja",
+  "license_on_page": "https://creativecommons.org/licenses/by-nc/2.0/",
+  "status": "verified"
+ },
+ "coco249025_vase": {
+  "photo_id": "83075908",
+  "coco_license": "CC BY-SA 2.0",
+  "checked_at": "2026-11-18",
+  "page": "https://www.flickr.com/photos/mikepedroncelli/83075908",
+  "title": "Peach Rose in Vase",
+  "author": "Mike Pedroncelli",
+  "author_url": "https://www.flickr.com/photos/mikepedroncelli",
+  "license_on_page": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "status": "verified"
+ }
+}

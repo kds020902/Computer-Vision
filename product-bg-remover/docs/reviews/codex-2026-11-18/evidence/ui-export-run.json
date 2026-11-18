@@ -1,0 +1,104 @@
+{
+  "app": {
+    "name": "product-bg-remover",
+    "version": "1.0.0"
+  },
+  "opencv": {
+    "version": "4.13.0",
+    "initMs": 1098,
+    "rngSeedSupported": true
+  },
+  "image": {
+    "name": "synthetic-simple.png",
+    "original": [
+      480,
+      360
+    ],
+    "work": [
+      480,
+      360
+    ],
+    "hadTransparency": false
+  },
+  "roi": {
+    "x": 145,
+    "y": 38,
+    "width": 179,
+    "height": 278
+  },
+  "run": {
+    "mode": "mask",
+    "initMode": "GC_INIT_WITH_MASK",
+    "iterations": 3,
+    "postprocess": false,
+    "strokes": 1,
+    "strokePoints": 9,
+    "timings": {
+      "buildMs": 13,
+      "grabCutMs": 304.9000000357628,
+      "postMs": 1,
+      "totalMs": 318.9000000357628
+    },
+    "roundTripMs": 321.19999998807907,
+    "labelCounts": [
+      123038,
+      1045,
+      24750,
+      23967
+    ],
+    "foregroundPixels": 25012,
+    "heapBytes": 134217728,
+    "at": "2026-11-18T04:00:23.332Z",
+    "rngSeed": 12345
+  },
+  "strokes": [
+    {
+      "kind": "fg",
+      "radius": 12,
+      "points": [
+        {
+          "x": 261.19000003612126,
+          "y": 202.53358763997107
+        },
+        {
+          "x": 262.72550864337654,
+          "y": 204.836850550854
+        },
+        {
+          "x": 264.2610172506318,
+          "y": 206.37235915810928
+        },
+        {
+          "x": 265.79652585788705,
+          "y": 208.67562206899217
+        },
+        {
+          "x": 267.3320344651424,
+          "y": 210.21113067624745
+        },
+        {
+          "x": 268.09978876876994,
+          "y": 212.51439358713037
+        },
+        {
+          "x": 269.6352973760253,
+          "y": 214.04990219438565
+        },
+        {
+          "x": 271.17080598328056,
+          "y": 216.35316510526857
+        },
+        {
+          "x": 272.70631459053584,
+          "y": 217.88867371252383
+        }
+      ]
+    }
+  ],
+  "background": {
+    "kind": "transparent",
+    "color": "#ffffff",
+    "image": null
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+}

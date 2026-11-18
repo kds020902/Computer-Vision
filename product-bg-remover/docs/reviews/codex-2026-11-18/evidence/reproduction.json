@@ -1,0 +1,11 @@
+{
+  "review_commit": "565984d430553dc01364ac67910e80eeb9cee520",
+  "png_mode": "RGBA",
+  "width": 480,
+  "height": 360,
+  "rgb_foreground_pixels": 25012,
+  "alpha_foreground_pixels": 172800,
+  "evaluator_foreground_pixels": 172800,
+  "saved_mask_origin": "UI download after applying stroke A, undo A, adding B without recompute",
+  "note": "Saved binary remains result A; run JSON exports current stroke B. New B falsely appears applied because stroke counts match."
+}

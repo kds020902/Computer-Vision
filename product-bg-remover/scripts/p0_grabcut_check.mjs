@@ -1,13 +1,12 @@
 // P0 functional check: load the self-hosted OpenCV.js in a dedicated Worker (headless Chromium) and call cv.grabCut
 // on a 96x96 two-colour image with an inner ROI. Verifies mask shape/type/labels, model arrays, INIT_WITH_MASK, EVAL, delete().
 // Usage: node scripts/p0_grabcut_check.mjs   → evidence/p0-grabcut-check.json
-import { createRequire } from 'node:module';
+import { ROOT as ROOT_DIR, PYTHON, loadPlaywright } from './_env.mjs';
 import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const root = new URL('..', import.meta.url).pathname;
+const pw = loadPlaywright();
+const root = ROOT_DIR;
 const opencv = readFileSync(root + 'public/vendor/opencv/opencv.js');
 const worker = `
 importScripts('/opencv.js');

@@ -1,18 +1,16 @@
 // End-to-end browser check of the production build (dist/) in headless Chromium.
 // Usage: npm run build && npm run e2e   (optionally: BASE_URL=https://<deployed-site> npm run e2e)
 // Writes evidence/e2e-result.json and downloaded PNGs to evidence/e2e-downloads/, then verifies PNG pixels with Python.
-import { createRequire } from 'node:module';
+import { ROOT as ROOT_DIR, PYTHON, loadPlaywright } from './_env.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync, readFileSync, openSync, writeSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from './static_server.mjs';
 
-const require = createRequire(import.meta.url);
-let playwright;
-try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const playwright = loadPlaywright();
 const { chromium } = playwright;
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = ROOT_DIR;
 const INPUTS = join(ROOT, 'tests/browser-inputs');
 const OUT = join(ROOT, 'evidence');
 const DL = join(OUT, 'e2e-downloads');
@@ -227,7 +225,7 @@ try {
   check('no uncaught page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 
   // 11. Pixel-level verification of the downloaded PNGs (Python + Pillow).
-  const py = execFileSync('python3', ['-I', join(ROOT, 'scripts/check_png.py'), pngTransparent, pngMask, pngSolid, pngImage, pngAlpha, finalMask], { encoding: 'utf8' });
+  const py = execFileSync(PYTHON, ['-I', join(ROOT, 'scripts/check_png.py'), pngTransparent, pngMask, pngSolid, pngImage, pngAlpha, finalMask], { encoding: 'utf8' });
   const pix = JSON.parse(py);
   check('F07 transparent PNG: real alpha 0 outside, 255 on product, RGB from original', pix.transparent.ok, JSON.stringify(pix.transparent));
   check('F08 solid PNG: opaque, background pixels #00ff00', pix.solid.ok, JSON.stringify(pix.solid));

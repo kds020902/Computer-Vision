@@ -5,20 +5,18 @@
 //   B2: B1 + correction strokes (evaluation/real/strokes.json), GC_INIT_WITH_MASK, 3 iterations
 //   B3: B2 + 3x3 opening/closing
 // Ground-truth masks are never sent to the browser; they are only read by scripts/evaluate_masks.py.
-import { createRequire } from 'node:module';
+import { ROOT as ROOT_DIR, PYTHON, loadPlaywright } from './_env.mjs';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { serve } from './static_server.mjs';
 
-const require = createRequire(import.meta.url);
-let playwright;
-try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const playwright = loadPlaywright();
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => (v.startsWith('--') ? [...a, [v.slice(2), arr[i + 1]]] : a), []));
 const variants = (args.variants || 'B0,B1').split(',');
 const runs = Number(args.runs || 3);
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = ROOT_DIR;
 const EVAL = join(ROOT, 'evaluation');
 const cases = JSON.parse(readFileSync(join(EVAL, 'real/cases.json'), 'utf8')).filter((c) => !args.only || args.only.split(',').includes(c.sample_id));
 const strokesPath = join(EVAL, 'real/strokes.json');
@@ -112,7 +110,7 @@ for (const c of cases) {
   }
 }
 const written = rows.map((r) => join(EVAL, r.split(',')[5]));
-for (let i = 0; i < written.length; i += 200) console.log(execFileSync('python3', ['-I', join(ROOT, 'scripts/to_gray_masks.py'), ...written.slice(i, i + 200)], { encoding: 'utf8' }).trim());
+for (let i = 0; i < written.length; i += 200) console.log(execFileSync(PYTHON, ['-I', join(ROOT, 'scripts/to_gray_masks.py'), ...written.slice(i, i + 200)], { encoding: 'utf8' }).trim());
 writeFileSync(manifestPath, [header, ...keep, ...rows].join('\n') + '\n');
 mkdirSync(join(EVAL, 'results-real'), { recursive: true });
 writeFileSync(join(EVAL, `results-real/run_log_${variants.join('-')}.json`), JSON.stringify({

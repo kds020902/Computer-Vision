@@ -1,0 +1,36 @@
+# Typecheck, unit tests and production build on Linux and Windows,
+# from a working folder whose path contains a space and Korean characters (regression for Windows path handling).
+name: product-bg-remover CI
+on:
+  push:
+    paths: ['product-bg-remover/**', '.github/workflows/ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy app into a path with a space and Korean characters
+        shell: bash
+        run: |
+          DEST="$RUNNER_TEMP/한글 경로/product-bg-remover"
+          mkdir -p "$DEST"
+          cp -R product-bg-remover/. "$DEST"
+          echo "APP_DIR=$DEST" >> "$GITHUB_ENV"
+      - name: npm ci, typecheck, test, build
+        shell: bash
+        run: |
+          cd "$APP_DIR"
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build

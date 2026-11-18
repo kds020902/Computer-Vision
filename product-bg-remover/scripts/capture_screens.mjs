@@ -1,10 +1,9 @@
 // Screenshots of the real app (production build) for the report/presentation: docs/images/*.png
-import { createRequire } from 'node:module';
+import { ROOT as ROOT_DIR, PYTHON, loadPlaywright } from './_env.mjs';
 import { readFileSync } from 'node:fs';
 import { serve } from './static_server.mjs';
-const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const root = new URL('..', import.meta.url).pathname;
+const pw = loadPlaywright();
+const root = ROOT_DIR;
 const roi = JSON.parse(readFileSync(root + 'evaluation/real/cases.json', 'utf8')).find((c) => c.sample_id === 'coco440507_suitcase').roi;
 const srv = await serve(root + 'dist', 4620);
 const b = await pw.chromium.launch(); const p = await b.newPage({ viewport: { width: 1366, height: 860 }, deviceScaleFactor: 2 });

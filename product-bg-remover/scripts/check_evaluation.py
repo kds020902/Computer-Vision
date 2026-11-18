@@ -48,6 +48,24 @@ class EvaluationChecks(unittest.TestCase):
         pred = self.image("transparent.png", [(0, 0, 0, 255), (0, 0, 0, 255), (255, 255, 255, 0), (255, 255, 255, 0)], mode="RGBA")
         self.assertEqual(score(pred, self.gt)["iou"], 1)
 
+    def test_app_mask_png_rgba_gray_with_opaque_alpha_reads_rgb(self):
+        # web app "마스크 PNG 저장": RGB = 0/255, alpha = 255 everywhere
+        pred = self.image("app-mask.png", [(255, 255, 255, 255), (255, 255, 255, 255), (0, 0, 0, 255), (0, 0, 0, 255)], mode="RGBA")
+        self.assertEqual(score(pred, self.gt)["iou"], 1)
+        self.assertEqual(score(pred, self.gt)["fp"], 0)
+
+    def test_forced_modes(self):
+        pred = self.image("app-mask2.png", [(255, 255, 255, 255), (0, 0, 0, 255), (0, 0, 0, 255), (0, 0, 0, 255)], mode="RGBA")
+        self.assertEqual(score(pred, self.gt, mode="gray")["tp"], 1)
+        self.assertEqual(score(pred, self.gt, mode="alpha")["tp"], 2)  # alpha all 255 -> everything foreground
+        with self.assertRaises(ValueError):
+            score(self.image("gray-only.png", [255, 0, 0, 0]), self.gt, mode="alpha")
+
+    def test_reject_opaque_colour_rgba(self):
+        pred = self.image("photo-rgba.png", [(12, 24, 33, 255)] * 4, mode="RGBA")
+        with self.assertRaises(ValueError):
+            score(pred, self.gt)
+
     def test_reject_color_photo_as_rgb_mask(self):
         pred = self.image("photo.png", [(12, 24, 33)] * 4, mode="RGB")
         with self.assertRaises(ValueError):

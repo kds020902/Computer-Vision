@@ -1,7 +1,7 @@
 {
   "manifest": "manifest.csv",
   "threshold": 128,
-  "foreground": "grayscale >= threshold, or alpha >= threshold for RGBA",
+  "foreground": "mode=auto: gray masks (L, or RGB/RGBA with R=G=B and opaque alpha) use gray >= threshold; RGBA with non-opaque alpha uses alpha >= threshold",
   "groups": [
     {
       "variant": "B0",

@@ -1,0 +1,4 @@
+sample_id,variant,run_id,split,condition,pred_mask,gt_mask,processing_ms,notes
+simple,SELF_CHECK,1,synthetic-smoke,simple,fixtures/simple-gt.png,fixtures/simple-gt.png,,GT compared to itself; not algorithm output
+similar-color,SELF_CHECK,1,synthetic-smoke,similar-color,fixtures/similar-color-gt.png,fixtures/similar-color-gt.png,,GT compared to itself; not algorithm output
+cluttered,SELF_CHECK,1,synthetic-smoke,cluttered,fixtures/cluttered-gt.png,fixtures/cluttered-gt.png,,GT compared to itself; not algorithm output

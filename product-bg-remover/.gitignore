@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.firebase/
+.firebaserc
+.env
+.env.*
+!.env.example
+*-debug.log
+*service-account*.json
+*serviceAccount*.json
+__pycache__/
+.venv/
+.DS_Store
+evaluation/smoke-results/
+evaluation/local-private/
+evaluation/local-test-work/
+*.zip

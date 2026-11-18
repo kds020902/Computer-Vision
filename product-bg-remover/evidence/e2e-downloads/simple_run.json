@@ -5,7 +5,7 @@
   },
   "opencv": {
     "version": "4.13.0",
-    "initMs": 640,
+    "initMs": 688,
     "rngSeedSupported": true
   },
   "image": {
@@ -20,26 +20,29 @@
     ],
     "hadTransparency": false
   },
-  "roi": {
-    "x": 150,
-    "y": 40,
-    "width": 180,
-    "height": 280
-  },
   "run": {
-    "mode": "rect",
+    "applied": {
+      "roi": {
+        "x": 150,
+        "y": 40,
+        "width": 180,
+        "height": 280
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "rect",
+      "strokes": []
+    },
     "initMode": "GC_INIT_WITH_RECT",
-    "iterations": 3,
-    "postprocess": false,
     "strokes": 0,
     "strokePoints": 0,
     "timings": {
-      "buildMs": 4.600000000093132,
-      "grabCutMs": 267.39999999990687,
-      "postMs": 3.400000000372529,
-      "totalMs": 275.40000000037253
+      "buildMs": 3.7999999999883585,
+      "grabCutMs": 240.29999999998836,
+      "postMs": 2.7000000000116415,
+      "totalMs": 246.79999999998836
     },
-    "roundTripMs": 281.5,
+    "roundTripMs": 249.20000000001164,
     "labelCounts": [
       122400,
       0,
@@ -48,10 +51,10 @@
     ],
     "foregroundPixels": 25012,
     "heapBytes": 134217728,
-    "at": "2026-11-18T03:08:32.323Z",
+    "at": "2026-11-18T04:12:26.087Z",
     "rngSeed": 12345
   },
-  "strokes": [],
+  "pendingDraft": null,
   "background": {
     "kind": "transparent",
     "color": "#ffffff",

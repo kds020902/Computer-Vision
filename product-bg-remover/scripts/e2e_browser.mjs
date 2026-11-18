@@ -97,7 +97,8 @@ try {
   const jsonPath = await save('#saveJson', 'simple_run.json');
   const runJson = JSON.parse(readFileSync(jsonPath, 'utf8'));
   check('F11 run settings JSON has ROI, iterations, timings, OpenCV version',
-    runJson.roi && runJson.run.iterations === 3 && runJson.run.timings.grabCutMs > 0 && runJson.opencv.version === '4.13.0');
+    runJson.run.applied.roi && runJson.run.applied.iterations === 3 && runJson.run.timings.grabCutMs > 0 && runJson.opencv.version === '4.13.0' && runJson.pendingDraft === null);
+  const appBinaryCount = await app(() => window.__app.session.binary.reduce((n, v) => n + (v ? 1 : 0), 0));
 
   // 3. Corrections: fg + bg strokes, recompute with GC_INIT_WITH_MASK, undo.
   const before = await app(() => Array.from(window.__app.session.binary));
@@ -123,6 +124,37 @@ try {
   await page.click('#recompute');
   await waitPhase('result-ready');
   check('F05 recompute after undo uses the remaining stroke', (await app(() => window.__app.session.lastRun.strokes)) === 1);
+
+  // 3b. Codex R3: applied result vs editing draft must be tracked by content, not by count.
+  const appliedA = await app(() => JSON.stringify(window.__app.session.lastRun.applied.strokes));
+  await page.click('#undo');
+  await page.click('.tool[data-tool="fg"]');
+  await dragImage([[200, 300], [280, 300]]); // stroke B, same count as before
+  const infoB = (await page.locator('#strokeInfo').textContent()).trim();
+  const jsonB = JSON.parse(readFileSync(await save('#saveJson', 'pending_draft_run.json'), 'utf8'));
+  check('R3 undo + new stroke (same count) is shown as not applied; JSON keeps applied A and lists B as pending draft',
+    /반영되지/.test(infoB) && JSON.stringify(jsonB.run.applied.strokes) === appliedA && jsonB.pendingDraft &&
+    jsonB.pendingDraft.strokes.length === 1 && jsonB.pendingDraft.strokes[0].points[0].y === 300, infoB);
+  await page.click('#clearStrokes');
+  check('R3 clearing all strokes after a stroke result is pending too', /반영되지/.test(await page.locator('#strokeInfo').textContent()));
+  await page.click('#recompute'); // 0 strokes -> ROI-only run again
+  await waitPhase('result-ready');
+  check('R3 recompute with no strokes applies the empty draft', !/반영되지/.test(await page.locator('#strokeInfo').textContent()) &&
+    (await app(() => window.__app.session.lastRun.applied.mode)) === 'rect');
+
+  // 3c. Keyboard ROI (Codex note on keyboard operation).
+  await page.click('#reset');
+  await page.locator('.roi-keys summary').click();
+  await page.fill('#roiX', '150'); await page.fill('#roiY', '40'); await page.fill('#roiW', '180'); await page.fill('#roiH', '280');
+  await page.press('#roiH', 'Enter');
+  const kroi = await app(() => window.__app.session.roi);
+  await page.fill('#roiW', '480'); await page.fill('#roiX', '0'); await page.fill('#roiY', '0'); await page.fill('#roiH', '360');
+  await page.press('#roiH', 'Enter');
+  const kmsg = (await message()).trim();
+  check('keyboard ROI: number inputs set the ROI; invalid full-image ROI refused', JSON.stringify(kroi) === JSON.stringify({ x: 150, y: 40, width: 180, height: 280 }) &&
+    JSON.stringify(await app(() => window.__app.session.roi)) === JSON.stringify(kroi) && /사진 전체와 같습니다/.test(kmsg), JSON.stringify(kroi));
+  await page.click('#run');
+  await waitPhase('result-ready');
 
   // 4. Solid and image backgrounds.
   await page.locator('#bgColor').evaluate((el) => { el.value = '#00ff00'; el.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -176,6 +208,36 @@ try {
   await page.click('#run');
   await waitPhase('result-ready');
   check('F10 recovers with a normal input after errors', w === 600);
+
+  // 7b. Codex R4: a slow earlier selection must not replace a later one.
+  await page.route('**/samples/photo-vase.jpg', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+  await page.click('button[data-sample="photo-vase"]');
+  await page.waitForTimeout(100);
+  await upload('portrait.png');
+  await page.waitForTimeout(3500);
+  const latest = await app(() => window.__app.session.name);
+  check('R4 slow sample A then local file B: B stays loaded', latest === 'portrait.png', latest);
+  await page.unroute('**/samples/photo-vase.jpg');
+
+  // 7c. Codex R5: an ROI re-run that is cancelled must keep the correction strokes.
+  await upload('large-noisy.jpg');
+  await dragImage([[300, 150], [900, 750]]);
+  await page.click('#run');
+  await waitPhase('result-ready');
+  await page.click('.tool[data-tool="fg"]');
+  await dragImage([[600, 400], [700, 400]]);
+  await page.selectOption('#iters', '5');
+  await page.click('#run');
+  await page.waitForTimeout(150);
+  await page.click('#cancel');
+  await page.waitForTimeout(300);
+  const keep = await app(() => ({ strokes: window.__app.session.strokes.length, hasResult: !!window.__app.session.binary, phase: window.__app.phase }));
+  await page.waitForFunction(() => window.__app.runtime.kind === 'ready', null, { timeout: 120_000 });
+  check('R5 cancelled ROI re-run keeps strokes and the previous result', keep.strokes === 1 && keep.hasResult && keep.phase === 'result-ready', JSON.stringify(keep));
+  await page.selectOption('#iters', '3');
+  await page.click('#run');
+  await waitPhase('result-ready');
+  check('R5 successful ROI re-run clears strokes (announced)', (await app(() => window.__app.session.strokes.length)) === 0 && /초기화/.test(await message()));
 
   // 8. Cancel during processing, then a different photo: no stale result.
   await upload('large-noisy.jpg');
@@ -231,6 +293,12 @@ try {
   check('F08 solid PNG: opaque, background pixels #00ff00', pix.solid.ok, JSON.stringify(pix.solid));
   check('F09 image-background PNG: opaque, gradient background composited', pix.image.ok, JSON.stringify(pix.image));
   check('original alpha preserved: transparent input columns stay alpha 0', pix.alpha.ok, JSON.stringify(pix.alpha));
+
+  // 12. Codex R1: files saved by the UI go straight into the evaluation tool and give the app's foreground count.
+  const readFg = (f) => Number(execFileSync(PYTHON, ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from evaluate_masks import foreground; print(sum(foreground(Path(sys.argv[2]), 128)[1]))', join(ROOT, 'scripts'), f], { encoding: 'utf8' }).trim());
+  const fgMask = readFg(pngMask), fgCut = readFg(pngTransparent);
+  check('R1 UI mask PNG and transparent PNG read by evaluate_masks.py = app foreground count', fgMask === appBinaryCount && fgCut === appBinaryCount,
+    `app ${appBinaryCount}, mask PNG ${fgMask}, transparent PNG ${fgCut}`);
 } catch (e) {
   check('script error', false, String(e && e.stack || e));
 } finally {

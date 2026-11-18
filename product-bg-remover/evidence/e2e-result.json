@@ -1,14 +1,14 @@
 {
-  "when": "2026-11-18T03:09:22.442Z",
+  "when": "2026-11-18T04:13:27.495Z",
   "base": "http://localhost:4321",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
-  "passed": 23,
+  "passed": 31,
   "failed": 0,
   "results": [
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 640 ms, page→ready 768 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 688 ms, page→ready 896 ms, setRNGSeed=true"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -18,7 +18,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations 3, grabCut 267 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 240 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -39,6 +39,26 @@
       "name": "F05 recompute after undo uses the remaining stroke",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "R3 undo + new stroke (same count) is shown as not applied; JSON keeps applied A and lists B as pending draft",
+      "ok": true,
+      "detail": "보정 획 1개 — 아직 결과에 반영되지 않았습니다. \"다시 계산\"을 누르세요."
+    },
+    {
+      "name": "R3 clearing all strokes after a stroke result is pending too",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "R3 recompute with no strokes applies the empty draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard ROI: number inputs set the ROI; invalid full-image ROI refused",
+      "ok": true,
+      "detail": "{\"x\":150,\"y\":40,\"width\":180,\"height\":280}"
     },
     {
       "name": "F03 ROI mapping at 390 px viewport",
@@ -71,9 +91,24 @@
       "detail": ""
     },
     {
+      "name": "R4 slow sample A then local file B: B stays loaded",
+      "ok": true,
+      "detail": "portrait.png"
+    },
+    {
+      "name": "R5 cancelled ROI re-run keeps strokes and the previous result",
+      "ok": true,
+      "detail": "{\"strokes\":1,\"hasResult\":true,\"phase\":\"result-ready\"}"
+    },
+    {
+      "name": "R5 successful ROI re-run clears strokes (announced)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "F10 cancel stops processing, keeps the image, restarts the worker",
       "ok": true,
-      "detail": "{\"phase\":\"image-ready\",\"msg\":\"작업을 취소했습니다. 사진과 이전 결과는 그대로 남아 있습니다.\",\"runtime\":\"loading\"}"
+      "detail": "{\"phase\":\"image-ready\",\"msg\":\"작업을 취소했습니다. 사진, 이전 결과, 보정 획은 그대로 남아 있습니다.\",\"runtime\":\"loading\"}"
     },
     {
       "name": "new photo during processing discards the old job (no stale result)",
@@ -93,7 +128,7 @@
     {
       "name": "no external requests and no uploads (all processing in the browser)",
       "ok": true,
-      "detail": "10 requests, external 0, non-GET 0"
+      "detail": "13 requests, external 0, non-GET 0"
     },
     {
       "name": "no uncaught page errors",
@@ -108,17 +143,22 @@
     {
       "name": "F08 solid PNG: opaque, background pixels #00ff00",
       "ok": true,
-      "detail": "{\"size\":[480,360],\"all_opaque\":true,\"bg_is_green\":true,\"bg_pixels\":148218,\"ok\":true}"
+      "detail": "{\"size\":[480,360],\"all_opaque\":true,\"bg_is_green\":true,\"bg_pixels\":147788,\"ok\":true}"
     },
     {
       "name": "F09 image-background PNG: opaque, gradient background composited",
       "ok": true,
-      "detail": "{\"size\":[480,360],\"all_opaque\":true,\"distinct_bg_colours\":46734,\"fg_matches_original\":true,\"corner_rgb\":[21,80,0],\"ok\":true}"
+      "detail": "{\"size\":[480,360],\"all_opaque\":true,\"distinct_bg_colours\":46596,\"fg_matches_original\":true,\"corner_rgb\":[21,80,0],\"ok\":true}"
     },
     {
       "name": "original alpha preserved: transparent input columns stay alpha 0",
       "ok": true,
       "detail": "{\"size\":[120,90],\"left_columns_alpha_max\":0,\"opaque_pixels\":2025,\"ok\":true}"
+    },
+    {
+      "name": "R1 UI mask PNG and transparent PNG read by evaluate_masks.py = app foreground count",
+      "ok": true,
+      "detail": "app 25012, mask PNG 25012, transparent PNG 25012"
     }
   ]
 }

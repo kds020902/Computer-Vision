@@ -62,16 +62,22 @@ interface ImageSession {
   baseLabels: Uint8Array | null; // labels of the ROI-only run (seed base for corrections)
   labels: Uint8Array | null; // latest 4-label mask
   binary: Uint8Array | null; // latest 0/255 mask
+  strokes: Stroke[]; // current editing draft (may differ from what the result used)
+  lastRun: RunRecord | null; // immutable record of the run that produced `binary`
+}
+
+/** Exact inputs of a successful run, deep-copied at request time. */
+interface AppliedSettings {
+  roi: Rect;
+  iterations: number;
+  postprocess: boolean;
+  mode: 'rect' | 'mask';
   strokes: Stroke[];
-  strokesApplied: number; // number of strokes included in the current result
-  lastRun: RunRecord | null;
 }
 
 interface RunRecord {
-  mode: 'rect' | 'mask';
+  applied: AppliedSettings;
   initMode: string;
-  iterations: number;
-  postprocess: boolean;
   strokes: number;
   strokePoints: number;
   timings: SegmentResult['timings'];
@@ -85,6 +91,9 @@ interface RunRecord {
 let session: ImageSession | null = null;
 let nextImageId = 1;
 let nextJobId = 1;
+// Selection tokens: issued when the user picks a file/sample, checked after every await (latest selection wins).
+let loadSeq = 0;
+let bgSeq = 0;
 let phase: Phase = 'idle';
 let tool: Tool = 'rect';
 let view: View = 'original';
@@ -110,6 +119,15 @@ function showMessage(text: string, kind: 'error' | 'info' = 'info') {
 }
 function clearMessage() { messageEl.hidden = true; messageEl.textContent = ''; }
 
+const cloneStrokes = (list: readonly Stroke[]): Stroke[] => list.map((st) => ({ kind: st.kind, radius: st.radius, points: st.points.map((p) => ({ x: p.x, y: p.y })) }));
+const sameStroke = (a: Stroke, b: Stroke) => JSON.stringify(a) === JSON.stringify(b);
+/** True when the editing draft differs (by content, not count) from the strokes used by the current result. */
+function hasPendingEdits(s: ImageSession): boolean {
+  if (!s.binary || !s.lastRun) return false;
+  const applied = s.lastRun.applied.strokes;
+  return s.strokes.length !== applied.length || s.strokes.some((st, i) => !sameStroke(st, applied[i]));
+}
+
 // ---------- Runtime ----------
 engine.onState = (s: RuntimeState) => {
   if (s.kind === 'loading') { runtimeEl.className = 'runtime loading'; runtimeEl.textContent = 'OpenCV 불러오는 중…'; }
@@ -126,18 +144,21 @@ engine.onState = (s: RuntimeState) => {
 };
 
 // ---------- Image input ----------
-async function loadFile(file: Blob, name: string) {
-  clearMessage();
+async function loadFile(file: Blob, name: string, token: number) {
+  const stale = () => token !== loadSeq; // a newer selection was made meanwhile
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (stale()) return;
+  clearMessage();
   const pre = precheckFile(file.size, head);
   if (pre) { showMessage(pre, 'error'); return; }
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    showMessage('이미지를 해석할 수 없습니다. 손상된 파일일 수 있습니다. 다른 사진을 선택해 주세요.', 'error');
+    if (!stale()) showMessage('이미지를 해석할 수 없습니다. 손상된 파일일 수 있습니다. 다른 사진을 선택해 주세요.', 'error');
     return;
   }
+  if (stale()) { bitmap.close(); return; }
   try {
     const sizeErr = checkDecodedSize(bitmap.width, bitmap.height);
     if (sizeErr) { showMessage(sizeErr, 'error'); return; }
@@ -156,8 +177,9 @@ async function loadFile(file: Blob, name: string) {
     session = {
       imageId: nextImageId++, name, origW: bitmap.width, origH: bitmap.height, work,
       hadTransparency: hasTransparency(work.data), roi: null, baseLabels: null, labels: null, binary: null,
-      strokes: [], strokesApplied: 0, lastRun: null,
+      strokes: [], lastRun: null,
     };
+    syncRoiInputs(null);
     phase = 'image-ready';
     view = 'original';
     setTool('rect');
@@ -174,7 +196,7 @@ async function loadFile(file: Blob, name: string) {
     showMessage(notes.join(' '), 'info');
     render();
   } catch (e) {
-    showMessage(`사진을 준비하는 중 오류가 발생했습니다: ${(e as Error).message}`, 'error');
+    if (!stale()) showMessage(`사진을 준비하는 중 오류가 발생했습니다: ${(e as Error).message}`, 'error');
   } finally {
     bitmap.close();
   }
@@ -182,7 +204,7 @@ async function loadFile(file: Blob, name: string) {
 
 fileInput.addEventListener('change', () => {
   const f = fileInput.files?.[0];
-  if (f) void loadFile(f, f.name);
+  if (f) void loadFile(f, f.name, ++loadSeq);
   fileInput.value = ''; // allow choosing the same file again
 });
 ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
@@ -190,7 +212,7 @@ fileInput.addEventListener('change', () => {
 drop.addEventListener('drop', (e) => {
   e.preventDefault();
   const f = (e as DragEvent).dataTransfer?.files?.[0];
-  if (f) void loadFile(f, f.name);
+  if (f) void loadFile(f, f.name, ++loadSeq);
 });
 drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
 
@@ -201,12 +223,15 @@ for (const s of SAMPLES) {
   b.title = s.credit;
   b.dataset.sample = s.id;
   b.addEventListener('click', async () => {
+    const token = ++loadSeq; // issued at selection time, before the fetch
     try {
       const res = await fetch(s.url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      await loadFile(await res.blob(), s.file);
+      const blob = await res.blob();
+      if (token !== loadSeq) return;
+      await loadFile(blob, s.file, token);
     } catch (e) {
-      showMessage(`샘플을 불러오지 못했습니다: ${(e as Error).message}`, 'error');
+      if (token === loadSeq) showMessage(`샘플을 불러오지 못했습니다: ${(e as Error).message}`, 'error');
     }
   });
   samplesEl.append(b);
@@ -250,19 +275,8 @@ function endDrag(e: PointerEvent) {
   if (d.kind === 'rect') {
     const r = rectFromPoints(d.start, d.cur, session.work.width, session.work.height);
     if (r.width < 2 && r.height < 2) { drawOverlay(); return; } // a click, not a drag
-    const err = validateRoi(r, session.work.width, session.work.height);
-    if (err) { showMessage(err, 'error'); drawOverlay(); return; }
-    const changed = !!session.baseLabels;
-    session.roi = r;
-    // A new ROI resets the model, correction strokes and results.
-    session.baseLabels = session.labels = session.binary = null;
-    session.strokes = []; session.strokesApplied = 0; session.lastRun = null;
-    phase = 'image-ready';
-    if (view !== 'original') view = 'original';
-    log(`상품 영역: x=${r.x} y=${r.y} w=${r.width} h=${r.height}`);
-    const warn = roiTouchesBorder(r, session.work.width, session.work.height)
-      ? ' 사각형이 사진 가장자리에 닿았습니다. 가장자리 밖으로 잘린 상품은 분리가 어려우니 상품 주변에 여백이 있는 사진을 권장합니다.' : '';
-    showMessage((changed ? '영역을 바꿔 이전 결과와 보정 획을 초기화했습니다. ' : '') + '"배경 제거"를 누르세요.' + warn, 'info');
+    applyRoi(r);
+    return;
   } else {
     if (d.stroke.points.length > 0) {
       session.strokes.push(d.stroke);
@@ -271,6 +285,40 @@ function endDrag(e: PointerEvent) {
   }
   render();
 }
+/** Validate and set a ROI (from a drag or the keyboard number inputs). A new ROI resets results and strokes. */
+function applyRoi(r: Rect) {
+  const s = session;
+  if (!s || phase === 'processing') return;
+  const err = validateRoi(r, s.work.width, s.work.height);
+  if (err) { showMessage(err, 'error'); render(); return; }
+  const changed = !!s.baseLabels;
+  s.roi = r;
+  s.baseLabels = s.labels = s.binary = null;
+  s.strokes = []; s.lastRun = null;
+  phase = 'image-ready';
+  view = 'original';
+  syncRoiInputs(r);
+  log(`상품 영역: x=${r.x} y=${r.y} w=${r.width} h=${r.height}`);
+  const warn = roiTouchesBorder(r, s.work.width, s.work.height)
+    ? ' 사각형이 사진 가장자리에 닿았습니다. 가장자리 밖으로 잘린 상품은 분리가 어려우니 상품 주변에 여백이 있는 사진을 권장합니다.' : '';
+  showMessage((changed ? '영역을 바꿔 이전 결과와 보정 획을 초기화했습니다. ' : '') + '"배경 제거"를 누르세요.' + warn, 'info');
+  render();
+}
+
+// Keyboard alternative for the ROI: integer x / y / width / height in work-image pixels.
+const roiInputs = (['roiX', 'roiY', 'roiW', 'roiH'] as const).map((id) => $<HTMLInputElement>(id));
+function syncRoiInputs(r: Rect | null) {
+  const v = r ? [r.x, r.y, r.width, r.height] : ['', '', '', ''];
+  roiInputs.forEach((el, i) => { el.value = String(v[i]); });
+}
+$('roiForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!session) return;
+  const [x, y, w, h] = roiInputs.map((el) => Number(el.value));
+  if (![x, y, w, h].every((n) => Number.isFinite(n))) { showMessage('영역 숫자를 모두 입력해 주세요.', 'error'); return; }
+  applyRoi({ x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h) });
+});
+
 overlay.addEventListener('pointerup', endDrag);
 overlay.addEventListener('pointercancel', endDrag);
 
@@ -280,16 +328,15 @@ async function segment(mode: 'rect' | 'mask') {
   if (!s || !s.roi || engine.state.kind !== 'ready' || engine.busy) return;
   const iterations = Number(itersSel.value);
   const postprocess = postChk.checked;
-  if (mode === 'rect' && s.strokes.length > 0) {
-    log('영역 기반으로 다시 분할하므로 보정 획을 초기화합니다.');
-    s.strokes = [];
-  }
-  const strokes = mode === 'mask' ? s.strokes.map((st) => ({ ...st, points: st.points.slice() })) : [];
+  // Snapshot every input now; the session is only updated when the run succeeds (failure/cancel keep the old state).
+  const strokes = mode === 'mask' ? cloneStrokes(s.strokes) : [];
+  const applied: AppliedSettings = { roi: { ...s.roi }, iterations, postprocess, mode, strokes };
+  const dropsStrokes = mode === 'rect' && s.strokes.length > 0;
   const jobId = nextJobId++;
   const imageId = s.imageId;
   phase = 'processing';
   clearMessage();
-  busyText.textContent = mode === 'rect' ? `GrabCut 계산 중… (반복 ${iterations}회)` : `보정 반영해 다시 계산 중… (획 ${strokes.length}개)`;
+  busyText.textContent = mode === 'rect' ? `GrabCut 계산 중… (반복 ${iterations}회)${dropsStrokes ? ' — 성공하면 보정 획이 초기화됩니다' : ''}` : `보정 반영해 다시 계산 중… (획 ${strokes.length}개)`;
   render();
   const t0 = performance.now();
   try {
@@ -303,11 +350,13 @@ async function segment(mode: 'rect' | 'mask') {
     const roundTripMs = performance.now() - t0;
     s.labels = new Uint8Array(res.labels);
     s.binary = new Uint8Array(res.binary);
-    if (mode === 'rect') s.baseLabels = new Uint8Array(s.labels);
-    s.strokesApplied = strokes.length;
+    if (mode === 'rect') {
+      s.baseLabels = new Uint8Array(s.labels);
+      if (dropsStrokes) { s.strokes = []; log('영역 기반으로 다시 분할해 보정 획을 초기화했습니다.'); }
+    }
     const fgPixels = s.binary.reduce((n, v) => n + (v ? 1 : 0), 0);
     s.lastRun = {
-      mode, initMode: res.initMode, iterations, postprocess, strokes: strokes.length,
+      applied, initMode: res.initMode, strokes: strokes.length,
       strokePoints: strokes.reduce((n, st) => n + st.points.length, 0), timings: res.timings, roundTripMs,
       labelCounts: res.labelCounts, foregroundPixels: fgPixels, heapBytes: res.heapBytes, at: new Date().toISOString(),
     };
@@ -317,12 +366,12 @@ async function segment(mode: 'rect' | 'mask') {
     log(`${res.initMode} 반복 ${iterations}회: GrabCut ${res.timings.grabCutMs.toFixed(0)} ms, 라벨 [${res.labelCounts.join(', ')}], 전경 ${fgPixels}px` +
       (postprocess ? ', 후처리 적용' : ''));
     if (fgPixels === 0) showMessage('전경이 하나도 남지 않았습니다. 영역을 다시 그리거나 "살리기" 획으로 상품을 표시해 주세요.', 'error');
-    else if (mode === 'rect') showMessage('분리 완료. 잘못된 부분은 "＋ 살리기" / "－ 지우기"로 표시하고 "다시 계산"을 누르세요.', 'info');
+    else if (mode === 'rect') showMessage((dropsStrokes ? '영역 기반으로 다시 분할해 보정 획을 초기화했습니다. ' : '') + '분리 완료. 잘못된 부분은 "＋ 살리기" / "－ 지우기"로 표시하고 "다시 계산"을 누르세요.', 'info');
   } catch (e) {
     if (session !== s) return;
     phase = s.binary ? 'result-ready' : e instanceof CancelledError ? 'image-ready' : 'recoverable-error';
-    if (e instanceof CancelledError) { showMessage(e.message + ' 사진과 이전 결과는 그대로 남아 있습니다.', 'info'); log('작업 취소'); }
-    else showMessage(`처리 실패: ${(e as Error).message} 사진과 이전 결과는 그대로 남아 있습니다.`, 'error');
+    if (e instanceof CancelledError) { showMessage(e.message + ' 사진, 이전 결과, 보정 획은 그대로 남아 있습니다.', 'info'); log('작업 취소'); }
+    else showMessage(`처리 실패: ${(e as Error).message} 사진, 이전 결과, 보정 획은 그대로 남아 있습니다.`, 'error');
   } finally {
     if (session === s) render();
   }
@@ -346,7 +395,8 @@ clearBtn.addEventListener('click', () => {
 resetBtn.addEventListener('click', () => {
   if (!session) return;
   if (engine.busy) engine.cancel('원본으로 되돌려 작업을 중단했습니다.');
-  Object.assign(session, { roi: null, baseLabels: null, labels: null, binary: null, strokes: [], strokesApplied: 0, lastRun: null });
+  Object.assign(session, { roi: null, baseLabels: null, labels: null, binary: null, strokes: [], lastRun: null });
+  syncRoiInputs(null);
   phase = 'image-ready';
   view = 'original';
   setTool('rect');
@@ -384,10 +434,13 @@ bgFile.addEventListener('change', async () => {
   const f = bgFile.files?.[0];
   bgFile.value = '';
   if (!f) return;
+  const token = ++bgSeq; // latest background selection wins
   const pre = precheckFile(f.size, new Uint8Array(await f.slice(0, 16).arrayBuffer()));
+  if (token !== bgSeq) return;
   if (pre) { showMessage('배경 이미지: ' + pre, 'error'); return; }
   try {
     const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    if (token !== bgSeq) { bmp.close(); return; }
     const err = checkDecodedSize(bmp.width, bmp.height);
     if (err) { bmp.close(); showMessage('배경 이미지: ' + err, 'error'); return; }
     bgImage?.close();
@@ -399,7 +452,7 @@ bgFile.addEventListener('change', async () => {
     log(`배경 이미지 선택: ${f.name}`);
     render();
   } catch {
-    showMessage('배경 이미지를 해석할 수 없습니다. 다른 파일을 선택해 주세요.', 'error');
+    if (token === bgSeq) showMessage('배경 이미지를 해석할 수 없습니다. 다른 파일을 선택해 주세요.', 'error');
   }
 });
 
@@ -487,7 +540,8 @@ function drawOverlay() {
     ctx.restore();
   }
   if (view !== 'mask') {
-    s.strokes.forEach((st, i) => drawStroke(ctx, st, i < s.strokesApplied ? 0.35 : 0.6));
+    const applied = s.lastRun?.applied.strokes ?? [];
+    s.strokes.forEach((st, i) => drawStroke(ctx, st, applied[i] && sameStroke(st, applied[i]) ? 0.35 : 0.6));
     if (drag?.kind === 'stroke') drawStroke(ctx, drag.stroke, 0.6);
   }
 }
@@ -514,7 +568,7 @@ function updateControls() {
   busyEl.hidden = !busy;
   emptyEl.hidden = !!s;
   if (s) {
-    const pending = s.strokes.length !== s.strokesApplied;
+    const pending = hasPendingEdits(s);
     strokeInfo.textContent = s.baseLabels
       ? `보정 획 ${s.strokes.length}개${pending ? ' — 아직 결과에 반영되지 않았습니다. "다시 계산"을 누르세요.' : ''}`
       : '배경 제거를 한 번 실행하면 보정 도구를 쓸 수 있습니다.';
@@ -572,6 +626,9 @@ saveBtn.addEventListener('click', async () => {
     if (!out) return;
     const blob = await canvasToPng(out);
     await verifyPng(blob, out);
+    if (session && hasPendingEdits(session)) {
+      showMessage('보정 획 변경이 아직 반영되지 않았습니다. 지금 저장한 PNG는 마지막 "다시 계산" 결과입니다.', 'info');
+    }
     const suffix = bgKind === 'transparent' ? 'transparent' : bgKind === 'solid' ? `solid-${bgColor.value.slice(1)}` : 'bg-image';
     download(blob, `${baseName()}_${suffix}.png`);
     log(`PNG 저장: ${out.width}×${out.height}, 배경=${bgKind}${bgKind === 'image' ? ` (${bgImageName})` : ''}`);
@@ -598,9 +655,9 @@ saveJsonBtn.addEventListener('click', () => {
     app: { name: 'product-bg-remover', version: APP_VERSION },
     opencv: st.kind === 'ready' ? { version: st.version, initMs: Math.round(st.initMs), rngSeedSupported: st.hasSetRNGSeed } : null,
     image: { name: s.name, original: [s.origW, s.origH], work: [s.work.width, s.work.height], hadTransparency: s.hadTransparency },
-    roi: s.roi,
+    // `run.applied` = exact inputs of the result (PNG / mask). `pendingDraft` = edits made since then, NOT in the result.
     run: { ...s.lastRun, rngSeed: RNG_SEED },
-    strokes: s.strokes.slice(0, s.strokesApplied),
+    pendingDraft: hasPendingEdits(s) ? { note: '결과에 반영되지 않은 편집 중 보정 획', strokes: cloneStrokes(s.strokes) } : null,
     background: { kind: bgKind, color: bgColor.value, image: bgKind === 'image' ? bgImageName : null },
     userAgent: navigator.userAgent,
   };

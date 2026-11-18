@@ -139,3 +139,8 @@ a { color: var(--accent-2); }
   .center { order: -1; }
   .stage-wrap { height: 62vh; }
 }
+.roi-keys summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.roi-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; font-size: 13px; }
+.roi-form label { display: flex; align-items: center; gap: 4px; }
+.roi-form input { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+.roi-form button { grid-column: span 2; }

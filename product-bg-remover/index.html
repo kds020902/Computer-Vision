@@ -31,6 +31,16 @@
       <div class="step">
         <h2><span class="num">2</span> 상품 영역 지정</h2>
         <p class="help">사진 위에서 드래그해 <b>상품 전체를 감싸는 사각형</b>을 그립니다. 바깥은 확실한 배경으로 쓰이므로 주변 배경을 조금 남겨 주세요.</p>
+        <details class="roi-keys">
+          <summary>키보드로 영역 입력 (작업 이미지 픽셀)</summary>
+          <form id="roiForm" class="roi-form">
+            <label>x <input id="roiX" type="number" min="0" step="1" inputmode="numeric" /></label>
+            <label>y <input id="roiY" type="number" min="0" step="1" inputmode="numeric" /></label>
+            <label>폭 <input id="roiW" type="number" min="2" step="1" inputmode="numeric" /></label>
+            <label>높이 <input id="roiH" type="number" min="2" step="1" inputmode="numeric" /></label>
+            <button type="submit">영역 적용</button>
+          </form>
+        </details>
         <div class="row">
           <label for="iters">반복 횟수</label>
           <select id="iters">

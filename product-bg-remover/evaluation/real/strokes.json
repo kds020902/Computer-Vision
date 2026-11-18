@@ -1,0 +1,510 @@
+{
+ "_note": "Correction strokes for variant B2/B3, placed by Claude acting as the user after viewing ONLY the B1 result overlay (image + predicted mask + ROI, no ground truth). Coordinates are work-image pixels. Images judged acceptable get no strokes (B2 = B1 result). Authored 2026-11-18 before any B2 run.",
+ "coco228981_cell-phone": {
+  "reason": "only the screen was kept; phone body missing",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 6,
+    "points": [
+     {
+      "x": 110,
+      "y": 160
+     },
+     {
+      "x": 110,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 6,
+    "points": [
+     {
+      "x": 230,
+      "y": 160
+     },
+     {
+      "x": 230,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 6,
+    "points": [
+     {
+      "x": 120,
+      "y": 330
+     },
+     {
+      "x": 225,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 125,
+      "y": 148
+     },
+     {
+      "x": 225,
+      "y": 148
+     }
+    ]
+   }
+  ]
+ },
+ "coco551660_bowl": {
+  "reason": "white bowl rim dropped; stripe artefacts at the bottom",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 8,
+    "points": [
+     {
+      "x": 60,
+      "y": 400
+     },
+     {
+      "x": 70,
+      "y": 470
+     },
+     {
+      "x": 110,
+      "y": 520
+     },
+     {
+      "x": 200,
+      "y": 545
+     },
+     {
+      "x": 280,
+      "y": 520
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 6,
+    "points": [
+     {
+      "x": 180,
+      "y": 575
+     },
+     {
+      "x": 340,
+      "y": 575
+     }
+    ]
+   }
+  ]
+ },
+ "coco407403_vase": {
+  "reason": "flower stems included at the spout; thin handle partly missing",
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 4,
+    "points": [
+     {
+      "x": 170,
+      "y": 185
+     },
+     {
+      "x": 180,
+      "y": 215
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 3,
+    "points": [
+     {
+      "x": 265,
+      "y": 180
+     },
+     {
+      "x": 300,
+      "y": 200
+     },
+     {
+      "x": 320,
+      "y": 240
+     },
+     {
+      "x": 310,
+      "y": 300
+     },
+     {
+      "x": 282,
+      "y": 330
+     }
+    ]
+   }
+  ]
+ },
+ "coco269866_microwave": {
+  "reason": "lower drawer and right bezel missing",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 8,
+    "points": [
+     {
+      "x": 160,
+      "y": 275
+     },
+     {
+      "x": 480,
+      "y": 300
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 8,
+    "points": [
+     {
+      "x": 180,
+      "y": 330
+     },
+     {
+      "x": 430,
+      "y": 350
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 4,
+    "points": [
+     {
+      "x": 517,
+      "y": 70
+     },
+     {
+      "x": 525,
+      "y": 330
+     }
+    ]
+   }
+  ]
+ },
+ "coco23023_suitcase": {
+  "reason": "floor patch at the bottom right included",
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 6,
+    "points": [
+     {
+      "x": 360,
+      "y": 425
+     },
+     {
+      "x": 410,
+      "y": 430
+     }
+    ]
+   }
+  ]
+ },
+ "coco359855_suitcase": {
+  "reason": "plants in front of the suitcase included; white trim on the right edge missing",
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 6,
+    "points": [
+     {
+      "x": 240,
+      "y": 300
+     },
+     {
+      "x": 300,
+      "y": 330
+     },
+     {
+      "x": 380,
+      "y": 320
+     },
+     {
+      "x": 430,
+      "y": 300
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 3,
+    "points": [
+     {
+      "x": 553,
+      "y": 120
+     },
+     {
+      "x": 550,
+      "y": 240
+     }
+    ]
+   }
+  ]
+ },
+ "coco362434_teddy-bear": {
+  "reason": "part of the white box behind the bear included",
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 180,
+      "y": 110
+     },
+     {
+      "x": 200,
+      "y": 150
+     }
+    ]
+   }
+  ]
+ },
+ "coco180798_cell-phone": {
+  "reason": "blue fabric included along the left and right edges",
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 4,
+    "points": [
+     {
+      "x": 166,
+      "y": 230
+     },
+     {
+      "x": 168,
+      "y": 320
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 4,
+    "points": [
+     {
+      "x": 190,
+      "y": 360
+     },
+     {
+      "x": 203,
+      "y": 420
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 3,
+    "points": [
+     {
+      "x": 300,
+      "y": 215
+     },
+     {
+      "x": 303,
+      "y": 290
+     }
+    ]
+   }
+  ]
+ },
+ "coco407825_apple": {
+  "reason": "leaves of the apple clock and the clock hands missing",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 150,
+      "y": 115
+     },
+     {
+      "x": 200,
+      "y": 110
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 300,
+      "y": 120
+     },
+     {
+      "x": 350,
+      "y": 140
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 3,
+    "points": [
+     {
+      "x": 255,
+      "y": 290
+     },
+     {
+      "x": 290,
+      "y": 270
+     }
+    ]
+   }
+  ]
+ },
+ "coco232348_toaster": {
+  "reason": "dark top slot area missing",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 4,
+    "points": [
+     {
+      "x": 180,
+      "y": 158
+     },
+     {
+      "x": 380,
+      "y": 160
+     }
+    ]
+   }
+  ]
+ },
+ "coco136772_bowl": {
+  "reason": "transparent glass bowl sides missing",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 80,
+      "y": 150
+     },
+     {
+      "x": 95,
+      "y": 215
+     },
+     {
+      "x": 140,
+      "y": 260
+     },
+     {
+      "x": 200,
+      "y": 285
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 430,
+      "y": 180
+     },
+     {
+      "x": 420,
+      "y": 230
+     },
+     {
+      "x": 380,
+      "y": 265
+     }
+    ]
+   }
+  ]
+ },
+ "coco440507_suitcase": {
+  "reason": "wheel and a sticker hole missing",
+  "strokes": [
+   {
+    "kind": "fg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 425,
+      "y": 312
+     }
+    ]
+   },
+   {
+    "kind": "fg",
+    "radius": 4,
+    "points": [
+     {
+      "x": 405,
+      "y": 183
+     }
+    ]
+   }
+  ]
+ },
+ "coco426253_microwave": {
+  "reason": "edge of the wine bottle on the right included",
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 3,
+    "points": [
+     {
+      "x": 600,
+      "y": 120
+     },
+     {
+      "x": 600,
+      "y": 330
+     }
+    ]
+   }
+  ]
+ },
+ "coco106330_teddy-bear": {
+  "reason": "acceptable",
+  "strokes": []
+ },
+ "coco249025_vase": {
+  "reason": "acceptable",
+  "strokes": []
+ },
+ "coco525286_clock": {
+  "reason": "acceptable",
+  "strokes": []
+ },
+ "coco50679_orange": {
+  "reason": "acceptable",
+  "strokes": []
+ },
+ "coco256407_clock": {
+  "reason": "acceptable",
+  "strokes": []
+ },
+ "coco378099_keyboard": {
+  "reason": "acceptable",
+  "strokes": []
+ },
+ "coco294162_laptop": {
+  "reason": "acceptable",
+  "strokes": []
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "note": "Indices refer to the candidate contact sheet built from COCO val2017 (filters: license not ND, single dominant product-like object 8-60% of the image, bbox not touching the 3% border, second object < 50% of the main). Chosen by Claude by looking at the photos only, before any GrabCut run. Photos with visible people or faces were excluded. Split fixed before evaluation.",
+  "dev": [[2, "simple"], [13, "shadow"], [40, "cluttered"], [62, "similar-color"], [3, "reflective"]],
+  "test": [[6, "simple"], [33, "simple"], [38, "shadow"], [44, "shadow"], [60, "reflective"],
+           [41, "similar-color"], [49, "similar-color"], [8, "similar-color"],
+           [53, "cluttered"], [12, "cluttered"], [10, "cluttered"], [48, "cluttered"], [46, "cluttered"],
+           [17, "thin-parts"], [4, "transparent"]]
+}

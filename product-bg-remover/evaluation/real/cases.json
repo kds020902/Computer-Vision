@@ -1,0 +1,382 @@
+[
+ {
+  "sample_id": "coco136772_bowl",
+  "split": "dev",
+  "condition": "simple",
+  "category": "bowl",
+  "image": "real/images/coco136772_bowl.jpg",
+  "gt": "real/gt/coco136772_bowl.png",
+  "width": 500,
+  "height": 334,
+  "roi": {
+   "x": 44,
+   "y": 1,
+   "width": 414,
+   "height": 332
+  },
+  "roi_margin_px": 22,
+  "coco_image_id": 136772,
+  "coco_annotation_id": 716474
+ },
+ {
+  "sample_id": "coco50679_orange",
+  "split": "dev",
+  "condition": "shadow",
+  "category": "orange",
+  "image": "real/images/coco50679_orange.jpg",
+  "gt": "real/gt/coco50679_orange.png",
+  "width": 640,
+  "height": 427,
+  "roi": {
+   "x": 118,
+   "y": 85,
+   "width": 245,
+   "height": 243
+  },
+  "roi_margin_px": 15,
+  "coco_image_id": 50679,
+  "coco_annotation_id": 1051538
+ },
+ {
+  "sample_id": "coco362434_teddy-bear",
+  "split": "dev",
+  "condition": "cluttered",
+  "category": "teddy bear",
+  "image": "real/images/coco362434_teddy-bear.jpg",
+  "gt": "real/gt/coco362434_teddy-bear.png",
+  "width": 500,
+  "height": 375,
+  "roi": {
+   "x": 163,
+   "y": 37,
+   "width": 265,
+   "height": 259
+  },
+  "roi_margin_px": 16,
+  "coco_image_id": 362434,
+  "coco_annotation_id": 1159557
+ },
+ {
+  "sample_id": "coco407403_vase",
+  "split": "dev",
+  "condition": "similar-color",
+  "category": "vase",
+  "image": "real/images/coco407403_vase.jpg",
+  "gt": "real/gt/coco407403_vase.png",
+  "width": 346,
+  "height": 500,
+  "roi": {
+   "x": 157,
+   "y": 126,
+   "width": 188,
+   "height": 268
+  },
+  "roi_margin_px": 16,
+  "coco_image_id": 407403,
+  "coco_annotation_id": 1156750
+ },
+ {
+  "sample_id": "coco232348_toaster",
+  "split": "dev",
+  "condition": "reflective",
+  "category": "toaster",
+  "image": "real/images/coco232348_toaster.jpg",
+  "gt": "real/gt/coco232348_toaster.png",
+  "width": 640,
+  "height": 502,
+  "roi": {
+   "x": 106,
+   "y": 123,
+   "width": 325,
+   "height": 370
+  },
+  "roi_margin_px": 20,
+  "coco_image_id": 232348,
+  "coco_annotation_id": 1128607
+ },
+ {
+  "sample_id": "coco440507_suitcase",
+  "split": "test",
+  "condition": "simple",
+  "category": "suitcase",
+  "image": "real/images/coco440507_suitcase.jpg",
+  "gt": "real/gt/coco440507_suitcase.png",
+  "width": 500,
+  "height": 375,
+  "roi": {
+   "x": 187,
+   "y": 130,
+   "width": 282,
+   "height": 208
+  },
+  "roi_margin_px": 16,
+  "coco_image_id": 440507,
+  "coco_annotation_id": 1185940
+ },
+ {
+  "sample_id": "coco294162_laptop",
+  "split": "test",
+  "condition": "simple",
+  "category": "laptop",
+  "image": "real/images/coco294162_laptop.jpg",
+  "gt": "real/gt/coco294162_laptop.png",
+  "width": 480,
+  "height": 640,
+  "roi": {
+   "x": 25,
+   "y": 51,
+   "width": 389,
+   "height": 428
+  },
+  "roi_margin_px": 23,
+  "coco_image_id": 294162,
+  "coco_annotation_id": 1100202
+ },
+ {
+  "sample_id": "coco378099_keyboard",
+  "split": "test",
+  "condition": "shadow",
+  "category": "keyboard",
+  "image": "real/images/coco378099_keyboard.jpg",
+  "gt": "real/gt/coco378099_keyboard.png",
+  "width": 640,
+  "height": 337,
+  "roi": {
+   "x": 2,
+   "y": 44,
+   "width": 562,
+   "height": 237
+  },
+  "roi_margin_px": 29,
+  "coco_image_id": 378099,
+  "coco_annotation_id": 1115061
+ },
+ {
+  "sample_id": "coco256407_clock",
+  "split": "test",
+  "condition": "shadow",
+  "category": "clock",
+  "image": "real/images/coco256407_clock.jpg",
+  "gt": "real/gt/coco256407_clock.png",
+  "width": 480,
+  "height": 640,
+  "roi": {
+   "x": 80,
+   "y": 161,
+   "width": 322,
+   "height": 315
+  },
+  "roi_margin_px": 18,
+  "coco_image_id": 256407,
+  "coco_annotation_id": 1663871
+ },
+ {
+  "sample_id": "coco269866_microwave",
+  "split": "test",
+  "condition": "reflective",
+  "category": "microwave",
+  "image": "real/images/coco269866_microwave.jpg",
+  "gt": "real/gt/coco269866_microwave.png",
+  "width": 640,
+  "height": 427,
+  "roi": {
+   "x": 85,
+   "y": 25,
+   "width": 471,
+   "height": 393
+  },
+  "roi_margin_px": 25,
+  "coco_image_id": 269866,
+  "coco_annotation_id": 1119062
+ },
+ {
+  "sample_id": "coco106330_teddy-bear",
+  "split": "test",
+  "condition": "similar-color",
+  "category": "teddy bear",
+  "image": "real/images/coco106330_teddy-bear.jpg",
+  "gt": "real/gt/coco106330_teddy-bear.png",
+  "width": 640,
+  "height": 427,
+  "roi": {
+   "x": 231,
+   "y": 1,
+   "width": 371,
+   "height": 418
+  },
+  "roi_margin_px": 23,
+  "coco_image_id": 106330,
+  "coco_annotation_id": 1159670
+ },
+ {
+  "sample_id": "coco228981_cell-phone",
+  "split": "test",
+  "condition": "similar-color",
+  "category": "cell phone",
+  "image": "real/images/coco228981_cell-phone.jpg",
+  "gt": "real/gt/coco228981_cell-phone.png",
+  "width": 640,
+  "height": 480,
+  "roi": {
+   "x": 77,
+   "y": 108,
+   "width": 187,
+   "height": 282
+  },
+  "roi_margin_px": 16,
+  "coco_image_id": 228981,
+  "coco_annotation_id": 322915
+ },
+ {
+  "sample_id": "coco23023_suitcase",
+  "split": "test",
+  "condition": "similar-color",
+  "category": "suitcase",
+  "image": "real/images/coco23023_suitcase.jpg",
+  "gt": "real/gt/coco23023_suitcase.png",
+  "width": 612,
+  "height": 612,
+  "roi": {
+   "x": 189,
+   "y": 149,
+   "width": 238,
+   "height": 293
+  },
+  "roi_margin_px": 17,
+  "coco_image_id": 23023,
+  "coco_annotation_id": 1183559
+ },
+ {
+  "sample_id": "coco525286_clock",
+  "split": "test",
+  "condition": "cluttered",
+  "category": "clock",
+  "image": "real/images/coco525286_clock.jpg",
+  "gt": "real/gt/coco525286_clock.png",
+  "width": 640,
+  "height": 640,
+  "roi": {
+   "x": 7,
+   "y": 156,
+   "width": 301,
+   "height": 311
+  },
+  "roi_margin_px": 18,
+  "coco_image_id": 525286,
+  "coco_annotation_id": 339318
+ },
+ {
+  "sample_id": "coco407825_apple",
+  "split": "test",
+  "condition": "cluttered",
+  "category": "apple",
+  "image": "real/images/coco407825_apple.jpg",
+  "gt": "real/gt/coco407825_apple.png",
+  "width": 499,
+  "height": 500,
+  "roi": {
+   "x": 85,
+   "y": 69,
+   "width": 341,
+   "height": 377
+  },
+  "roi_margin_px": 21,
+  "coco_image_id": 407825,
+  "coco_annotation_id": 2111404
+ },
+ {
+  "sample_id": "coco359855_suitcase",
+  "split": "test",
+  "condition": "cluttered",
+  "category": "suitcase",
+  "image": "real/images/coco359855_suitcase.jpg",
+  "gt": "real/gt/coco359855_suitcase.png",
+  "width": 640,
+  "height": 510,
+  "roi": {
+   "x": 114,
+   "y": 1,
+   "width": 470,
+   "height": 352
+  },
+  "roi_margin_px": 25,
+  "coco_image_id": 359855,
+  "coco_annotation_id": 1184273
+ },
+ {
+  "sample_id": "coco180798_cell-phone",
+  "split": "test",
+  "condition": "cluttered",
+  "category": "cell phone",
+  "image": "real/images/coco180798_cell-phone.jpg",
+  "gt": "real/gt/coco180798_cell-phone.png",
+  "width": 375,
+  "height": 500,
+  "roi": {
+   "x": 156,
+   "y": 126,
+   "width": 166,
+   "height": 345
+  },
+  "roi_margin_px": 19,
+  "coco_image_id": 180798,
+  "coco_annotation_id": 322913
+ },
+ {
+  "sample_id": "coco426253_microwave",
+  "split": "test",
+  "condition": "cluttered",
+  "category": "microwave",
+  "image": "real/images/coco426253_microwave.jpg",
+  "gt": "real/gt/coco426253_microwave.png",
+  "width": 640,
+  "height": 427,
+  "roi": {
+   "x": 15,
+   "y": 29,
+   "width": 609,
+   "height": 361
+  },
+  "roi_margin_px": 31,
+  "coco_image_id": 426253,
+  "coco_annotation_id": 1118351
+ },
+ {
+  "sample_id": "coco551660_bowl",
+  "split": "test",
+  "condition": "thin-parts",
+  "category": "bowl",
+  "image": "real/images/coco551660_bowl.jpg",
+  "gt": "real/gt/coco551660_bowl.png",
+  "width": 424,
+  "height": 640,
+  "roi": {
+   "x": 21,
+   "y": 269,
+   "width": 336,
+   "height": 321
+  },
+  "roi_margin_px": 19,
+  "coco_image_id": 551660,
+  "coco_annotation_id": 1903032
+ },
+ {
+  "sample_id": "coco249025_vase",
+  "split": "test",
+  "condition": "transparent",
+  "category": "vase",
+  "image": "real/images/coco249025_vase.jpg",
+  "gt": "real/gt/coco249025_vase.png",
+  "width": 394,
+  "height": 500,
+  "roi": {
+   "x": 91,
+   "y": 180,
+   "width": 224,
+   "height": 280
+  },
+  "roi_margin_px": 16,
+  "coco_image_id": 249025,
+  "coco_annotation_id": 1154625
+ }
+]

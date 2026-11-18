@@ -1,0 +1,2301 @@
+{
+ "when": "2026-11-18T02:52:58.089Z",
+ "browser": "Chromium 153.0.8010.12 headless",
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+ "hardwareConcurrency": 4,
+ "opencv": {
+  "type": "ready",
+  "version": "4.13.0",
+  "initMs": 661.0999999998603,
+  "hasSetRNGSeed": true
+ },
+ "worker": "segmentation.worker-DWfpHRQB.js",
+ "rngSeed": 12345,
+ "runs": 3,
+ "variants": [
+  "B2",
+  "B3"
+ ],
+ "entries": [
+  {
+   "sample": "coco136772_bowl",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 7,
+    "grabCutMs": 596.8000000000466,
+    "postMs": 1,
+    "totalMs": 604.8000000000466
+   },
+   "roundTrip": 610.6999999999534,
+   "labelCounts": [
+    29552,
+    3133,
+    57250,
+    77065
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco136772_bowl",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.5999999998603016,
+    "grabCutMs": 569.4000000001397,
+    "postMs": 1,
+    "totalMs": 572
+   },
+   "roundTrip": 577.3999999999069,
+   "labelCounts": [
+    29552,
+    3133,
+    57250,
+    77065
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco136772_bowl",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.6999999999534339,
+    "grabCutMs": 542.6000000000931,
+    "postMs": 1,
+    "totalMs": 545.3000000000466
+   },
+   "roundTrip": 550.6999999999534,
+   "labelCounts": [
+    29552,
+    3133,
+    57250,
+    77065
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco136772_bowl",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.5999999998603016,
+    "grabCutMs": 553.5,
+    "postMs": 5.900000000139698,
+    "totalMs": 561
+   },
+   "roundTrip": 566.8000000000466,
+   "labelCounts": [
+    29552,
+    3133,
+    57250,
+    77065
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco136772_bowl",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.3999999999068677,
+    "grabCutMs": 531.6999999999534,
+    "postMs": 2.6000000000931323,
+    "totalMs": 535.6999999999534
+   },
+   "roundTrip": 544,
+   "labelCounts": [
+    29552,
+    3133,
+    57250,
+    77065
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco136772_bowl",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.6000000000931323,
+    "grabCutMs": 531,
+    "postMs": 2.699999999953434,
+    "totalMs": 535.3000000000466
+   },
+   "roundTrip": 542,
+   "labelCounts": [
+    29552,
+    3133,
+    57250,
+    77065
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco50679_orange",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.6000000000931323,
+    "grabCutMs": 484.5,
+    "postMs": 1.6000000000931323,
+    "totalMs": 486.70000000018626
+   },
+   "roundTrip": 488.19999999995343,
+   "labelCounts": [
+    213745,
+    0,
+    23367,
+    36168
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco50679_orange",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 500.5,
+    "postMs": 1.9000000001396984,
+    "totalMs": 502.9000000001397
+   },
+   "roundTrip": 504.39999999990687,
+   "labelCounts": [
+    213745,
+    0,
+    23367,
+    36168
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco50679_orange",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.6000000000931323,
+    "grabCutMs": 463.80000000004657,
+    "postMs": 1.5,
+    "totalMs": 465.9000000001397
+   },
+   "roundTrip": 466.89999999990687,
+   "labelCounts": [
+    213745,
+    0,
+    23367,
+    36168
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco50679_orange",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.6000000000931323,
+    "grabCutMs": 459.5,
+    "postMs": 4.199999999953434,
+    "totalMs": 464.30000000004657
+   },
+   "roundTrip": 465.4000000001397,
+   "labelCounts": [
+    213745,
+    0,
+    23367,
+    36168
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco50679_orange",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.6999999999534339,
+    "grabCutMs": 530.0000000002328,
+    "postMs": 4.2999999998137355,
+    "totalMs": 535
+   },
+   "roundTrip": 536.3999999999069,
+   "labelCounts": [
+    213745,
+    0,
+    23367,
+    36168
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco50679_orange",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 509.29999999981374,
+    "postMs": 4.2000000001862645,
+    "totalMs": 514
+   },
+   "roundTrip": 515.1999999997206,
+   "labelCounts": [
+    213745,
+    0,
+    23367,
+    36168
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco362434_teddy-bear",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.3000000002793968,
+    "grabCutMs": 416.29999999981374,
+    "postMs": 1,
+    "totalMs": 418.60000000009313
+   },
+   "roundTrip": 424.90000000037253,
+   "labelCounts": [
+    119385,
+    0,
+    33108,
+    35007
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco362434_teddy-bear",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.3999999999068677,
+    "grabCutMs": 438,
+    "postMs": 1.1000000000931323,
+    "totalMs": 440.5
+   },
+   "roundTrip": 451,
+   "labelCounts": [
+    119385,
+    0,
+    33108,
+    35007
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco362434_teddy-bear",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 2.3999999999068677,
+    "grabCutMs": 463.5,
+    "postMs": 0.8999999999068677,
+    "totalMs": 466.79999999981374
+   },
+   "roundTrip": 472.89999999990687,
+   "labelCounts": [
+    119385,
+    0,
+    33108,
+    35007
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco362434_teddy-bear",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.5,
+    "grabCutMs": 483.39999999990687,
+    "postMs": 3.1000000000931323,
+    "totalMs": 488
+   },
+   "roundTrip": 494,
+   "labelCounts": [
+    119385,
+    0,
+    33108,
+    35007
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco362434_teddy-bear",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.400000000372529,
+    "grabCutMs": 416.79999999981374,
+    "postMs": 3.1000000000931323,
+    "totalMs": 421.3000000002794
+   },
+   "roundTrip": 427.1999999997206,
+   "labelCounts": [
+    119385,
+    0,
+    33108,
+    35007
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco362434_teddy-bear",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.3999999999068677,
+    "grabCutMs": 420,
+    "postMs": 3,
+    "totalMs": 424.39999999990687
+   },
+   "roundTrip": 430.60000000009313,
+   "labelCounts": [
+    119385,
+    0,
+    33108,
+    35007
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407403_vase",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.3999999999068677,
+    "grabCutMs": 461.60000000009313,
+    "postMs": 0.7999999998137355,
+    "totalMs": 463.79999999981374
+   },
+   "roundTrip": 469.40000000037253,
+   "labelCounts": [
+    122918,
+    1156,
+    23187,
+    25739
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407403_vase",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.2000000001862645,
+    "grabCutMs": 469.29999999981374,
+    "postMs": 1,
+    "totalMs": 472.5
+   },
+   "roundTrip": 477.90000000037253,
+   "labelCounts": [
+    122918,
+    1156,
+    23187,
+    25739
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407403_vase",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.3999999999068677,
+    "grabCutMs": 457.79999999981374,
+    "postMs": 0.8999999999068677,
+    "totalMs": 460.09999999962747
+   },
+   "roundTrip": 465.39999999990687,
+   "labelCounts": [
+    122918,
+    1156,
+    23187,
+    25739
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407403_vase",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.2999999998137355,
+    "grabCutMs": 467.5,
+    "postMs": 2.8999999999068677,
+    "totalMs": 471.6999999997206
+   },
+   "roundTrip": 477.5,
+   "labelCounts": [
+    122918,
+    1156,
+    23187,
+    25739
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407403_vase",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.7999999998137355,
+    "grabCutMs": 505.3000000002794,
+    "postMs": 5.5,
+    "totalMs": 513.6000000000931
+   },
+   "roundTrip": 519.3999999999069,
+   "labelCounts": [
+    122918,
+    1156,
+    23187,
+    25739
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407403_vase",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 2.400000000372529,
+    "grabCutMs": 507.89999999990687,
+    "postMs": 2.8999999999068677,
+    "totalMs": 513.2000000001863
+   },
+   "roundTrip": 518.9000000003725,
+   "labelCounts": [
+    122918,
+    1156,
+    23187,
+    25739
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco232348_toaster",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 2.2999999998137355,
+    "grabCutMs": 1362.4000000003725,
+    "postMs": 1.8999999999068677,
+    "totalMs": 1366.6000000000931
+   },
+   "roundTrip": 1376.1999999997206,
+   "labelCounts": [
+    201030,
+    1634,
+    43381,
+    75235
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco232348_toaster",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 3.1999999997206032,
+    "grabCutMs": 1411.5,
+    "postMs": 1.6000000000931323,
+    "totalMs": 1416.2999999998137
+   },
+   "roundTrip": 1426.3999999999069,
+   "labelCounts": [
+    201030,
+    1634,
+    43381,
+    75235
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco232348_toaster",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 1418.0999999996275,
+    "postMs": 1.8000000002793968,
+    "totalMs": 1421.8999999999069
+   },
+   "roundTrip": 1431.6000000000931,
+   "labelCounts": [
+    201030,
+    1634,
+    43381,
+    75235
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco232348_toaster",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 2.7000000001862645,
+    "grabCutMs": 1350.3999999999069,
+    "postMs": 4.5,
+    "totalMs": 1357.6000000000931
+   },
+   "roundTrip": 1375.0999999996275,
+   "labelCounts": [
+    201030,
+    1634,
+    43381,
+    75235
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco232348_toaster",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 3.2000000001862645,
+    "grabCutMs": 1467.2999999998137,
+    "postMs": 4.899999999906868,
+    "totalMs": 1475.3999999999069
+   },
+   "roundTrip": 1490.6000000000931,
+   "labelCounts": [
+    201030,
+    1634,
+    43381,
+    75235
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco232348_toaster",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.8999999999068677,
+    "grabCutMs": 1347.5,
+    "postMs": 4.899999999906868,
+    "totalMs": 1354.2999999998137
+   },
+   "roundTrip": 1363.5,
+   "labelCounts": [
+    201030,
+    1634,
+    43381,
+    75235
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco440507_suitcase",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.2000000001862645,
+    "grabCutMs": 303.79999999981374,
+    "postMs": 1,
+    "totalMs": 306
+   },
+   "roundTrip": 312.59999999962747,
+   "labelCounts": [
+    128844,
+    132,
+    22788,
+    35736
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco440507_suitcase",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.3000000002793968,
+    "grabCutMs": 302.1999999997206,
+    "postMs": 1.1000000000931323,
+    "totalMs": 304.60000000009313
+   },
+   "roundTrip": 310.89999999990687,
+   "labelCounts": [
+    128844,
+    132,
+    22788,
+    35736
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco440507_suitcase",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.2999999998137355,
+    "grabCutMs": 314.5,
+    "postMs": 1,
+    "totalMs": 316.79999999981374
+   },
+   "roundTrip": 322.59999999962747,
+   "labelCounts": [
+    128844,
+    132,
+    22788,
+    35736
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco440507_suitcase",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.2000000001862645,
+    "grabCutMs": 301.5,
+    "postMs": 3,
+    "totalMs": 305.70000000018626
+   },
+   "roundTrip": 312.29999999981374,
+   "labelCounts": [
+    128844,
+    132,
+    22788,
+    35736
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco440507_suitcase",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.2000000001862645,
+    "grabCutMs": 315.1999999997206,
+    "postMs": 3,
+    "totalMs": 319.39999999990687
+   },
+   "roundTrip": 325.79999999981374,
+   "labelCounts": [
+    128844,
+    132,
+    22788,
+    35736
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco440507_suitcase",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.8999999999068677,
+    "grabCutMs": 404.20000000018626,
+    "postMs": 3,
+    "totalMs": 409.10000000009313
+   },
+   "roundTrip": 416.5,
+   "labelCounts": [
+    128844,
+    132,
+    22788,
+    35736
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco294162_laptop",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.7000000001862645,
+    "grabCutMs": 1912.8999999999069,
+    "postMs": 1.6000000000931323,
+    "totalMs": 1915.2000000001863
+   },
+   "roundTrip": 1916.5,
+   "labelCounts": [
+    140708,
+    0,
+    52398,
+    114094
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco294162_laptop",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 1,
+    "grabCutMs": 2029.9000000003725,
+    "postMs": 1.6999999997206032,
+    "totalMs": 2032.6000000000931
+   },
+   "roundTrip": 2033.8000000002794,
+   "labelCounts": [
+    140708,
+    0,
+    52398,
+    114094
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco294162_laptop",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.599999999627471,
+    "grabCutMs": 1971.3000000002794,
+    "postMs": 1.7999999998137355,
+    "totalMs": 1973.6999999997206
+   },
+   "roundTrip": 1975.1000000000931,
+   "labelCounts": [
+    140708,
+    0,
+    52398,
+    114094
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco294162_laptop",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.6999999997206032,
+    "grabCutMs": 1956.3999999999069,
+    "postMs": 5,
+    "totalMs": 1962.0999999996275
+   },
+   "roundTrip": 1963.2000000001863,
+   "labelCounts": [
+    140708,
+    0,
+    52398,
+    114094
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco294162_laptop",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.7999999998137355,
+    "grabCutMs": 1967.2000000001863,
+    "postMs": 4.899999999906868,
+    "totalMs": 1972.8999999999069
+   },
+   "roundTrip": 1974,
+   "labelCounts": [
+    140708,
+    0,
+    52398,
+    114094
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco294162_laptop",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1,
+    "grabCutMs": 1932.0999999996275,
+    "postMs": 4.5,
+    "totalMs": 1937.5999999996275
+   },
+   "roundTrip": 1938.7000000001863,
+   "labelCounts": [
+    140708,
+    0,
+    52398,
+    114094
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco378099_keyboard",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 692,
+    "postMs": 1.1999999997206032,
+    "totalMs": 693.6999999997206
+   },
+   "roundTrip": 694.7000000001863,
+   "labelCounts": [
+    82486,
+    0,
+    68486,
+    64708
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco378099_keyboard",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.6000000000931323,
+    "grabCutMs": 685.5,
+    "postMs": 1.1999999997206032,
+    "totalMs": 687.2999999998137
+   },
+   "roundTrip": 687.8999999999069,
+   "labelCounts": [
+    82486,
+    0,
+    68486,
+    64708
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco378099_keyboard",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 684,
+    "postMs": 1.2999999998137355,
+    "totalMs": 685.7999999998137
+   },
+   "roundTrip": 686.7000000001863,
+   "labelCounts": [
+    82486,
+    0,
+    68486,
+    64708
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco378099_keyboard",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.39999999990686774,
+    "grabCutMs": 661.5,
+    "postMs": 3.6000000000931323,
+    "totalMs": 665.5
+   },
+   "roundTrip": 666.3999999999069,
+   "labelCounts": [
+    82486,
+    0,
+    68486,
+    64708
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco378099_keyboard",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.2999999998137355,
+    "grabCutMs": 652.5,
+    "postMs": 3.5,
+    "totalMs": 656.2999999998137
+   },
+   "roundTrip": 657.3999999999069,
+   "labelCounts": [
+    82486,
+    0,
+    68486,
+    64708
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco378099_keyboard",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 715.2000000001863,
+    "postMs": 3.5,
+    "totalMs": 719.2000000001863
+   },
+   "roundTrip": 720.1999999997206,
+   "labelCounts": [
+    82486,
+    0,
+    68486,
+    64708
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco256407_clock",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 582.3999999999069,
+    "postMs": 1.7000000001862645,
+    "totalMs": 584.6000000000931
+   },
+   "roundTrip": 585.8999999999069,
+   "labelCounts": [
+    205770,
+    0,
+    42942,
+    58488
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco256407_clock",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.7000000001862645,
+    "grabCutMs": 518.7999999998137,
+    "postMs": 1.7000000001862645,
+    "totalMs": 521.2000000001863
+   },
+   "roundTrip": 522.1999999997206,
+   "labelCounts": [
+    205770,
+    0,
+    42942,
+    58488
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco256407_clock",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.8000000002793968,
+    "grabCutMs": 550.6999999997206,
+    "postMs": 1.8000000002793968,
+    "totalMs": 553.3000000002794
+   },
+   "roundTrip": 554.3999999999069,
+   "labelCounts": [
+    205770,
+    0,
+    42942,
+    58488
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco256407_clock",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.599999999627471,
+    "grabCutMs": 585.1000000000931,
+    "postMs": 4.600000000093132,
+    "totalMs": 590.2999999998137
+   },
+   "roundTrip": 591.7999999998137,
+   "labelCounts": [
+    205770,
+    0,
+    42942,
+    58488
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco256407_clock",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.6999999997206032,
+    "grabCutMs": 521.6000000000931,
+    "postMs": 4.7000000001862645,
+    "totalMs": 527
+   },
+   "roundTrip": 528.1000000000931,
+   "labelCounts": [
+    205770,
+    0,
+    42942,
+    58488
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco256407_clock",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1,
+    "grabCutMs": 528.8999999999069,
+    "postMs": 4.399999999906868,
+    "totalMs": 534.2999999998137
+   },
+   "roundTrip": 535.3999999999069,
+   "labelCounts": [
+    205770,
+    0,
+    42942,
+    58488
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco269866_microwave",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 1055.5,
+    "postMs": 1.2000000001862645,
+    "totalMs": 1058.7000000001863
+   },
+   "roundTrip": 1067.5,
+   "labelCounts": [
+    88177,
+    11586,
+    67004,
+    106513
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco269866_microwave",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.099999999627471,
+    "grabCutMs": 1076.2000000001863,
+    "postMs": 2.1000000000931323,
+    "totalMs": 1080.3999999999069
+   },
+   "roundTrip": 1090.9000000003725,
+   "labelCounts": [
+    88177,
+    11586,
+    67004,
+    106513
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco269866_microwave",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 3.3999999999068677,
+    "grabCutMs": 1191.6000000000931,
+    "postMs": 1.8999999999068677,
+    "totalMs": 1196.8999999999069
+   },
+   "roundTrip": 1206.6999999997206,
+   "labelCounts": [
+    88177,
+    11586,
+    67004,
+    106513
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco269866_microwave",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 2.1000000000931323,
+    "grabCutMs": 1131,
+    "postMs": 4.5,
+    "totalMs": 1137.6000000000931
+   },
+   "roundTrip": 1146.1000000000931,
+   "labelCounts": [
+    88177,
+    11586,
+    67004,
+    106513
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco269866_microwave",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 4.199999999720603,
+    "grabCutMs": 1188.3999999999069,
+    "postMs": 4.5,
+    "totalMs": 1197.0999999996275
+   },
+   "roundTrip": 1205.6000000000931,
+   "labelCounts": [
+    88177,
+    11586,
+    67004,
+    106513
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco269866_microwave",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 1043,
+    "postMs": 4.2000000001862645,
+    "totalMs": 1049.2000000001863
+   },
+   "roundTrip": 1062.6000000000931,
+   "labelCounts": [
+    88177,
+    11586,
+    67004,
+    106513
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco106330_teddy-bear",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.599999999627471,
+    "grabCutMs": 5575.4000000003725,
+    "postMs": 1.5,
+    "totalMs": 5577.5
+   },
+   "roundTrip": 5578.600000000093,
+   "labelCounts": [
+    118202,
+    0,
+    89130,
+    65948
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco106330_teddy-bear",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.6000000000931323,
+    "grabCutMs": 5632.899999999907,
+    "postMs": 1.8999999999068677,
+    "totalMs": 5635.399999999907
+   },
+   "roundTrip": 5636.600000000093,
+   "labelCounts": [
+    118202,
+    0,
+    89130,
+    65948
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco106330_teddy-bear",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.7999999998137355,
+    "grabCutMs": 5925.800000000279,
+    "postMs": 1.5,
+    "totalMs": 5928.100000000093
+   },
+   "roundTrip": 5929.299999999814,
+   "labelCounts": [
+    118202,
+    0,
+    89130,
+    65948
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco106330_teddy-bear",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 5630.600000000093,
+    "postMs": 4.5,
+    "totalMs": 5635.600000000093
+   },
+   "roundTrip": 5636.5999999996275,
+   "labelCounts": [
+    118202,
+    0,
+    89130,
+    65948
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco106330_teddy-bear",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.5,
+    "grabCutMs": 5651.899999999907,
+    "postMs": 4.899999999906868,
+    "totalMs": 5657.299999999814
+   },
+   "roundTrip": 5659.399999999907,
+   "labelCounts": [
+    118202,
+    0,
+    89130,
+    65948
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco106330_teddy-bear",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.599999999627471,
+    "grabCutMs": 5629.800000000279,
+    "postMs": 4.399999999906868,
+    "totalMs": 5634.799999999814
+   },
+   "roundTrip": 5636.5999999996275,
+   "labelCounts": [
+    118202,
+    0,
+    89130,
+    65948
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco228981_cell-phone",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 567,
+    "postMs": 1.5,
+    "totalMs": 570.5
+   },
+   "roundTrip": 580.1000000000931,
+   "labelCounts": [
+    254466,
+    6685,
+    24030,
+    22019
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco228981_cell-phone",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.1999999997206032,
+    "grabCutMs": 565.2000000001863,
+    "postMs": 1.6000000000931323,
+    "totalMs": 569
+   },
+   "roundTrip": 578.8999999999069,
+   "labelCounts": [
+    254466,
+    6685,
+    24030,
+    22019
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco228981_cell-phone",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 2.2000000001862645,
+    "grabCutMs": 556.7999999998137,
+    "postMs": 1.7000000001862645,
+    "totalMs": 560.7000000001863
+   },
+   "roundTrip": 569.8999999999069,
+   "labelCounts": [
+    254466,
+    6685,
+    24030,
+    22019
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco228981_cell-phone",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 593.5,
+    "postMs": 5.399999999906868,
+    "totalMs": 600.8999999999069
+   },
+   "roundTrip": 610.7999999998137,
+   "labelCounts": [
+    254466,
+    6685,
+    24030,
+    22019
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco228981_cell-phone",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.8999999999068677,
+    "grabCutMs": 562.8999999999069,
+    "postMs": 4.7000000001862645,
+    "totalMs": 569.5
+   },
+   "roundTrip": 578.8999999999069,
+   "labelCounts": [
+    254466,
+    6685,
+    24030,
+    22019
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco228981_cell-phone",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 2.8000000002793968,
+    "grabCutMs": 593,
+    "postMs": 4.7999999998137355,
+    "totalMs": 600.6000000000931
+   },
+   "roundTrip": 609.8999999999069,
+   "labelCounts": [
+    254466,
+    6685,
+    24030,
+    22019
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco23023_suitcase",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 890.1000000000931,
+    "postMs": 2.1000000000931323,
+    "totalMs": 894.2000000001863
+   },
+   "roundTrip": 905.5,
+   "labelCounts": [
+    305518,
+    0,
+    28674,
+    40352
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco23023_suitcase",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.8999999999068677,
+    "grabCutMs": 972.7999999998137,
+    "postMs": 2.8000000002793968,
+    "totalMs": 978.5
+   },
+   "roundTrip": 995.7000000001863,
+   "labelCounts": [
+    305518,
+    0,
+    28674,
+    40352
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco23023_suitcase",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.900000000372529,
+    "grabCutMs": 960.5,
+    "postMs": 2.5,
+    "totalMs": 964.9000000003725
+   },
+   "roundTrip": 976.6000000000931,
+   "labelCounts": [
+    305518,
+    0,
+    28674,
+    40352
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco23023_suitcase",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 2.2999999998137355,
+    "grabCutMs": 1045.5,
+    "postMs": 5.7999999998137355,
+    "totalMs": 1053.5999999996275
+   },
+   "roundTrip": 1068,
+   "labelCounts": [
+    305518,
+    0,
+    28674,
+    40352
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco23023_suitcase",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.5,
+    "grabCutMs": 902.5999999996275,
+    "postMs": 5.2000000001862645,
+    "totalMs": 910.2999999998137
+   },
+   "roundTrip": 922.3999999999069,
+   "labelCounts": [
+    305518,
+    0,
+    28674,
+    40352
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco23023_suitcase",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 4,
+    "grabCutMs": 918.2999999998137,
+    "postMs": 6.300000000279397,
+    "totalMs": 928.6000000000931
+   },
+   "roundTrip": 940.4000000003725,
+   "labelCounts": [
+    305518,
+    0,
+    28674,
+    40352
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco525286_clock",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.7999999998137355,
+    "grabCutMs": 1011.7000000001863,
+    "postMs": 2.1999999997206032,
+    "totalMs": 1014.6999999997206
+   },
+   "roundTrip": 1016.5999999996275,
+   "labelCounts": [
+    315989,
+    0,
+    28353,
+    65258
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco525286_clock",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.7999999998137355,
+    "grabCutMs": 1003.8999999999069,
+    "postMs": 2.3000000002793968,
+    "totalMs": 1007
+   },
+   "roundTrip": 1008.6999999997206,
+   "labelCounts": [
+    315989,
+    0,
+    28353,
+    65258
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco525286_clock",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.2999999998137355,
+    "grabCutMs": 1056.7000000001863,
+    "postMs": 2.7999999998137355,
+    "totalMs": 1060.7999999998137
+   },
+   "roundTrip": 1062.2999999998137,
+   "labelCounts": [
+    315989,
+    0,
+    28353,
+    65258
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco525286_clock",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.900000000372529,
+    "grabCutMs": 989.8999999999069,
+    "postMs": 6.5,
+    "totalMs": 997.3000000002794
+   },
+   "roundTrip": 998.7999999998137,
+   "labelCounts": [
+    315989,
+    0,
+    28353,
+    65258
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco525286_clock",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.7999999998137355,
+    "grabCutMs": 1043.7000000001863,
+    "postMs": 6.399999999906868,
+    "totalMs": 1050.8999999999069
+   },
+   "roundTrip": 1052.5,
+   "labelCounts": [
+    315989,
+    0,
+    28353,
+    65258
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco525286_clock",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.8999999999068677,
+    "grabCutMs": 1042.3999999999069,
+    "postMs": 6.2000000001862645,
+    "totalMs": 1049.5
+   },
+   "roundTrip": 1050.8999999999069,
+   "labelCounts": [
+    315989,
+    0,
+    28353,
+    65258
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407825_apple",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.6999999997206032,
+    "grabCutMs": 954.7000000001863,
+    "postMs": 1.3999999999068677,
+    "totalMs": 957.7999999998137
+   },
+   "roundTrip": 966.1999999997206,
+   "labelCounts": [
+    120943,
+    1462,
+    55051,
+    72044
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407825_apple",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.7000000001862645,
+    "grabCutMs": 903.2999999998137,
+    "postMs": 1.400000000372529,
+    "totalMs": 906.4000000003725
+   },
+   "roundTrip": 914,
+   "labelCounts": [
+    120943,
+    1462,
+    55051,
+    72044
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407825_apple",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.3000000002793968,
+    "grabCutMs": 911,
+    "postMs": 1.6999999997206032,
+    "totalMs": 914
+   },
+   "roundTrip": 927.6999999997206,
+   "labelCounts": [
+    120943,
+    1462,
+    55051,
+    72044
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407825_apple",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.5,
+    "grabCutMs": 948.7999999998137,
+    "postMs": 4,
+    "totalMs": 954.2999999998137
+   },
+   "roundTrip": 966.8000000002794,
+   "labelCounts": [
+    120943,
+    1462,
+    55051,
+    72044
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407825_apple",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.7000000001862645,
+    "grabCutMs": 984.3999999999069,
+    "postMs": 3.8999999999068677,
+    "totalMs": 990
+   },
+   "roundTrip": 998.4000000003725,
+   "labelCounts": [
+    120943,
+    1462,
+    55051,
+    72044
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco407825_apple",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.6000000000931323,
+    "grabCutMs": 920.5,
+    "postMs": 4.100000000093132,
+    "totalMs": 926.2000000001863
+   },
+   "roundTrip": 934.4000000003725,
+   "labelCounts": [
+    120943,
+    1462,
+    55051,
+    72044
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco359855_suitcase",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 862.7999999998137,
+    "postMs": 1.7999999998137355,
+    "totalMs": 866.5999999996275
+   },
+   "roundTrip": 876.8999999999069,
+   "labelCounts": [
+    163448,
+    746,
+    79099,
+    83107
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco359855_suitcase",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 3.2000000001862645,
+    "grabCutMs": 801.8999999999069,
+    "postMs": 2,
+    "totalMs": 807.1000000000931
+   },
+   "roundTrip": 816.3999999999069,
+   "labelCounts": [
+    163448,
+    746,
+    79099,
+    83107
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco359855_suitcase",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 819.2000000001863,
+    "postMs": 1.7999999998137355,
+    "totalMs": 823
+   },
+   "roundTrip": 833.5,
+   "labelCounts": [
+    163448,
+    746,
+    79099,
+    83107
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco359855_suitcase",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 2.1999999997206032,
+    "grabCutMs": 837.1000000000931,
+    "postMs": 5.100000000093132,
+    "totalMs": 844.3999999999069
+   },
+   "roundTrip": 853.8999999999069,
+   "labelCounts": [
+    163448,
+    746,
+    79099,
+    83107
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco359855_suitcase",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.8999999999068677,
+    "grabCutMs": 819.7000000001863,
+    "postMs": 5.399999999906868,
+    "totalMs": 827
+   },
+   "roundTrip": 837.1999999997206,
+   "labelCounts": [
+    163448,
+    746,
+    79099,
+    83107
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco359855_suitcase",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 2.1000000000931323,
+    "grabCutMs": 822.3999999999069,
+    "postMs": 5,
+    "totalMs": 829.5
+   },
+   "roundTrip": 839.3999999999069,
+   "labelCounts": [
+    163448,
+    746,
+    79099,
+    83107
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco180798_cell-phone",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.3000000002793968,
+    "grabCutMs": 355.79999999981374,
+    "postMs": 1,
+    "totalMs": 358.10000000009313
+   },
+   "roundTrip": 364.79999999981374,
+   "labelCounts": [
+    132015,
+    0,
+    30604,
+    24881
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco180798_cell-phone",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.8999999999068677,
+    "grabCutMs": 371.6999999997206,
+    "postMs": 0.900000000372529,
+    "totalMs": 374.5
+   },
+   "roundTrip": 381.39999999990687,
+   "labelCounts": [
+    132015,
+    0,
+    30604,
+    24881
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco180798_cell-phone",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.5,
+    "grabCutMs": 430.8000000002794,
+    "postMs": 1.3999999999068677,
+    "totalMs": 433.70000000018626
+   },
+   "roundTrip": 439.5,
+   "labelCounts": [
+    132015,
+    0,
+    30604,
+    24881
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco180798_cell-phone",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.2999999998137355,
+    "grabCutMs": 363.89999999990687,
+    "postMs": 3.1000000000931323,
+    "totalMs": 368.29999999981374
+   },
+   "roundTrip": 374.59999999962747,
+   "labelCounts": [
+    132015,
+    0,
+    30604,
+    24881
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco180798_cell-phone",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.3999999999068677,
+    "grabCutMs": 401.89999999990687,
+    "postMs": 5.5,
+    "totalMs": 408.79999999981374
+   },
+   "roundTrip": 415.09999999962747,
+   "labelCounts": [
+    132015,
+    0,
+    30604,
+    24881
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco180798_cell-phone",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.3000000002793968,
+    "grabCutMs": 387.6999999997206,
+    "postMs": 3.5,
+    "totalMs": 392.5
+   },
+   "roundTrip": 400.3000000002794,
+   "labelCounts": [
+    132015,
+    0,
+    30604,
+    24881
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco426253_microwave",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.7000000001862645,
+    "grabCutMs": 3627.600000000093,
+    "postMs": 1.5,
+    "totalMs": 3630.8000000002794
+   },
+   "roundTrip": 3640.3000000002794,
+   "labelCounts": [
+    54723,
+    0,
+    84539,
+    134018
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco426253_microwave",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 3630.899999999907,
+    "postMs": 1.2999999998137355,
+    "totalMs": 3634.1999999997206
+   },
+   "roundTrip": 3644.2999999998137,
+   "labelCounts": [
+    54723,
+    0,
+    84539,
+    134018
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco426253_microwave",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 4.7000000001862645,
+    "grabCutMs": 3680.6999999997206,
+    "postMs": 1.5,
+    "totalMs": 3686.899999999907
+   },
+   "roundTrip": 3696.399999999907,
+   "labelCounts": [
+    54723,
+    0,
+    84539,
+    134018
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco426253_microwave",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 3,
+    "grabCutMs": 3669.0999999996275,
+    "postMs": 4.300000000279397,
+    "totalMs": 3676.399999999907
+   },
+   "roundTrip": 3685.2999999998137,
+   "labelCounts": [
+    54723,
+    0,
+    84539,
+    134018
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco426253_microwave",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.7999999998137355,
+    "grabCutMs": 3636.3000000002794,
+    "postMs": 4.199999999720603,
+    "totalMs": 3642.2999999998137
+   },
+   "roundTrip": 3651.2000000001863,
+   "labelCounts": [
+    54723,
+    0,
+    84539,
+    134018
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco426253_microwave",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 2,
+    "grabCutMs": 3686.7999999998137,
+    "postMs": 3.900000000372529,
+    "totalMs": 3692.7000000001863
+   },
+   "roundTrip": 3703.100000000093,
+   "labelCounts": [
+    54723,
+    0,
+    84539,
+    134018
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco551660_bowl",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.7999999998137355,
+    "grabCutMs": 696,
+    "postMs": 1.3999999999068677,
+    "totalMs": 699.1999999997206
+   },
+   "roundTrip": 707.6000000000931,
+   "labelCounts": [
+    165536,
+    5154,
+    57675,
+    42995
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco551660_bowl",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 2.8999999999068677,
+    "grabCutMs": 717,
+    "postMs": 1.5,
+    "totalMs": 721.3999999999069
+   },
+   "roundTrip": 730.9000000003725,
+   "labelCounts": [
+    165536,
+    5154,
+    57675,
+    42995
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco551660_bowl",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 1.6999999997206032,
+    "grabCutMs": 650.3000000002794,
+    "postMs": 1.5,
+    "totalMs": 653.5
+   },
+   "roundTrip": 662,
+   "labelCounts": [
+    165536,
+    5154,
+    57675,
+    42995
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco551660_bowl",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 1.8999999999068677,
+    "grabCutMs": 665.6000000000931,
+    "postMs": 5.100000000093132,
+    "totalMs": 672.6000000000931
+   },
+   "roundTrip": 680.6999999997206,
+   "labelCounts": [
+    165536,
+    5154,
+    57675,
+    42995
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco551660_bowl",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 1.7999999998137355,
+    "grabCutMs": 648.5,
+    "postMs": 4,
+    "totalMs": 654.2999999998137
+   },
+   "roundTrip": 662.8999999999069,
+   "labelCounts": [
+    165536,
+    5154,
+    57675,
+    42995
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco551660_bowl",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 2.2999999998137355,
+    "grabCutMs": 694,
+    "postMs": 4.899999999906868,
+    "totalMs": 701.1999999997206
+   },
+   "roundTrip": 710,
+   "labelCounts": [
+    165536,
+    5154,
+    57675,
+    42995
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco249025_vase",
+   "variant": "B2",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.40000000037252903,
+    "grabCutMs": 500.39999999990687,
+    "postMs": 1.1000000000931323,
+    "totalMs": 501.90000000037253
+   },
+   "roundTrip": 502.89999999990687,
+   "labelCounts": [
+    134280,
+    0,
+    31206,
+    31514
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco249025_vase",
+   "variant": "B2",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.39999999990686774,
+    "grabCutMs": 492.8000000002794,
+    "postMs": 1.1000000000931323,
+    "totalMs": 494.3000000002794
+   },
+   "roundTrip": 495.29999999981374,
+   "labelCounts": [
+    134280,
+    0,
+    31206,
+    31514
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco249025_vase",
+   "variant": "B2",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.39999999990686774,
+    "grabCutMs": 474.5,
+    "postMs": 1.2000000001862645,
+    "totalMs": 476.10000000009313
+   },
+   "roundTrip": 477,
+   "labelCounts": [
+    134280,
+    0,
+    31206,
+    31514
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco249025_vase",
+   "variant": "B3",
+   "run": 1,
+   "timings": {
+    "buildMs": 0.39999999990686774,
+    "grabCutMs": 479.89999999990687,
+    "postMs": 3.7000000001862645,
+    "totalMs": 484
+   },
+   "roundTrip": 485,
+   "labelCounts": [
+    134280,
+    0,
+    31206,
+    31514
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco249025_vase",
+   "variant": "B3",
+   "run": 2,
+   "timings": {
+    "buildMs": 0.39999999990686774,
+    "grabCutMs": 498.89999999990687,
+    "postMs": 3,
+    "totalMs": 502.29999999981374
+   },
+   "roundTrip": 503.39999999990687,
+   "labelCounts": [
+    134280,
+    0,
+    31206,
+    31514
+   ],
+   "heap": 134217728
+  },
+  {
+   "sample": "coco249025_vase",
+   "variant": "B3",
+   "run": 3,
+   "timings": {
+    "buildMs": 0.40000000037252903,
+    "grabCutMs": 538.5999999996275,
+    "postMs": 3.400000000372529,
+    "totalMs": 542.4000000003725
+   },
+   "roundTrip": 543.2999999998137,
+   "labelCounts": [
+    134280,
+    0,
+    31206,
+    31514
+   ],
+   "heap": 134217728
+  }
+ ]
+}

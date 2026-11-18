@@ -1,0 +1,112 @@
+{
+  "manifest": "manifest.csv",
+  "threshold": 128,
+  "foreground": "grayscale >= threshold, or alpha >= threshold for RGBA",
+  "groups": [
+    {
+      "variant": "B0",
+      "split": "dev",
+      "images": 5,
+      "observations": 15,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.8391088648396329,
+      "mean_precision": 0.9137963061940299,
+      "mean_recall": 0.9179995194817565,
+      "mean_f1": 0.9104963876061856,
+      "timed_observations": 15,
+      "median_processing_ms": 353.3
+    },
+    {
+      "variant": "B0",
+      "split": "test",
+      "images": 15,
+      "observations": 45,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.8634688696885375,
+      "mean_precision": 0.947490648256319,
+      "mean_recall": 0.9116210720120196,
+      "mean_f1": 0.9206672211902149,
+      "timed_observations": 45,
+      "median_processing_ms": 545.0
+    },
+    {
+      "variant": "B1",
+      "split": "dev",
+      "images": 5,
+      "observations": 15,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.8527967618834839,
+      "mean_precision": 0.9552115020550069,
+      "mean_recall": 0.8909125388335892,
+      "mean_f1": 0.9176967685847944,
+      "timed_observations": 15,
+      "median_processing_ms": 567.1
+    },
+    {
+      "variant": "B1",
+      "split": "test",
+      "images": 15,
+      "observations": 45,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.8544804247317006,
+      "mean_precision": 0.9730701237803149,
+      "mean_recall": 0.8773602941115382,
+      "mean_f1": 0.9135955934205392,
+      "timed_observations": 45,
+      "median_processing_ms": 1025.2
+    },
+    {
+      "variant": "B2",
+      "split": "dev",
+      "images": 5,
+      "observations": 15,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.9112902331999613,
+      "mean_precision": 0.9496916473789382,
+      "mean_recall": 0.9579944345976229,
+      "mean_f1": 0.953141885876755,
+      "timed_observations": 15,
+      "median_processing_ms": 486.1
+    },
+    {
+      "variant": "B2",
+      "split": "test",
+      "images": 15,
+      "observations": 45,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.8959413751721291,
+      "mean_precision": 0.9787770763296165,
+      "mean_recall": 0.9146891416066785,
+      "mean_f1": 0.9436264427312755,
+      "timed_observations": 45,
+      "median_processing_ms": 821.0
+    },
+    {
+      "variant": "B3",
+      "split": "dev",
+      "images": 5,
+      "observations": 15,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.9122203993154324,
+      "mean_precision": 0.9499403898055059,
+      "mean_recall": 0.9587693817354271,
+      "mean_f1": 0.9536562366499185,
+      "timed_observations": 15,
+      "median_processing_ms": 513.5
+    },
+    {
+      "variant": "B3",
+      "split": "test",
+      "images": 15,
+      "observations": 45,
+      "averaging": "mean runs per image, then macro mean across images",
+      "mean_iou": 0.8962309872946891,
+      "mean_precision": 0.9792572606786717,
+      "mean_recall": 0.9146113937832806,
+      "mean_f1": 0.9437924793229245,
+      "timed_observations": 45,
+      "median_processing_ms": 827.4
+    }
+  ],
+  "limitations": "Input masks must be independently reviewed. Synthetic smoke cases are not real-photo algorithm performance."
+}

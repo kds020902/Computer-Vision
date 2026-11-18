@@ -1,14 +1,14 @@
 {
-  "when": "2026-11-18T04:28:11.489Z",
+  "when": "2026-11-18T05:37:17.054Z",
   "base": "https://matsul.web.app",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
-  "passed": 31,
+  "passed": 33,
   "failed": 0,
   "results": [
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 907 ms, page→ready 1492 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 767 ms, page→ready 1586 ms, setRNGSeed=true"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -18,7 +18,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 261 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 233 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -126,9 +126,19 @@
       "detail": ""
     },
     {
+      "name": "N2 JSON records the base ROI run (iterations, hash) and replaying it reproduces the correction result exactly",
+      "ok": true,
+      "detail": "base 1 iter 1baa172f, base 3 iter 76cbb361, replay diff 0/187500 px"
+    },
+    {
+      "name": "N1 file name, content and notice stay consistent when background/photo change during encoding",
+      "ok": true,
+      "detail": "photo-suitcase_r37_transparent.png (alpha min 0), photo-suitcase_r37_mask.png 500x375"
+    },
+    {
       "name": "no external requests and no uploads (all processing in the browser)",
       "ok": true,
-      "detail": "13 requests, external 0, non-GET 0"
+      "detail": "17 requests, external 0, non-GET 0"
     },
     {
       "name": "no uncaught page errors",

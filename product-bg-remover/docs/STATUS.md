@@ -16,6 +16,11 @@
 
 분할 알고리즘은 바꾸지 않았다. GC_EVAL(B4)은 하지 않았다.
 
+**ZIP 재현 검사 (N3 회귀 기준)**: 새로 만든 ZIP(476 files, 38.6 MB)을 `…/제출 압축 테스트/컴퓨터비전응용_[학번]_[이름]/`(한글·공백·괄호 경로)에 풀고 ZIP 안 `실행방법.txt`만 따라 `source/`에서 실행: npm ci → playwright install → build(dist 검사 통과) → 단위 16/16 → P0 통과 → e2e 33/33 → `check_evaluation.py` OK → 출처 검사기 self-test 8/8 → 저장 마스크 점수 재집계(평가 B0 0.863469 / B1 0.854480 / B2 0.895941 / B3 0.896231, 기존과 동일) → `run_eval.mjs` 전체 실행은 누락 사진 5장을 알리고 종료, `--only coco440507_suitcase`는 정상 실행.
+이 과정에서 **검사 도구 문제**를 하나 더 찾았다: Linux의 Playwright `setInputFiles`는 경로에 한글이 있으면 change 이벤트를 일으키지 않는다(빈 페이지에서도 재현). e2e가 파일을 버퍼로 넘기도록 고쳤다. 앱 동작과는 무관하다.
+
+**재배포**: 사용자 승인 범위(matsul)에서 커밋 3c9d710을 배포(Actions run 44245312542 성공). 라이브 e2e 33/33, 외부 요청 0건, opencv.js SHA-256 일치(`evidence/e2e-result-live-matsul.json`). CI(ci.yml) 3c9d710: windows·ubuntu 성공.
+
 ## 2026-11-18 Codex 검토 반영 (검토 기준 565984d → 반영 a094137 이후)
 
 검토 원문: `docs/reviews/codex-2026-11-18/`. 아래는 Claude가 이 컨테이너(Linux x86_64, Node 22.23.4, Chromium 153 headless, Python 3 + Pillow 12.3)와 GitHub Actions에서 **직접 다시 실행한 결과만** 적었다. Codex의 확인 결과를 옮겨 적지 않았다.
@@ -50,7 +55,7 @@
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (afe7bd8), 라이브 e2e 31/31** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (3c9d710), 라이브 e2e 33/33** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 

@@ -279,6 +279,66 @@ try {
   await page.click('#reset');
   check('reset returns to the original image state', (await phase()) === 'image-ready' && (await app(() => window.__app.session.binary)) === null);
 
+  // 9b. Codex N2: corrections depend on the base ROI run; the JSON records it (baseRun) and replaying it reproduces the result.
+  async function correctionRun(baseIters) {
+    await page.click('button[data-sample="photo-suitcase"]'); // real photo: 1 vs 3 base iterations give different labels
+    await page.waitForFunction(() => window.__app.session?.name === 'photo-suitcase.jpg');
+    await page.locator('.roi-keys summary').evaluate((el) => { el.parentElement.open = true; });
+    await page.fill('#roiX', '187'); await page.fill('#roiY', '130'); await page.fill('#roiW', '282'); await page.fill('#roiH', '208');
+    await page.press('#roiH', 'Enter');
+    await page.selectOption('#iters', String(baseIters));
+    await page.click('#run'); await waitPhase('result-ready');
+    await page.click('.tool[data-tool="fg"]'); await dragImage([[420, 310], [428, 314]]);
+    await page.selectOption('#iters', '3');
+    await page.click('#recompute'); await waitPhase('result-ready');
+    return JSON.parse(readFileSync(await save('#saveJson', `baserun_${baseIters}.json`), 'utf8'));
+  }
+  const j1 = await correctionRun(1);
+  const replay = await page.evaluate(async (applied) => {
+    const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('segmentation.worker'));
+    const w = new Worker(url);
+    const call = (m, t = []) => new Promise((res) => { w.onmessage = (e) => res(e.data); w.postMessage(m, t); });
+    await call({ type: 'init', vendorUrl: '/vendor/opencv/opencv.js' });
+    const s = window.__app.session, b = applied.baseRun;
+    const base = await call({ type: 'segment', jobId: 1, imageId: 1, width: s.work.width, height: s.work.height, rgba: s.work.data.slice().buffer,
+      roi: b.roi, iterations: b.iterations, mode: 'rect', strokes: [], postprocess: b.postprocess, rngSeed: b.rngSeed });
+    const fin = await call({ type: 'segment', jobId: 2, imageId: 1, width: s.work.width, height: s.work.height, rgba: s.work.data.slice().buffer,
+      roi: applied.roi, iterations: applied.iterations, mode: 'mask', baseLabels: base.labels.slice(0), strokes: applied.strokes,
+      postprocess: applied.postprocess, rngSeed: b.rngSeed });
+    w.terminate();
+    const a = new Uint8Array(fin.binary), app = s.binary;
+    let diff = 0; for (let i = 0; i < a.length; i++) if (a[i] !== app[i]) diff++;
+    return { diff, n: a.length };
+  }, j1.run.applied);
+  const j3 = await correctionRun(3);
+  check('N2 JSON records the base ROI run (iterations, hash) and replaying it reproduces the correction result exactly',
+    j1.run.applied.baseRun?.iterations === 1 && j3.run.applied.baseRun?.iterations === 3 &&
+    j1.run.applied.baseRun.labelsFnv1a !== j3.run.applied.baseRun.labelsFnv1a && replay.diff === 0,
+    `base 1 iter ${j1.run.applied.baseRun?.labelsFnv1a}, base 3 iter ${j3.run.applied.baseRun?.labelsFnv1a}, replay diff ${replay.diff}/${replay.n} px`);
+
+  // 9c. Codex N1: changing the photo or background while a PNG is being encoded must not mislabel the file.
+  await page.evaluate(() => {
+    const orig = HTMLCanvasElement.prototype.toBlob;
+    window.__restoreToBlob = () => { HTMLCanvasElement.prototype.toBlob = orig; };
+    HTMLCanvasElement.prototype.toBlob = function (cb, ...rest) { setTimeout(() => orig.call(this, cb, ...rest), 1500); };
+  });
+  await page.click('input[name="bg"][value="transparent"]');
+  const nameA = await app(() => window.__app.session.name.replace(/\.[^.]+$/, ''));
+  const ridA = await app(() => window.__app.session.lastRun.resultId);
+  const sizeA = await app(() => [window.__app.session.work.width, window.__app.session.work.height]);
+  const [dl1] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#save'); await page.waitForTimeout(200);
+    await page.locator('#bgColor').evaluate((el) => { el.value = '#00ff00'; el.dispatchEvent(new Event('input', { bubbles: true })); }); })()]);
+  const f1 = join(DL, 'n1_bg_change.png'); await dl1.saveAs(f1);
+  const [dl2] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#saveMask'); await page.waitForTimeout(200); await upload('portrait.png'); })()]);
+  const f2 = join(DL, 'n1_new_image_mask.png'); await dl2.saveAs(f2);
+  const n1msg = (await message()).trim();
+  await page.evaluate(() => window.__restoreToBlob());
+  const n1 = JSON.parse(execFileSync(PYTHON, ['-c', 'import sys,json; from PIL import Image; a=Image.open(sys.argv[1]); b=Image.open(sys.argv[2]); print(json.dumps({"a_size": a.size, "a_alpha_min": a.convert("RGBA").getchannel("A").getextrema()[0], "b_size": b.size}))', f1, f2], { encoding: 'utf8' }));
+  check('N1 file name, content and notice stay consistent when background/photo change during encoding',
+    dl1.suggestedFilename() === `${nameA}_r${ridA}_transparent.png` && n1.a_alpha_min === 0 &&
+    dl2.suggestedFilename() === `${nameA}_r${ridA}_mask.png` && n1.b_size[0] === sizeA[0] && n1.b_size[1] === sizeA[1] && /이전 사진/.test(n1msg),
+    `${dl1.suggestedFilename()} (alpha min ${n1.a_alpha_min}), ${dl2.suggestedFilename()} ${n1.b_size.join('x')}`);
+
   // 10. Privacy: the app sends no image data anywhere.
   const external = requests.filter((r) => !r.url.startsWith(base) && !r.url.startsWith('data:') && !r.url.startsWith('blob:'));
   const posts = requests.filter((r) => r.method !== 'GET');

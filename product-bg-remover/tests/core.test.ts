@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clientToImage, containBox, coverCrop, fitWithin, rectFromPoints, validateRoi } from '../src/core/coordinates';
-import { applyStrokes, buildSeedMask, countLabels, labelsToBinary, seedMaskProblem } from '../src/core/labels';
+import { applyStrokes, buildSeedMask, countLabels, fnv1aHex, labelsToBinary, seedMaskProblem } from '../src/core/labels';
 import { applyMaskAlpha, compositeOver, parseHexColor, solidBuffer } from '../src/core/composite';
 import { checkDecodedSize, precheckFile, sniffImageType } from '../src/core/input';
 
@@ -26,6 +26,11 @@ describe('labels', () => {
   it('fills the gap between distant stroke points', () => {
     const m = applyStrokes(new Uint8Array(50 * 5).fill(2), 50, 5, [{ kind: 'fg', radius: 1, points: [{ x: 2, y: 2.5 }, { x: 47, y: 2.5 }] }]);
     for (let x = 2; x < 47; x++) expect(m[2 * 50 + x]).toBe(1);
+  });
+  it('hashes label masks with FNV-1a (known vectors)', () => {
+    expect(fnv1aHex(new Uint8Array([]))).toBe('811c9dc5');
+    expect(fnv1aHex(new TextEncoder().encode('a'))).toBe('e40c292c');
+    expect(fnv1aHex(new Uint8Array([0, 3]))).not.toBe(fnv1aHex(new Uint8Array([3, 0])));
   });
   it('requires both foreground and background samples for GC_INIT_WITH_MASK', () => {
     expect(seedMaskProblem(new Uint8Array([0, 2, 2]))).toMatch(/전경/);

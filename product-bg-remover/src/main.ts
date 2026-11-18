@@ -3,6 +3,7 @@ import { clientToImage, containBox, coverCrop, fitWithin, rectFromPoints, roiTou
 import { applyMaskAlpha, compositeOver, hasTransparency, maskToRgba, solidBuffer } from './core/composite';
 import { checkDecodedSize, precheckFile, WORK_MAX_SIDE } from './core/input';
 import type { Point, Rect, SegmentResult, Stroke } from './core/types';
+import { fnv1aHex } from './core/labels';
 import { CancelledError, SegmentationEngine, type RuntimeState } from './opencv/loader';
 import { SAMPLES } from './samples';
 
@@ -60,6 +61,7 @@ interface ImageSession {
   hadTransparency: boolean;
   roi: Rect | null;
   baseLabels: Uint8Array | null; // labels of the ROI-only run (seed base for corrections)
+  baseRun: BaseRun | null; // how baseLabels were produced
   labels: Uint8Array | null; // latest 4-label mask
   binary: Uint8Array | null; // latest 0/255 mask
   strokes: Stroke[]; // current editing draft (may differ from what the result used)
@@ -73,9 +75,24 @@ interface AppliedSettings {
   postprocess: boolean;
   mode: 'rect' | 'mask';
   strokes: Stroke[];
+  /** For mode 'mask': the ROI-only run whose labels were the seed base (corrections depend on it). */
+  baseRun: BaseRun | null;
+}
+
+/** The GC_INIT_WITH_RECT run that produced baseLabels. Replaying it, then the strokes, reproduces a correction result. */
+interface BaseRun {
+  resultId: number;
+  imageId: number;
+  roi: Rect;
+  iterations: number;
+  postprocess: boolean;
+  rngSeed: number;
+  labelsFnv1a: string;
+  opencvVersion: string;
 }
 
 interface RunRecord {
+  resultId: number; // = jobId of the run that produced the current result
   applied: AppliedSettings;
   initMode: string;
   strokes: number;
@@ -97,7 +114,8 @@ let bgSeq = 0;
 let phase: Phase = 'idle';
 let tool: Tool = 'rect';
 let view: View = 'original';
-let bgKind: 'transparent' | 'solid' | 'image' = 'transparent';
+type BgKind = 'transparent' | 'solid' | 'image';
+let bgKind: BgKind = 'transparent';
 let bgImage: ImageBitmap | null = null;
 let bgImageName = '';
 let drag: { kind: 'rect'; start: Point; cur: Point } | { kind: 'stroke'; stroke: Stroke } | null = null;
@@ -176,7 +194,7 @@ async function loadFile(file: Blob, name: string, token: number) {
     if (engine.busy) engine.cancel('새 사진을 넣어 이전 작업을 중단했습니다.');
     session = {
       imageId: nextImageId++, name, origW: bitmap.width, origH: bitmap.height, work,
-      hadTransparency: hasTransparency(work.data), roi: null, baseLabels: null, labels: null, binary: null,
+      hadTransparency: hasTransparency(work.data), roi: null, baseLabels: null, baseRun: null, labels: null, binary: null,
       strokes: [], lastRun: null,
     };
     syncRoiInputs(null);
@@ -293,7 +311,7 @@ function applyRoi(r: Rect) {
   if (err) { showMessage(err, 'error'); render(); return; }
   const changed = !!s.baseLabels;
   s.roi = r;
-  s.baseLabels = s.labels = s.binary = null;
+  s.baseLabels = s.labels = s.binary = null; s.baseRun = null;
   s.strokes = []; s.lastRun = null;
   phase = 'image-ready';
   view = 'original';
@@ -330,7 +348,8 @@ async function segment(mode: 'rect' | 'mask') {
   const postprocess = postChk.checked;
   // Snapshot every input now; the session is only updated when the run succeeds (failure/cancel keep the old state).
   const strokes = mode === 'mask' ? cloneStrokes(s.strokes) : [];
-  const applied: AppliedSettings = { roi: { ...s.roi }, iterations, postprocess, mode, strokes };
+  const applied: AppliedSettings = { roi: { ...s.roi }, iterations, postprocess, mode, strokes,
+    baseRun: mode === 'mask' && s.baseRun ? { ...s.baseRun, roi: { ...s.baseRun.roi } } : null };
   const dropsStrokes = mode === 'rect' && s.strokes.length > 0;
   const jobId = nextJobId++;
   const imageId = s.imageId;
@@ -352,11 +371,13 @@ async function segment(mode: 'rect' | 'mask') {
     s.binary = new Uint8Array(res.binary);
     if (mode === 'rect') {
       s.baseLabels = new Uint8Array(s.labels);
+      s.baseRun = { resultId: jobId, imageId, roi: { ...applied.roi }, iterations, postprocess, rngSeed: RNG_SEED,
+        labelsFnv1a: fnv1aHex(s.baseLabels), opencvVersion: engine.state.kind === 'ready' ? engine.state.version : 'unknown' };
       if (dropsStrokes) { s.strokes = []; log('영역 기반으로 다시 분할해 보정 획을 초기화했습니다.'); }
     }
     const fgPixels = s.binary.reduce((n, v) => n + (v ? 1 : 0), 0);
     s.lastRun = {
-      applied, initMode: res.initMode, strokes: strokes.length,
+      resultId: jobId, applied, initMode: res.initMode, strokes: strokes.length,
       strokePoints: strokes.reduce((n, st) => n + st.points.length, 0), timings: res.timings, roundTripMs,
       labelCounts: res.labelCounts, foregroundPixels: fgPixels, heapBytes: res.heapBytes, at: new Date().toISOString(),
     };
@@ -395,7 +416,7 @@ clearBtn.addEventListener('click', () => {
 resetBtn.addEventListener('click', () => {
   if (!session) return;
   if (engine.busy) engine.cancel('원본으로 되돌려 작업을 중단했습니다.');
-  Object.assign(session, { roi: null, baseLabels: null, labels: null, binary: null, strokes: [], lastRun: null });
+  Object.assign(session, { roi: null, baseLabels: null, baseRun: null, labels: null, binary: null, strokes: [], lastRun: null });
   syncRoiInputs(null);
   phase = 'image-ready';
   view = 'original';
@@ -582,7 +603,19 @@ function render() {
 }
 
 // ---------- Export ----------
-function baseName() { return (session?.name || 'image').replace(/\.[^.]+$/, '').replace(/[^\w\-가-힣]+/g, '_').slice(0, 60); }
+function baseName(s: ImageSession) { return s.name.replace(/\.[^.]+$/, '').replace(/[^\w\-가-힣]+/g, '_').slice(0, 60); }
+
+/** Everything an export needs, frozen at click time (before any await), so file name, content and log always agree. */
+interface ExportSnapshot { session: ImageSession; name: string; resultId: number; bgKind: BgKind; color: string; bgImageName: string; pending: boolean }
+function exportSnapshot(): ExportSnapshot | null {
+  const s = session;
+  if (!s?.binary || !s.lastRun) return null;
+  return { session: s, name: baseName(s), resultId: s.lastRun.resultId, bgKind, color: bgColor.value, bgImageName, pending: hasPendingEdits(s) };
+}
+function afterExportNotice(snap: ExportSnapshot, what: string) {
+  if (session !== snap.session) showMessage(`저장하는 동안 사진이 바뀌었습니다. 저장된 ${what}은 이전 사진 "${snap.session.name}"의 결과(${snap.name}_r${snap.resultId})입니다.`, 'info');
+  else if (snap.pending) showMessage(`보정 획 변경이 아직 반영되지 않았습니다. 저장된 ${what}은 마지막 "다시 계산" 결과(r${snap.resultId})입니다.`, 'info');
+}
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -622,27 +655,29 @@ async function verifyPng(blob: Blob, expect: ImageData): Promise<void> {
 
 saveBtn.addEventListener('click', async () => {
   try {
-    const out = buildOutputPixels();
-    if (!out) return;
+    const snap = exportSnapshot();
+    const out = buildOutputPixels(); // pixels from the same synchronous moment as the snapshot
+    if (!snap || !out) return;
+    const suffix = snap.bgKind === 'transparent' ? 'transparent' : snap.bgKind === 'solid' ? `solid-${snap.color.slice(1)}` : 'bg-image';
     const blob = await canvasToPng(out);
     await verifyPng(blob, out);
-    if (session && hasPendingEdits(session)) {
-      showMessage('보정 획 변경이 아직 반영되지 않았습니다. 지금 저장한 PNG는 마지막 "다시 계산" 결과입니다.', 'info');
-    }
-    const suffix = bgKind === 'transparent' ? 'transparent' : bgKind === 'solid' ? `solid-${bgColor.value.slice(1)}` : 'bg-image';
-    download(blob, `${baseName()}_${suffix}.png`);
-    log(`PNG 저장: ${out.width}×${out.height}, 배경=${bgKind}${bgKind === 'image' ? ` (${bgImageName})` : ''}`);
+    download(blob, `${snap.name}_r${snap.resultId}_${suffix}.png`);
+    log(`PNG 저장: ${snap.name}_r${snap.resultId}, ${out.width}×${out.height}, 배경=${snap.bgKind}${snap.bgKind === 'image' ? ` (${snap.bgImageName})` : ''}`);
+    afterExportNotice(snap, 'PNG');
   } catch (e) {
     showMessage(`저장 실패: ${(e as Error).message}`, 'error');
   }
 });
 saveMaskBtn.addEventListener('click', async () => {
   try {
-    const s = session;
-    if (!s?.binary) return;
-    const img = new ImageData(maskToRgba(s.binary), s.work.width, s.work.height);
-    download(await canvasToPng(img), `${baseName()}_mask.png`);
-    log('마스크 PNG 저장');
+    const snap = exportSnapshot();
+    if (!snap) return;
+    const s = snap.session;
+    const img = new ImageData(maskToRgba(s.binary!), s.work.width, s.work.height);
+    const blob = await canvasToPng(img);
+    download(blob, `${snap.name}_r${snap.resultId}_mask.png`);
+    log(`마스크 PNG 저장: ${snap.name}_r${snap.resultId}`);
+    afterExportNotice(snap, '마스크');
   } catch (e) {
     showMessage(`저장 실패: ${(e as Error).message}`, 'error');
   }
@@ -661,7 +696,7 @@ saveJsonBtn.addEventListener('click', () => {
     background: { kind: bgKind, color: bgColor.value, image: bgKind === 'image' ? bgImageName : null },
     userAgent: navigator.userAgent,
   };
-  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${baseName()}_run.json`);
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${baseName(s)}_r${s.lastRun.resultId}_run.json`);
   log('실행 설정 JSON 저장');
 });
 

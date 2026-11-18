@@ -5,7 +5,7 @@
   },
   "opencv": {
     "version": "4.13.0",
-    "initMs": 907,
+    "initMs": 645,
     "rngSeedSupported": true
   },
   "image": {
@@ -21,6 +21,7 @@
     "hadTransparency": false
   },
   "run": {
+    "resultId": 3,
     "applied": {
       "roi": {
         "x": 150,
@@ -74,18 +75,33 @@
             }
           ]
         }
-      ]
+      ],
+      "baseRun": {
+        "resultId": 1,
+        "imageId": 1,
+        "roi": {
+          "x": 150,
+          "y": 40,
+          "width": 180,
+          "height": 280
+        },
+        "iterations": 3,
+        "postprocess": false,
+        "rngSeed": 12345,
+        "labelsFnv1a": "3b3329cd",
+        "opencvVersion": "4.13.0"
+      }
     },
     "initMode": "GC_INIT_WITH_MASK",
     "strokes": 1,
     "strokePoints": 9,
     "timings": {
-      "buildMs": 1.3999999999068677,
-      "grabCutMs": 209.89999999990687,
-      "postMs": 1,
-      "totalMs": 212.29999999981374
+      "buildMs": 1.3000000000465661,
+      "grabCutMs": 211.5,
+      "postMs": 1.099999999976717,
+      "totalMs": 213.90000000002328
     },
-    "roundTripMs": 213.5,
+    "roundTripMs": 215.40000000002328,
     "labelCounts": [
       125728,
       0,
@@ -94,7 +110,7 @@
     ],
     "foregroundPixels": 24582,
     "heapBytes": 134217728,
-    "at": "2026-11-18T04:27:12.985Z",
+    "at": "2026-11-18T05:22:11.808Z",
     "rngSeed": 12345
   },
   "pendingDraft": {

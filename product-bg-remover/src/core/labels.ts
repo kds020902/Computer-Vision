@@ -82,3 +82,13 @@ export function seedMaskProblem(mask: Uint8Array): string | null {
   if (bg === 0) return '배경 표본이 없습니다. "지우기" 브러시로 배경 부분을 표시해 주세요.';
   return null;
 }
+
+/** FNV-1a 32-bit hash of a label mask, as 8 hex digits. Identifies a base label mask; not a substitute for its inputs. */
+export function fnv1aHex(data: Uint8Array): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < data.length; i++) {
+    h ^= data[i];
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}

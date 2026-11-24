@@ -211,3 +211,15 @@ body.game .brand-wrap { display: none; }
 .quiz-random { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .quiz-credit { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .quiz-credit a { color: var(--accent-2); }
+
+/* Header layout: switch (left) · 누끾기 (centre of the top bar) · runtime (right) */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.top .mode-toggle { justify-self: start; }
+.top .brand-wrap { justify-self: center; text-align: center; }
+.top .runtime { justify-self: end; margin-left: 0; grid-column: 3; }
+.top h1.brand { font-size: calc(46px + 5pt); }
+@media (max-width: 640px) {
+  .top { grid-template-columns: 1fr auto; }
+  .top .brand-wrap { grid-column: 1 / -1; grid-row: 2; }
+  .top .runtime { grid-column: 2; grid-row: 1; }
+}

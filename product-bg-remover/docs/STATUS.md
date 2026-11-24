@@ -2,6 +2,15 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-24 누끼피디아 랜덤 문제 5개 (사용자 요청)
+
+- 사용자 결정: 인터넷 실시간 수집 대신 "재료를 미리 준비하고 문제는 누를 때 생성"(A안), 5문제(그래픽 카드·헤드셋·휴대폰 지갑·모자·블루투스 이어폰).
+- 사진: 위키미디어 공용 API로 CC0/PD/CC BY/CC BY-SA 후보를 찾아 Claude가 골랐다. 선택한 5장은 모두 CC BY-SA 4.0(저작자·원본은 `public/quiz/pack.json`, 보고서 8장). 그래픽 카드는 상품이 화면의 약 90%를 차지하는 첫 후보를 버리고 여백 있는 사진으로 교체. 긴 변 640 px로 축소(1000 px에서 헤드셋 GrabCut 27~31초 → 640 px·1회 반복 약 3.7초).
+- 사각형·보정 획: Claude가 결과를 보며 정함(헤드셋 지우기 획 5개, 이어폰 2개). 이어폰은 그림자 일부가 남는다.
+- 정답이 드러나지 않도록 사진 제목·원본 링크는 정답 공개 후 표시하고, 그 전에는 저작자·라이선스·변경 내용만 표시.
+- 확인: 단위 19/19, P0, e2e 40/40(로컬), 배포 8977753(Actions run 45425711258) 후 라이브 e2e 40/40(5문제 생성 0.9~4.1초, 각 문제 정답 입력으로 해결, 공개 전 제목 노출 없음), CI 성공.
+- Codex 검토 받지 않음.
+
 ## 2026-11-24 두 모드: 누끾기 / 누끼피디아 (사용자 요청)
 
 - 사용자 전달: **보고서 제출 기한은 2026-12-01**(사용자 확인 사항, 과제 원문으로는 확인하지 않음). 영상은 아직 녹화 전.
@@ -77,7 +86,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (f13af5a), 라이브 e2e 38/38** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (8977753), 라이브 e2e 40/40** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 

@@ -30,11 +30,15 @@
   4) 잘못된 부분을 "＋ 살리기" / "－ 지우기"로 칠하고 "다시 계산" (획 취소 후에도 "다시 계산"을 눌러야 결과가 바뀝니다)
   5) 배경: 투명 / 단색 / 이미지 → "PNG 저장" (마스크 PNG, 실행 설정 JSON도 저장 가능. 파일명의 _r숫자는 같은 결과끼리 같습니다)
 
+[확장 기능: 배경 퀴즈]
+  배경 제거 결과가 있을 때 화면 아래 "배경 퀴즈"에서 정답(쉼표로 여러 개)을 입력하고 "현재 결과로 퀴즈 만들기".
+  상품이 지워진 배경만 보고 맞힙니다. 힌트(윤곽선 −15, 대표 색 −15, 실루엣 −20, 일부 조각 −25)는 순서대로 열리고, 오답은 −5점입니다.
+
 [테스트]
-  npm test                                 단위 테스트 16개 (Vitest)
+  npm test                                 단위 테스트 19개 (Vitest)
   npx playwright install chromium          브라우저 검사용 Chromium 설치 (최초 1회)
   node scripts/p0_grabcut_check.mjs        Worker에서 cv.grabCut 실제 호출 검사
-  npm run e2e                              프로덕션 빌드를 headless Chromium으로 33개 항목 검사 (Python 필요)
+  npm run e2e                              프로덕션 빌드를 headless Chromium으로 36개 항목 검사 (Python 필요)
   python scripts/check_evaluation.py       평가 도구 자체 검사 12개
   python scripts/check_flickr_sources.py --self-test    출처 검사기 오프라인 검사
 

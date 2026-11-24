@@ -4,6 +4,10 @@
 
 **현재 상태 (2026-11-18):** 앱 구현·브라우저 검증·실사 평가·보고서/발표 초안 완료. 배포 주소: **https://matsul.web.app** (Firebase Hosting). 학번·이름 입력과 얼굴이 나오는 시연 녹화는 사용자 행동이 필요합니다. 자세한 근거는 [docs/STATUS.md](docs/STATUS.md)에 있습니다.
 
+## 확장 기능: 배경 퀴즈
+
+배경 제거 결과로 상품을 `cv.inpaint`로 지운 "배경만 남은 사진"을 만들고, 무엇이 있었는지 맞히는 게임입니다. 힌트(윤곽선·대표 색·실루엣·일부 조각)는 순서대로 열리며 점수가 깎입니다. 성능 평가 대상은 아닙니다.
+
 ## 실행
 
 ```text
@@ -18,9 +22,9 @@ npx vite preview     # http://localhost:4173
 
 | 명령 | 내용 |
 | --- | --- |
-| `npm test` | 단위 테스트 16개 (라벨·좌표·ROI·합성·파일 검사·라벨 해시) |
+| `npm test` | 단위 테스트 19개 (라벨·좌표·ROI·합성·파일 검사·라벨 해시·퀴즈 규칙) |
 | `node scripts/p0_grabcut_check.mjs` | Worker에서 `cv.grabCut` 실제 호출 검사 → `evidence/p0-grabcut-check.json` |
-| `npx playwright install chromium` 후 `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 33개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
+| `npx playwright install chromium` 후 `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 36개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
 | `node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3` | 실사 20장 평가 실행 |
 | `python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-real/metrics` | IoU·F1·처리 시간 집계 |
 

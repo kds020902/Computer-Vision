@@ -342,6 +342,48 @@ try {
     dl2.suggestedFilename() === `${nameA}_r${ridA}_mask.png` && n1.b_size[0] === sizeA[0] && n1.b_size[1] === sizeA[1] && /이전 사진/.test(n1msg),
     `${dl1.suggestedFilename()} (alpha min ${n1.a_alpha_min}), ${dl2.suggestedFilename()} ${n1.b_size.join('x')}`);
 
+  // 9d. Extension "배경 퀴즈": product erased with cv.inpaint, hints open in order with score deductions.
+  await page.click('button[data-sample="photo-suitcase"]');
+  await page.waitForFunction(() => window.__app.session?.name === 'photo-suitcase.jpg');
+  await page.locator('.roi-keys summary').evaluate((el) => { el.parentElement.open = true; });
+  await page.fill('#roiX', '187'); await page.fill('#roiY', '130'); await page.fill('#roiW', '282'); await page.fill('#roiH', '208');
+  await page.press('#roiH', 'Enter');
+  await page.click('#run'); await waitPhase('result-ready');
+  const binBefore = await app(() => window.__app.session.binary.reduce((n, v) => n + (v ? 1 : 0), 0));
+  await page.click('#quizMake');
+  const noAnswerMsg = (await page.locator('#quizSetupMsg').textContent()).trim();
+  await page.fill('#quizAnswer', '여행가방, 캐리어, suitcase');
+  await page.click('#quizMake');
+  await page.waitForFunction(() => window.__app.quiz, null, { timeout: 60_000 });
+  const qa = await page.evaluate(() => {
+    const q = window.__app.quiz, s = window.__app.session, bg = new Uint8ClampedArray(q.prep.background), o = q.original.data, w = q.width, h = q.height;
+    // inside the product: how much the "background only" image differs from the photo; far outside: should be unchanged
+    let inD = 0, inN = 0, outD = 0, outN = 0;
+    const near = (x, y) => { for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && q.binary[yy * w + xx]) return true; } return false; };
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      const i = y * w + x, d = (Math.abs(bg[i * 4] - o[i * 4]) + Math.abs(bg[i * 4 + 1] - o[i * 4 + 1]) + Math.abs(bg[i * 4 + 2] - o[i * 4 + 2])) / 3;
+      if (q.binary[i]) { inD += d; inN++; } else if (!near(x, y)) { outD += d; outN++; }
+    }
+    return { inside: inD / inN, outside: outD / outN, colors: q.prep.colors.length, outlines: q.prep.outlines.length, answerField: document.getElementById('quizAnswer').value,
+      inpaintMs: q.prep.timings.inpaintMs, sameMask: s.binary.reduce((n, v) => n + (v ? 1 : 0), 0) };
+  });
+  check('quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched',
+    /정답을 먼저/.test(noAnswerMsg) && qa.inside > 30 && qa.outside < 0.5 && qa.colors === 3 && qa.outlines >= 1 && qa.answerField === '' && qa.sameMask === binBefore,
+    `mean |diff| inside ${qa.inside.toFixed(1)}, outside ${qa.outside.toFixed(2)}, inpaint ${Math.round(qa.inpaintMs)} ms`);
+  const scores = [(await page.locator('#quizScore').textContent()).trim()];
+  const lockedSecond = await page.locator('#quizHints button >> nth=1').isDisabled();
+  for (let i = 0; i < 4; i++) { await page.click(`#quizHints button >> nth=${i}`); scores.push((await page.locator('#quizScore').textContent()).trim()); }
+  await page.fill('#quizGuess', '가방'); await page.press('#quizGuess', 'Enter');
+  scores.push((await page.locator('#quizScore').textContent()).trim());
+  await page.fill('#quizGuess', '  SUITCASE '); await page.press('#quizGuess', 'Enter');
+  const solved = await app(() => window.__app.quiz.finished);
+  const status = (await page.locator('#quizStatus').textContent()).trim();
+  check('quiz: hints open only in order; scores 100→85→70→50→25, wrong guess −5, normalised correct answer solves',
+    lockedSecond && scores.join(' ') === '100점 85점 70점 50점 25점 20점' && solved === 'solved' && /정답입니다/.test(status), `${scores.join(' → ')}; ${status}`);
+  await page.fill('#quizAnswer', 'x'); await page.click('#quizMake'); await page.waitForFunction(() => !window.__app.quiz.finished);
+  await page.click('#quizGiveUp');
+  check('quiz: giving up reveals the photo with 0 points', (await app(() => window.__app.quiz.finished)) === 'gave-up' && (await page.locator('#quizScore').textContent()).trim() === '0점');
+
   // 10. Privacy: the app sends no image data anywhere.
   const external = requests.filter((r) => !r.url.startsWith(base) && !r.url.startsWith('data:') && !r.url.startsWith('blob:'));
   const posts = requests.filter((r) => r.method !== 'GET');

@@ -54,7 +54,36 @@ export interface InitRequest {
   vendorUrl: string;
 }
 
-export type WorkerRequest = InitRequest | SegmentRequest;
+/** Extension "배경 퀴즈": inpaint the product away and compute hint data. */
+export interface QuizPrepareRequest {
+  type: 'quiz-prepare';
+  jobId: number;
+  imageId: number;
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+  /** 0/255 product mask (the applied segmentation result) */
+  binary: ArrayBuffer;
+  dilatePx: number;
+  inpaintRadius: number;
+  rngSeed: number;
+}
+
+export interface QuizPrepareResult {
+  type: 'quiz-ready';
+  jobId: number;
+  imageId: number;
+  width: number;
+  height: number;
+  /** RGBA, product area filled by cv.inpaint */
+  background: ArrayBuffer;
+  colors: { rgb: [number, number, number]; share: number }[];
+  /** external contours as flat [x0, y0, x1, y1, ...] arrays */
+  outlines: number[][];
+  timings: { inpaintMs: number; totalMs: number };
+}
+
+export type WorkerRequest = InitRequest | SegmentRequest | QuizPrepareRequest;
 
 export interface SegmentResult {
   type: 'result';
@@ -77,4 +106,5 @@ export type WorkerResponse =
   | { type: 'ready'; version: string; initMs: number; hasSetRNGSeed: boolean }
   | { type: 'init-error'; message: string }
   | SegmentResult
+  | QuizPrepareResult
   | { type: 'error'; jobId: number; imageId: number; message: string };

@@ -6,6 +6,7 @@ import type { Point, Rect, SegmentResult, Stroke } from './core/types';
 import { fnv1aHex } from './core/labels';
 import { CancelledError, SegmentationEngine, type RuntimeState } from './opencv/loader';
 import { SAMPLES } from './samples';
+import { initQuiz } from './quiz-ui';
 
 const APP_VERSION = '1.0.0';
 const RNG_SEED = 12345;
@@ -700,12 +701,24 @@ saveJsonBtn.addEventListener('click', () => {
   log('실행 설정 JSON 저장');
 });
 
+// Extension: "배경 퀴즈" uses the applied result (lastRun) of the current photo.
+const quizUi = initQuiz({
+  engine,
+  log,
+  getSource: () => {
+    const s = session;
+    if (!s?.binary || !s.lastRun || phase === 'processing') return null;
+    return { imageId: s.imageId, name: s.name, width: s.work.width, height: s.work.height, rgba: s.work.data, binary: s.binary, pending: hasPendingEdits(s) };
+  },
+});
+
 // Expose read-only state for automated browser checks (no behaviour depends on it).
 (window as unknown as { __app: unknown }).__app = {
   get phase() { return phase; },
   get runtime() { return engine.state; },
   get session() { return session; },
   get view() { return view; },
+  get quiz() { return quizUi.state; },
 };
 
 engine.start();

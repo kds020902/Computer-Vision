@@ -144,3 +144,25 @@ a { color: var(--accent-2); }
 .roi-form label { display: flex; align-items: center; gap: 4px; }
 .roi-form input { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
 .roi-form button { grid-column: span 2; }
+
+.quiz { margin: 0 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.quiz .tag { font-size: 11px; font-weight: 700; color: var(--accent-2); border: 1px solid var(--accent-2); border-radius: 999px; padding: 1px 8px; }
+.quiz-setup { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.quiz-setup .help { grid-column: 1 / -1; }
+.quiz-setup input, #quizGuess { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); min-width: 0; }
+@media (max-width: 700px) { .quiz-setup { grid-template-columns: 1fr; } }
+.quiz-play { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .quiz-play { grid-template-columns: 1fr; } }
+.quiz-board { background: color-mix(in srgb, var(--line) 50%, transparent); border-radius: 10px; overflow: hidden; height: min(60vh, 560px); }
+.quiz-canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.quiz-side { display: flex; flex-direction: column; gap: 10px; }
+.quiz-score { font-size: 15px; }
+.quiz-score b { font-size: 28px; color: var(--accent); margin-left: 6px; }
+.quiz-hints { display: flex; flex-direction: column; gap: 6px; }
+.quiz-hints button { text-align: left; }
+.quiz-colors { display: flex; gap: 6px; flex-wrap: wrap; min-height: 0; }
+.swatch { display: inline-grid; place-items: center; width: 64px; height: 40px; border-radius: 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+#quizGuess { flex: 1; }
+.quiz-status { margin: 0; font-size: 14px; min-height: 1.5em; }
+.quiz-status.ok { color: #0b7a3e; font-weight: 700; }
+.error-text { color: var(--danger) !important; }

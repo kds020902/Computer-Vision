@@ -2,6 +2,7 @@
 // Dedicated segmentation worker. Loads the self-hosted OpenCV.js (UMD, WASM embedded) with importScripts,
 // so this must be a classic worker (vite.config.ts: worker.format = 'iife').
 import { runGrabCut, type CV } from '../opencv/grabcut';
+import { prepareQuiz } from '../opencv/quiz';
 import type { WorkerRequest, WorkerResponse } from '../core/types';
 
 declare const self: DedicatedWorkerGlobalScope & { cv?: CV };
@@ -23,7 +24,7 @@ async function init(vendorUrl: string) {
         mod.onRuntimeInitialized = () => { clearTimeout(timer); if (prev) prev(); resolve(); };
       });
     }
-    for (const name of ['Mat', 'cvtColor', 'grabCut', 'matFromArray', 'morphologyEx']) {
+    for (const name of ['Mat', 'cvtColor', 'grabCut', 'matFromArray', 'morphologyEx', 'inpaint', 'kmeans', 'findContours', 'dilate']) {
       if (typeof mod[name] !== 'function') throw new Error(`이 OpenCV.js 빌드에 ${name} 함수가 없습니다.`);
     }
     for (const name of ['GC_BGD', 'GC_FGD', 'GC_PR_BGD', 'GC_PR_FGD', 'GC_INIT_WITH_RECT', 'GC_INIT_WITH_MASK']) {
@@ -43,14 +44,19 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
     void init(msg.vendorUrl);
     return;
   }
-  if (msg.type === 'segment') {
+  if (msg.type === 'segment' || msg.type === 'quiz-prepare') {
     if (!cv) {
       post({ type: 'error', jobId: msg.jobId, imageId: msg.imageId, message: 'OpenCV가 아직 준비되지 않았습니다.' });
       return;
     }
     try {
-      const result = runGrabCut(cv, msg);
-      post(result, [result.labels, result.binary]);
+      if (msg.type === 'quiz-prepare') {
+        const q = prepareQuiz(cv, msg);
+        post(q, [q.background]);
+      } else {
+        const result = runGrabCut(cv, msg);
+        post(result, [result.labels, result.binary]);
+      }
     } catch (e) {
       // OpenCV.js throws numeric pointers for C++ exceptions; translate when possible.
       let message = e instanceof Error ? e.message : String(e);

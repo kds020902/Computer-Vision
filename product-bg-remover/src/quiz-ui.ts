@@ -1,0 +1,213 @@
+// "배경 퀴즈" (extension): the product is erased with cv.inpaint so only the background remains.
+// Players open hints one by one (each costs points) and type what the product is.
+import { HINTS, isCorrect, parseAnswers, pickTiles, scoreOf, WRONG_GUESS_COST } from './core/quiz';
+import type { QuizPrepareResult } from './core/types';
+import type { SegmentationEngine } from './opencv/loader';
+
+export interface QuizSource {
+  imageId: number;
+  name: string;
+  width: number;
+  height: number;
+  rgba: Uint8ClampedArray; // original work image
+  binary: Uint8Array; // applied 0/255 mask
+  pending: boolean; // corrections not yet applied
+}
+
+interface QuizState {
+  name: string;
+  width: number;
+  height: number;
+  original: ImageData;
+  binary: Uint8Array;
+  prep: QuizPrepareResult;
+  answers: string[];
+  hintsUsed: number;
+  wrong: number;
+  guesses: string[];
+  finished: null | 'solved' | 'gave-up';
+  tiles: { x: number; y: number; width: number; height: number }[];
+}
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => QuizSource | null; log: (t: string) => void }) {
+  const makeBtn = $<HTMLButtonElement>('quizMake');
+  const answerIn = $<HTMLInputElement>('quizAnswer');
+  const setupMsg = $('quizSetupMsg');
+  const play = $('quizPlay');
+  const canvas = $<HTMLCanvasElement>('quizCanvas');
+  const scoreEl = $('quizScore');
+  const hintsEl = $('quizHints');
+  const colorsEl = $('quizColors');
+  const guessForm = $<HTMLFormElement>('quizGuessForm');
+  const guessIn = $<HTMLInputElement>('quizGuess');
+  const giveUpBtn = $<HTMLButtonElement>('quizGiveUp');
+  const statusEl = $('quizStatus');
+  const saveBtn = $<HTMLButtonElement>('quizSaveBg');
+  let quiz: QuizState | null = null;
+  let preparing = false;
+  let jobId = 100000;
+
+  function setSetup(text: string, error = false) {
+    setupMsg.textContent = text;
+    setupMsg.className = 'help' + (error ? ' error-text' : '');
+  }
+
+  function refreshMake() {
+    const src = opts.getSource();
+    makeBtn.disabled = preparing || !src || opts.engine.state.kind !== 'ready' || opts.engine.busy;
+  }
+
+  makeBtn.addEventListener('click', async () => {
+    const src = opts.getSource();
+    if (!src) return;
+    const answers = parseAnswers(answerIn.value);
+    if (answers.length === 0) { setSetup('정답을 먼저 입력해 주세요. 여러 개는 쉼표로 구분합니다(예: 여행가방, 캐리어).', true); answerIn.focus(); return; }
+    if (opts.engine.busy) { setSetup('배경 제거 계산이 끝난 뒤에 다시 눌러 주세요.', true); return; }
+    preparing = true; refreshMake();
+    setSetup('상품을 지우고 배경을 채우는 중… (cv.inpaint)');
+    const original = new ImageData(new Uint8ClampedArray(src.rgba), src.width, src.height);
+    const binary = new Uint8Array(src.binary);
+    try {
+      const prep = await opts.engine.prepareQuiz({
+        type: 'quiz-prepare', jobId: ++jobId, imageId: src.imageId, width: src.width, height: src.height,
+        rgba: src.rgba.slice().buffer, binary: binary.slice().buffer, dilatePx: 6, inpaintRadius: 5, rngSeed: 12345,
+      });
+      quiz = {
+        name: src.name, width: src.width, height: src.height, original, binary, prep, answers,
+        hintsUsed: 0, wrong: 0, guesses: [], finished: null,
+        tiles: pickTiles(binary, src.width, src.height, 6, 0.35, src.imageId * 7919 + 1),
+      };
+      answerIn.value = '';
+      setSetup(`퀴즈 준비 완료 (inpaint ${Math.round(prep.timings.inpaintMs)} ms). 정답 입력칸은 비웠습니다. 화면을 다른 사람에게 보여 주세요.` +
+        (src.pending ? ' 참고: 반영되지 않은 보정 획이 있어 마지막 계산 결과의 마스크를 썼습니다.' : ''));
+      opts.log(`배경 퀴즈 생성: ${src.name}, 정답 ${answers.length}개, inpaint ${prep.timings.inpaintMs.toFixed(0)} ms`);
+      play.hidden = false;
+      render();
+      play.scrollIntoView({ block: 'nearest' });
+    } catch (e) {
+      setSetup(`퀴즈를 만들지 못했습니다: ${(e as Error).message}`, true);
+    } finally {
+      preparing = false; refreshMake();
+    }
+  });
+
+  function openHint(i: number) {
+    if (!quiz || quiz.finished || i !== quiz.hintsUsed) return;
+    quiz.hintsUsed++;
+    opts.log(`퀴즈 힌트: ${HINTS[i].label} (−${HINTS[i].cost})`);
+    render();
+  }
+
+  guessForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!quiz || quiz.finished) return;
+    const g = guessIn.value.trim();
+    if (!g) return;
+    quiz.guesses.push(g);
+    guessIn.value = '';
+    if (isCorrect(g, quiz.answers)) quiz.finished = 'solved';
+    else quiz.wrong++;
+    render();
+  });
+
+  giveUpBtn.addEventListener('click', () => {
+    if (!quiz || quiz.finished) return;
+    quiz.finished = 'gave-up';
+    render();
+  });
+
+  saveBtn.addEventListener('click', () => {
+    if (!quiz) return;
+    const c = document.createElement('canvas');
+    c.width = quiz.width; c.height = quiz.height;
+    c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(quiz.prep.background), quiz.width, quiz.height), 0, 0);
+    c.toBlob((b) => {
+      if (!b) return;
+      const url = URL.createObjectURL(b);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${quiz!.name.replace(/\.[^.]+$/, '')}_quiz-background.png`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    }, 'image/png');
+  });
+
+  function render() {
+    if (!quiz) return;
+    const q = quiz;
+    const open = (id: string) => HINTS.findIndex((h) => h.id === id) < q.hintsUsed;
+    canvas.width = q.width; canvas.height = q.height;
+    const ctx = canvas.getContext('2d')!;
+    if (q.finished) {
+      ctx.putImageData(q.original, 0, 0);
+    } else {
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(q.prep.background), q.width, q.height), 0, 0);
+      const lay = document.createElement('canvas');
+      lay.width = q.width; lay.height = q.height;
+      const lctx = lay.getContext('2d')!;
+      if (open('silhouette')) {
+        const sil = lctx.createImageData(q.width, q.height);
+        for (let i = 0; i < q.binary.length; i++) if (q.binary[i]) { sil.data[i * 4] = sil.data[i * 4 + 1] = sil.data[i * 4 + 2] = 24; sil.data[i * 4 + 3] = 235; }
+        lctx.putImageData(sil, 0, 0);
+        ctx.drawImage(lay, 0, 0);
+      }
+      if (open('tiles')) {
+        const tileLayer = lctx.createImageData(q.width, q.height);
+        for (const t of q.tiles) for (let y = t.y; y < t.y + t.height; y++) for (let x = t.x; x < t.x + t.width; x++) {
+          const i = y * q.width + x;
+          if (!q.binary[i]) continue;
+          tileLayer.data.set(q.original.data.subarray(i * 4, i * 4 + 4), i * 4);
+        }
+        lctx.clearRect(0, 0, q.width, q.height);
+        lctx.putImageData(tileLayer, 0, 0);
+        ctx.drawImage(lay, 0, 0);
+      }
+      if (open('outline')) {
+        const lw = Math.max(2, Math.round(Math.max(q.width, q.height) / 250));
+        for (const [color, width] of [['#000', lw + 2], ['#fff', lw]] as const) {
+          ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round';
+          for (const pts of q.prep.outlines) {
+            ctx.beginPath();
+            for (let k = 0; k < pts.length; k += 2) (k ? ctx.lineTo : ctx.moveTo).call(ctx, pts[k], pts[k + 1]);
+            ctx.closePath(); ctx.stroke();
+          }
+        }
+      }
+    }
+    colorsEl.replaceChildren();
+    if (open('colors') || q.finished) {
+      for (const c of q.prep.colors) {
+        const sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.background = `rgb(${c.rgb.join(',')})`;
+        sw.title = `rgb(${c.rgb.join(', ')}) · ${Math.round(c.share * 100)}%`;
+        sw.textContent = `${Math.round(c.share * 100)}%`;
+        colorsEl.append(sw);
+      }
+    }
+    hintsEl.replaceChildren();
+    HINTS.forEach((h, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.hint = h.id;
+      const used = i < q.hintsUsed;
+      b.textContent = used ? `✓ ${h.label}` : `힌트 ${i + 1}: ${h.label} (−${h.cost}점)`;
+      b.disabled = used || !!q.finished || i !== q.hintsUsed;
+      b.addEventListener('click', () => openHint(i));
+      hintsEl.append(b);
+    });
+    const score = q.finished === 'gave-up' ? 0 : scoreOf(q.hintsUsed, q.wrong);
+    scoreEl.textContent = `${score}점`;
+    guessIn.disabled = giveUpBtn.disabled = !!q.finished;
+    const last = q.guesses[q.guesses.length - 1];
+    statusEl.textContent = q.finished === 'solved' ? `정답입니다! "${last}" — 최종 ${score}점 (힌트 ${q.hintsUsed}개, 오답 ${q.wrong}번)`
+      : q.finished === 'gave-up' ? `포기했습니다. 원래 사진을 공개합니다. (오답 ${q.wrong}번)`
+      : last ? `"${last}"는 아닙니다. (오답 −${WRONG_GUESS_COST}점)` : '무엇이 있던 자리일까요? 힌트를 열면 점수가 깎입니다.';
+    statusEl.className = 'quiz-status' + (q.finished === 'solved' ? ' ok' : '');
+  }
+
+  setInterval(refreshMake, 500); // reflect runtime/result state without coupling to main's render loop
+  refreshMake();
+  return { get state() { return quiz; } };
+}

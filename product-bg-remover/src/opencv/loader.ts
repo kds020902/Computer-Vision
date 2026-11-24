@@ -1,6 +1,6 @@
 // UI-side controller for the segmentation worker: start, run jobs, cancel (terminate + restart), timeout.
 import SegWorker from '../workers/segmentation.worker.ts?worker';
-import type { SegmentRequest, SegmentResult, WorkerResponse } from '../core/types';
+import type { QuizPrepareRequest, QuizPrepareResult, SegmentRequest, SegmentResult, WorkerResponse } from '../core/types';
 
 export const VENDOR_URL = new URL('/vendor/opencv/opencv.js', location.href).href;
 export const JOB_TIMEOUT_MS = 60_000;
@@ -12,7 +12,8 @@ export type RuntimeState =
 
 interface Pending {
   jobId: number;
-  resolve: (r: SegmentResult) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  resolve: (r: any) => void;
   reject: (e: Error) => void;
   timer: ReturnType<typeof setTimeout>;
 }
@@ -44,7 +45,12 @@ export class SegmentationEngine {
 
   get busy(): boolean { return this.pending !== null; }
 
-  segment(req: SegmentRequest): Promise<SegmentResult> {
+  segment(req: SegmentRequest): Promise<SegmentResult> { return this.request(req, [req.rgba, ...(req.baseLabels ? [req.baseLabels] : [])]); }
+
+  /** Extension: inpaint the product away and compute quiz hints in the same worker (same busy/cancel/timeout rules). */
+  prepareQuiz(req: QuizPrepareRequest): Promise<QuizPrepareResult> { return this.request(req, [req.rgba, req.binary]); }
+
+  private request<T>(req: SegmentRequest | QuizPrepareRequest, transfer: Transferable[]): Promise<T> {
     if (this.state.kind !== 'ready' || !this.worker) return Promise.reject(new Error('OpenCV가 아직 준비되지 않았습니다.'));
     if (this.pending) return Promise.reject(new Error('이미 처리 중입니다.'));
     return new Promise((resolve, reject) => {
@@ -52,7 +58,7 @@ export class SegmentationEngine {
         this.cancel(`처리 시간이 ${JOB_TIMEOUT_MS / 1000}초를 넘어 중단했습니다. 반복 횟수를 줄이거나 더 작은 사진을 사용해 주세요.`);
       }, JOB_TIMEOUT_MS);
       this.pending = { jobId: req.jobId, resolve, reject, timer };
-      this.worker!.postMessage(req, [req.rgba, ...(req.baseLabels ? [req.baseLabels] : [])]);
+      this.worker!.postMessage(req, transfer);
     });
   }
 
@@ -85,7 +91,7 @@ export class SegmentationEngine {
     if (!p || p.jobId !== m.jobId) return; // stale response
     clearTimeout(p.timer);
     this.pending = null;
-    if (m.type === 'result') p.resolve(m);
+    if (m.type === 'result' || m.type === 'quiz-ready') p.resolve(m);
     else p.reject(new Error(m.message));
   }
 }

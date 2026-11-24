@@ -701,6 +701,27 @@ saveJsonBtn.addEventListener('click', () => {
   log('실행 설정 JSON 저장');
 });
 
+// ---------- Mode switch: 누끾기 (normal) <-> 누끼피디아 (game) ----------
+const modeToggle = $<HTMLButtonElement>('modeToggle');
+const modeState = $('modeState');
+const normalView = $('normalView');
+const gameView = $('gameView');
+function setMode(game: boolean, focus = false) {
+  modeToggle.setAttribute('aria-checked', String(game));
+  modeState.textContent = game ? 'ON' : 'OFF';
+  normalView.hidden = game;
+  gameView.hidden = !game;
+  document.body.classList.toggle('game', game);
+  document.title = game ? '누끼피디아 — 사라진 상품을 맞히는 백과사전' : '누끾기 — 제품 사진 배경 제거기';
+  const want = game ? '#game' : '';
+  if (location.hash !== want && !(game && location.hash.startsWith('#wiki'))) history.replaceState(null, '', want || location.pathname);
+  if (focus) (game ? $('wikiQuiz') : modeToggle).scrollIntoView({ block: 'nearest' });
+  render();
+}
+modeToggle.addEventListener('click', () => setMode(modeToggle.getAttribute('aria-checked') !== 'true', true));
+$('toNormal').addEventListener('click', () => setMode(false, true));
+setMode(location.hash === '#game' || location.hash.startsWith('#wiki'));
+
 // Extension: "배경 퀴즈" uses the applied result (lastRun) of the current photo.
 const quizUi = initQuiz({
   engine,
@@ -719,6 +740,7 @@ const quizUi = initQuiz({
   get session() { return session; },
   get view() { return view; },
   get quiz() { return quizUi.state; },
+  get mode() { return document.body.classList.contains('game') ? 'game' : 'normal'; },
 };
 
 engine.start();

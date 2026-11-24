@@ -1,4 +1,6 @@
-# 제품 사진 배경 제거기
+# 누끾기 (nukkikki) · 누끼피디아
+
+제품 사진 배경 제거기(일반 모드 **누끾기**)와 그 결과를 이용한 게임(게임 모드 **누끼피디아**). 왼쪽 위 스위치로 모드를 바꿉니다.
 
 컴퓨터비전응용 개인 미니프로젝트입니다. 상품을 감싸는 사각형을 그리면 **OpenCV GrabCut**이 배경을 분리하고, 살리기/지우기 획으로 보정해 다시 계산한 뒤 투명·단색·이미지 배경 PNG로 저장합니다. 처리는 브라우저의 Web Worker 안에서 OpenCV.js(WebAssembly)로 이루어지고 사진은 서버로 전송되지 않습니다. Firebase Hosting은 정적 파일만 제공합니다.
 
@@ -24,7 +26,7 @@ npx vite preview     # http://localhost:4173
 | --- | --- |
 | `npm test` | 단위 테스트 19개 (라벨·좌표·ROI·합성·파일 검사·라벨 해시·퀴즈 규칙) |
 | `node scripts/p0_grabcut_check.mjs` | Worker에서 `cv.grabCut` 실제 호출 검사 → `evidence/p0-grabcut-check.json` |
-| `npx playwright install chromium` 후 `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 36개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
+| `npx playwright install chromium` 후 `npm run e2e` | 프로덕션 빌드를 headless Chromium으로 38개 항목 검사, 저장 PNG 픽셀 검사 → `evidence/e2e-result.json` |
 | `node scripts/run_eval.mjs --variants B0,B1,B2,B3 --runs 3` | 실사 20장 평가 실행 |
 | `python scripts/evaluate_masks.py --manifest evaluation/manifest.csv --out-dir evaluation/results-real/metrics` | IoU·F1·처리 시간 집계 |
 

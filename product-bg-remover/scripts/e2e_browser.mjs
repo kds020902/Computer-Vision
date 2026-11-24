@@ -350,6 +350,16 @@ try {
   await page.press('#roiH', 'Enter');
   await page.click('#run'); await waitPhase('result-ready');
   const binBefore = await app(() => window.__app.session.binary.reduce((n, v) => n + (v ? 1 : 0), 0));
+  // Mode switch (top-left): 누끾기 <-> 누끼피디아
+  const normalHead = await page.evaluate(() => ({ base: document.querySelector('.brand ruby').firstChild.textContent, rt: document.querySelector('.brand rt').textContent,
+    clip: getComputedStyle(document.querySelector('.brand')).backgroundClip, img: getComputedStyle(document.querySelector('.brand rt')).backgroundImage, quizVisible: !document.getElementById('gameView').hidden }));
+  await page.click('#modeToggle');
+  const gameHead = await page.evaluate(() => ({ mode: window.__app.mode, checked: document.getElementById('modeToggle').getAttribute('aria-checked'), state: document.getElementById('modeState').textContent,
+    name: document.querySelector('.wiki-name').textContent, logo: !!document.querySelector('.wiki-side .wiki-logo-svg'), normalHidden: document.getElementById('normalView').hidden, title: document.title, hash: location.hash }));
+  check('mode switch: 누끾기 title with nukkikki ruby in an RGB gradient; ON shows 누끼피디아 with a left logo and hides the remover',
+    normalHead.base === '누끾기' && normalHead.rt === 'nukkikki' && normalHead.clip === 'text' && /rgb\(255, 0, 0\)/.test(normalHead.img) && !normalHead.quizVisible &&
+    gameHead.mode === 'game' && gameHead.checked === 'true' && gameHead.state === 'ON' && gameHead.name === '누끼피디아' && gameHead.logo && gameHead.normalHidden && /누끼피디아/.test(gameHead.title) && gameHead.hash === '#game',
+    JSON.stringify({ normalHead: { ...normalHead, img: normalHead.img.slice(0, 40) }, gameHead }));
   await page.click('#quizMake');
   const noAnswerMsg = (await page.locator('#quizSetupMsg').textContent()).trim();
   await page.fill('#quizAnswer', '여행가방, 캐리어, suitcase');
@@ -383,6 +393,9 @@ try {
   await page.fill('#quizAnswer', 'x'); await page.click('#quizMake'); await page.waitForFunction(() => !window.__app.quiz.finished);
   await page.click('#quizGiveUp');
   check('quiz: giving up reveals the photo with 0 points', (await app(() => window.__app.quiz.finished)) === 'gave-up' && (await page.locator('#quizScore').textContent()).trim() === '0점');
+  await page.click('#toNormal');
+  check('mode switch back: OFF restores the remover with its result', (await app(() => window.__app.mode)) === 'normal' &&
+    (await page.locator('#modeState').textContent()) === 'OFF' && !(await page.locator('#normalView').isHidden()) && (await app(() => !!window.__app.session.binary)));
 
   // 10. Privacy: the app sends no image data anywhere.
   const external = requests.filter((r) => !r.url.startsWith(base) && !r.url.startsWith('data:') && !r.url.startsWith('blob:'));

@@ -33,7 +33,7 @@ body {
   font: 15px/1.55 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
 }
 .top {
-  display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  display: flex; gap: 16px 20px; align-items: center; flex-wrap: wrap;
   padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
 }
 .top h1 { margin: 0; font-size: 21px; }
@@ -166,3 +166,45 @@ a { color: var(--accent-2); }
 .quiz-status { margin: 0; font-size: 14px; min-height: 1.5em; }
 .quiz-status.ok { color: #0b7a3e; font-weight: 700; }
 .error-text { color: var(--danger) !important; }
+
+/* ---------- Header: mode switch + 누끾기 brand ---------- */
+.top .runtime { margin-left: auto; }
+.mode-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.mode-track { position: relative; width: 44px; height: 24px; border-radius: 999px; background: var(--line); transition: background .2s; flex: none; }
+.mode-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.mode-toggle[aria-checked="true"] .mode-track { background: linear-gradient(90deg, rgb(255,0,0), rgb(0,190,0), rgb(0,80,255)); }
+.mode-toggle[aria-checked="true"] .mode-knob { transform: translateX(20px); }
+.mode-text b { min-width: 2.2em; display: inline-block; }
+.rgb-text, .brand, .brand rt, .wiki-name {
+  background: linear-gradient(90deg, rgb(255,0,0), rgb(0,190,0) 50%, rgb(0,80,255));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.top h1.brand { display: inline-block; margin: 0; font-size: 46px; line-height: 1.15; font-weight: 900; letter-spacing: .02em; }
+.top h1.brand rt { font-size: 15px; font-weight: 800; letter-spacing: .18em; }
+.brand-wrap .sub { margin-top: 0; }
+body.game .brand-wrap { display: none; }
+
+/* ---------- 누끼피디아 (game mode): encyclopedia-like layout ---------- */
+.wiki { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0; min-height: calc(100vh - 80px); background: var(--panel); }
+@media (max-width: 760px) { .wiki { grid-template-columns: 1fr; } }
+.wiki-side { padding: 18px 14px; border-right: 1px solid var(--line); background: var(--bg); }
+.wiki-logo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; text-decoration: none; margin-bottom: 18px; }
+.wiki-logo-svg { width: 108px; height: 108px; }
+.wiki-name { font-size: 22px; font-weight: 900; letter-spacing: .04em; }
+.wiki-tag { font-size: 11px; color: var(--muted); }
+.wiki-nav { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.wiki-nav h3 { margin: 12px 0 4px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.wiki-nav a, .linklike { color: var(--accent-2); text-decoration: none; background: none; border: 0; padding: 2px 0; text-align: left; font-size: 13px; cursor: pointer; }
+.wiki-nav a:hover, .linklike:hover { text-decoration: underline; }
+.wiki-main { padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.wiki-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.wiki-tabs span { padding: 6px 12px; color: var(--muted); }
+.wiki-tabs .on { color: var(--text); border-bottom: 2px solid var(--accent-2); }
+.wiki-title { margin: 6px 0 0; font-family: Georgia, "Noto Serif KR", "Batang", serif; font-weight: 400; font-size: 28px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.wiki-from { margin: 0; font-size: 12px; color: var(--muted); }
+.wiki-h2 { margin: 18px 0 0; font-family: Georgia, "Noto Serif KR", "Batang", serif; font-weight: 400; font-size: 21px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.wiki-rules { margin: 0; padding-left: 20px; font-size: 14px; }
+.wiki .quiz-side { border: 1px solid var(--line); background: var(--bg); padding: 12px; border-radius: 4px; }
+.wiki .quiz-side::before { content: "문제 정보"; display: block; text-align: center; font-weight: 700; font-size: 13px; background: color-mix(in srgb, var(--accent-2) 14%, transparent); margin: -12px -12px 4px; padding: 6px; }
+.wiki .quiz-setup { grid-template-columns: minmax(0, 1fr) auto; }
+.wiki .quiz-setup label { grid-column: 1 / -1; font-size: 13px; }

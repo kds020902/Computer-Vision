@@ -1,11 +1,11 @@
 {
-  "when": "2026-11-24T13:39:52.119Z",
+  "when": "2026-11-24T13:58:10.510Z",
   "browser": "Chromium 153.0.8010.12 headless",
   "worker": "dedicated Worker, importScripts",
   "pass": true,
   "opencv": "4.13.0",
   "grabCutType": "function",
-  "grabCutMs": 26.20000000006985,
+  "grabCutMs": 36,
   "constants": {
     "GC_BGD": 0,
     "GC_FGD": 1,

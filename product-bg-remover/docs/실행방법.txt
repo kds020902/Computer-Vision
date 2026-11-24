@@ -38,7 +38,7 @@
   npm test                                 단위 테스트 19개 (Vitest)
   npx playwright install chromium          브라우저 검사용 Chromium 설치 (최초 1회)
   node scripts/p0_grabcut_check.mjs        Worker에서 cv.grabCut 실제 호출 검사
-  npm run e2e                              프로덕션 빌드를 headless Chromium으로 36개 항목 검사 (Python 필요)
+  npm run e2e                              프로덕션 빌드를 headless Chromium으로 38개 항목 검사 (Python 필요)
   python scripts/check_evaluation.py       평가 도구 자체 검사 12개
   python scripts/check_flickr_sources.py --self-test    출처 검사기 오프라인 검사
 

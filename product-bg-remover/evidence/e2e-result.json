@@ -1,14 +1,14 @@
 {
-  "when": "2026-11-24T13:44:00.476Z",
+  "when": "2026-11-24T13:59:25.091Z",
   "base": "http://localhost:4321",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
-  "passed": 36,
+  "passed": 38,
   "failed": 0,
   "results": [
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 717 ms, page→ready 894 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 785 ms, page→ready 953 ms, setRNGSeed=true"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -18,7 +18,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 249 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 196 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -136,9 +136,14 @@
       "detail": "photo-suitcase_r37_transparent.png (alpha min 0), photo-suitcase_r37_mask.png 500x375"
     },
     {
+      "name": "mode switch: 누끾기 title with nukkikki ruby in an RGB gradient; ON shows 누끼피디아 with a left logo and hides the remover",
+      "ok": true,
+      "detail": "{\"normalHead\":{\"base\":\"누끾기\",\"rt\":\"nukkikki\",\"clip\":\"text\",\"img\":\"linear-gradient(90deg, rgb(255, 0, 0), r\",\"quizVisible\":false},\"gameHead\":{\"mode\":\"game\",\"checked\":\"true\",\"state\":\"ON\",\"name\":\"누끼피디아\",\"logo\":true,\"normalHidden\":true,\"title\":\"누끼피디아 — 사라진 상품을 맞히는 백과사전\",\"hash\":\"#game\"}}"
+    },
+    {
       "name": "quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched",
       "ok": true,
-      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 111 ms"
+      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 167 ms"
     },
     {
       "name": "quiz: hints open only in order; scores 100→85→70→50→25, wrong guess −5, normalised correct answer solves",
@@ -147,6 +152,11 @@
     },
     {
       "name": "quiz: giving up reveals the photo with 0 points",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mode switch back: OFF restores the remover with its result",
       "ok": true,
       "detail": ""
     },

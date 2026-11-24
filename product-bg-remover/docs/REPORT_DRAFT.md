@@ -143,6 +143,10 @@ const binary = labelsToBinary(labels);                  // 1,3 → 255 / 0,2 →
 
 ![힌트를 연 상태(윤곽선·대표 색·실루엣·일부 조각)](images/quiz-3-solved.png){width=100%}
 
+**랜덤 문제(준비된 5문제).** 누끼피디아의 "랜덤 문제" 버튼은 미리 고른 사진 5장(그래픽 카드, 헤드셋, 휴대폰 지갑, 모자, 블루투스 이어폰) 중 하나로 문제를 **누를 때마다 브라우저에서 새로 만듭니다**. 사진·정답 표현·상품 사각형·필요한 보정 획은 `public/quiz/pack.json`에 있고, 누르면 GrabCut(헤드셋은 1회, 나머지 3회, 헤드셋·이어폰은 지우기 획으로 GC_INIT_WITH_MASK 재계산) → inpaint·k-means·윤곽선 순서로 처리합니다. 측정한 생성 시간은 0.7~3.7초입니다(긴 변 640 px, 이 측정 환경 기준). 사각형과 보정 획은 작성자(Claude)가 결과를 보며 정했습니다. 사진은 모두 위키미디어 공용의 CC BY-SA 4.0 사진입니다(8장 참고). 파일 제목이 정답을 드러내므로, 사진 제목과 원본 링크는 정답 공개 후에 표시하고 그 전에는 저작자·라이선스만 표시합니다. 인터넷에서 실시간으로 사진을 찾아 쓰는 방식은 저작권·정답·상품 위치 문제로 쓰지 않았습니다.
+
+![랜덤 문제: 블루투스 이어폰(윤곽선·대표 색 힌트를 연 상태)](images/pack-earbuds.png){width=100%}
+
 **한계.** 상품이 큰 경우 inpaint가 주변 색을 늘여 번진 자국을 남겨, 상품이 "어디에" 있었는지는 대체로 드러납니다. 그래서 이 게임은 위치보다 "무엇이" 있었는지를 맞히는 방식으로 설계했습니다. 사용자 정답률이나 재미는 측정하지 않았으며, 이 기능은 5장의 성능 평가 대상이 아닙니다.
 
 # 5. 테스트 및 성능 결과
@@ -151,7 +155,7 @@ const binary = labelsToBinary(labels);                  // 1,3 → 255 / 0,2 →
 
 - **단위 테스트 19개** (`npm test`): 라벨 변환, 획 그리기, seed 검사, 레터박스 좌표, ROI 검증, cover 자르기, 알파·합성, 파일 시그니처, 라벨 해시, 퀴즈 규칙 — 모두 통과. 평가 도구 자체 검사 12개(`check_evaluation.py`)와 출처 검사기 오프라인 검사 8개도 통과
 - **P0 검사** (`scripts/p0_grabcut_check.mjs`): Chromium Worker에서 `cv.grabCut` 실제 호출, 96×96 마스크 CV_8UC1·값 0~3, 모델 1×65 CV_64FC1, INIT_WITH_MASK·EVAL·delete 확인 — 통과 (`evidence/p0-grabcut-check.json`)
-- **브라우저 종단 검사 38개** (`npm run e2e`, 프로덕션 빌드): 준비 전 버튼 비활성화, 키보드 숫자 입력 ROI, 역방향 드래그 ROI, 390 px 모바일 폭 좌표, GrabCut·보정·획 취소, 단색·이미지 배경, 빈 파일·가짜 확장자·깨진 PNG·16 MB 파일 거부 후 복구, 사진 전체 ROI 거부, 처리 중 취소, 처리 중 새 사진(이전 결과가 나타나지 않음), 업로드 10회 + 분할 20회, 외부 요청 0건, 저장 PNG 픽셀 검사(배경 알파 0, 원래 투명 영역 유지, 단색 #00ff00, 이미지 배경 합성), 앱이 저장한 마스크·투명 PNG를 평가 도구에 그대로 넣었을 때 앱과 같은 전경 픽셀 수 , 저장 중 사진·배경을 바꿔도 파일 내용·이름이 일치하는지, 보정 결과 JSON의 첫 실행 기록(baseRun)으로 결과를 픽셀 단위로 재현할 수 있는지 — 로컬 서버와 실제 배포 주소(https://matsul.web.app)에서 38/38 통과(배경 퀴즈 3개, 모드 전환 2개 포함). 이전 31개 버전은 Firebase Hosting 에뮬레이터에서도 통과했습니다(`evidence/e2e-result*.json`). 외부 검토자(Codex)가 별도의 Windows PC(한글·공백 경로)에서 빌드·P0·31개 검사를 재실행해 통과를 보고했습니다
+- **브라우저 종단 검사 40개** (`npm run e2e`, 프로덕션 빌드): 준비 전 버튼 비활성화, 키보드 숫자 입력 ROI, 역방향 드래그 ROI, 390 px 모바일 폭 좌표, GrabCut·보정·획 취소, 단색·이미지 배경, 빈 파일·가짜 확장자·깨진 PNG·16 MB 파일 거부 후 복구, 사진 전체 ROI 거부, 처리 중 취소, 처리 중 새 사진(이전 결과가 나타나지 않음), 업로드 10회 + 분할 20회, 외부 요청 0건, 저장 PNG 픽셀 검사(배경 알파 0, 원래 투명 영역 유지, 단색 #00ff00, 이미지 배경 합성), 앱이 저장한 마스크·투명 PNG를 평가 도구에 그대로 넣었을 때 앱과 같은 전경 픽셀 수 , 저장 중 사진·배경을 바꿔도 파일 내용·이름이 일치하는지, 보정 결과 JSON의 첫 실행 기록(baseRun)으로 결과를 픽셀 단위로 재현할 수 있는지 — 로컬 서버와 실제 배포 주소(https://matsul.web.app)에서 40/40 통과(배경 퀴즈 3개, 모드 전환 2개, 랜덤 문제 2개 포함). 이전 31개 버전은 Firebase Hosting 에뮬레이터에서도 통과했습니다(`evidence/e2e-result*.json`). 외부 검토자(Codex)가 별도의 Windows PC(한글·공백 경로)에서 빌드·P0·31개 검사를 재실행해 통과를 보고했습니다
 - **확장 기능(배경 퀴즈) 검사 3개**: 상품 영역이 inpaint로 바뀌고 그 밖은 유지됨, 힌트가 순서대로만 열리고 점수가 100→85→70→50→25로 깎임, 오답 −5와 표기가 다른 정답 인정, 포기 시 0점과 원본 공개. 단위 테스트 3개(정답 정규화·점수·조각 선택) 추가. 
 - **외부 검토 반영**: Codex 코드 검토에서 지적된 결함(앱 마스크 PNG를 평가 도구가 전부 전경으로 읽음, 획 취소 후 새 획을 그리면 결과와 JSON 기록이 어긋남, 느린 이전 사진이 나중 사진을 덮어씀, 영역 재실행 실패 시 보정 획 손실, Windows 한글·공백 경로 빌드 실패)을 수정하고 각각 회귀 검사를 추가했습니다. 사진 로드 순서 문제는 수정 전 빌드에서 재현을 확인한 뒤 고쳤습니다. 재검토에서 지적된 저장 중 파일명 불일치, 보정 기록의 첫 실행 이력 누락, 제출 ZIP의 평가 자료 위치, 출처 검사기의 판정 기준도 고쳤습니다.
 - **메모리**: WASM 힙이 1200×900 사진 첫 처리 때 128 MB → 256 MB로 늘어난 뒤 이후 18회 동안 그대로였습니다(누수 징후 없음).
@@ -262,6 +266,11 @@ const binary = labelsToBinary(labels);                  // 1,3 → 255 / 0,2 →
 | 데이터 | COCO 2017 객체 마스크 | CC BY 4.0 | 정답 마스크 |
 | 샘플 사진 | "Suitcase" by Hajime NAKANO (flickr.com/photos/jetalone/81948760) | CC BY 2.0 | 앱 1클릭 샘플 |
 | 샘플 사진 | "Peach Rose in Vase" by mikepedroncelli (flickr.com/photos/mikepedroncelli/83075908) | CC BY-SA 2.0 | 앱 1클릭 샘플 |
+| 퀴즈 사진 | 2023 MSI GeForce RTX 2080 Gaming X Trio (3).jpg — Jacek Halicki (https://commons.wikimedia.org/wiki/File:2023_MSI_GeForce_RTX_2080_Gaming_X_Trio_(3).jpg) | CC BY-SA 4.0 | 누끼피디아 랜덤 문제 (그래픽 카드). 640 px 축소, 앱에서 분리·inpaint |
+| 퀴즈 사진 | Headset Panasonic RP-TCA430.jpg — Антон Пищулин (https://commons.wikimedia.org/wiki/File:Headset_Panasonic_RP-TCA430.jpg) | CC BY-SA 4.0 | 누끼피디아 랜덤 문제 (헤드셋). 640 px 축소, 앱에서 분리·inpaint |
+| 퀴즈 사진 | Blackview A60 Smartphone Android mobile phone and folio case.jpg — Acabashi (https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_and_folio_case.jpg) | CC BY-SA 4.0 | 누끼피디아 랜덤 문제 (휴대폰 지갑). 640 px 축소, 앱에서 분리·inpaint |
+| 퀴즈 사진 | Advanced Computer Techniques baseball cap.jpg — Jonathan Schilling (https://commons.wikimedia.org/wiki/File:Advanced_Computer_Techniques_baseball_cap.jpg) | CC BY-SA 4.0 | 누끼피디아 랜덤 문제 (모자). 640 px 축소, 앱에서 분리·inpaint |
+| 퀴즈 사진 | Earfun wireless black headphones, September 2024 02.jpg — Chenspec (https://commons.wikimedia.org/wiki/File:Earfun_wireless_black_headphones,_September_2024_02.jpg) | CC BY-SA 4.0 | 누끼피디아 랜덤 문제 (블루투스 이어폰). 640 px 축소, 앱에서 분리·inpaint |
 | 도구 | Vite, TypeScript, Vitest, Playwright, Pillow, Firebase CLI | 각 MIT / Apache 2.0 / HPND | 빌드·테스트·평가·배포 |
 | 배포 | Firebase Hosting, https://firebase.google.com/docs/hosting | — | 정적 파일 제공만 |
 

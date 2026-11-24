@@ -1,7 +1,7 @@
 // "배경 퀴즈" (extension): the product is erased with cv.inpaint so only the background remains.
 // Players open hints one by one (each costs points) and type what the product is.
 import { HINTS, isCorrect, parseAnswers, pickTiles, scoreOf, WRONG_GUESS_COST } from './core/quiz';
-import type { QuizPrepareResult } from './core/types';
+import type { QuizPrepareResult, Rect, Stroke } from './core/types';
 import type { SegmentationEngine } from './opencv/loader';
 
 export interface QuizSource {
@@ -14,8 +14,24 @@ export interface QuizSource {
   pending: boolean; // corrections not yet applied
 }
 
+/** One prepared problem in /quiz/pack.json (photo + answers + ROI; the cut-out is generated live in the browser). */
+export interface PackItem {
+  id: string;
+  file: string;
+  label: string;
+  answers: string[];
+  roi: Rect;
+  iterations: number;
+  strokes: Stroke[];
+  credit: { title: string; author: string; license: string; licenseUrl: string; source: string; changes: string };
+}
+
 interface QuizState {
   name: string;
+  label: string | null;
+  credit: PackItem['credit'] | null;
+  packId: string | null;
+  genMs: number | null;
   width: number;
   height: number;
   original: ImageData;
@@ -45,6 +61,11 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
   const giveUpBtn = $<HTMLButtonElement>('quizGiveUp');
   const statusEl = $('quizStatus');
   const saveBtn = $<HTMLButtonElement>('quizSaveBg');
+  const randomBtn = $<HTMLButtonElement>('quizRandom');
+  const packMsg = $('quizPackMsg');
+  const creditEl = $('quizCredit');
+  let pack: PackItem[] | null = null;
+  let order: string[] = [];
   let quiz: QuizState | null = null;
   let preparing = false;
   let jobId = 100000;
@@ -57,7 +78,69 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
   function refreshMake() {
     const src = opts.getSource();
     makeBtn.disabled = preparing || !src || opts.engine.state.kind !== 'ready' || opts.engine.busy;
+    randomBtn.disabled = preparing || opts.engine.state.kind !== 'ready' || opts.engine.busy;
   }
+
+  function startQuiz(q: Omit<QuizState, 'hintsUsed' | 'wrong' | 'guesses' | 'finished' | 'tiles'>, seed: number) {
+    quiz = { ...q, hintsUsed: 0, wrong: 0, guesses: [], finished: null, tiles: pickTiles(q.binary, q.width, q.height, 6, 0.35, seed) };
+    guessIn.value = '';
+    play.hidden = false;
+    render();
+    play.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function loadPack(): Promise<PackItem[]> {
+    if (pack) return pack;
+    const res = await fetch('/quiz/pack.json');
+    if (!res.ok) throw new Error(`문제 묶음을 불러오지 못했습니다 (HTTP ${res.status}).`);
+    pack = (await res.json()) as PackItem[];
+    return pack;
+  }
+
+  /** Pick an unplayed problem at random (all played -> reshuffle). `id` forces one (used by tests). */
+  async function playPack(id?: string) {
+    if (preparing || opts.engine.busy || opts.engine.state.kind !== 'ready') return;
+    preparing = true; refreshMake();
+    try {
+      const items = await loadPack();
+      if (!id) {
+        if (order.length === 0) order = items.map((x) => x.id).sort(() => Math.random() - 0.5).filter((x, i, a) => a.length < 2 || x !== quiz?.packId || i > 0);
+        id = order.shift()!;
+      }
+      const item = items.find((x) => x.id === id);
+      if (!item) throw new Error(`문제 ${id}가 없습니다.`);
+      packMsg.textContent = `문제 만드는 중… 사진을 불러와 GrabCut으로 상품을 분리하고 inpaint로 지우고 있습니다.`;
+      const t0 = performance.now();
+      const blob = await (await fetch(item.file)).blob();
+      const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      const ctx = c.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(bmp, 0, 0); bmp.close();
+      const img = ctx.getImageData(0, 0, c.width, c.height);
+      const imageId = 900000 + (++jobId);
+      const base = { type: 'segment' as const, imageId, width: img.width, height: img.height, roi: item.roi, iterations: item.iterations, postprocess: false, rngSeed: 12345 };
+      let seg = await opts.engine.segment({ ...base, jobId: ++jobId, rgba: img.data.slice().buffer, mode: 'rect', strokes: [] });
+      if (item.strokes.length) {
+        seg = await opts.engine.segment({ ...base, jobId: ++jobId, rgba: img.data.slice().buffer, mode: 'mask', baseLabels: seg.labels, strokes: item.strokes });
+      }
+      const binary = new Uint8Array(seg.binary);
+      const prep = await opts.engine.prepareQuiz({
+        type: 'quiz-prepare', jobId: ++jobId, imageId, width: img.width, height: img.height,
+        rgba: img.data.slice().buffer, binary: binary.slice().buffer, dilatePx: 5, inpaintRadius: 5, rngSeed: 12345,
+      });
+      const genMs = performance.now() - t0;
+      startQuiz({ name: item.id + '.jpg', label: item.label, credit: item.credit, packId: item.id, genMs, width: img.width, height: img.height,
+        original: img, binary, prep, answers: parseAnswers(item.answers.join(',')) }, imageId);
+      packMsg.textContent = `문제 준비 완료 (${(genMs / 1000).toFixed(1)}초: GrabCut ${Math.round(seg.timings.grabCutMs)} ms, inpaint ${Math.round(prep.timings.inpaintMs)} ms).`;
+      opts.log(`누끼피디아 랜덤 문제 생성: ${item.id} (${Math.round(genMs)} ms)`);
+    } catch (e) {
+      packMsg.textContent = `문제를 만들지 못했습니다: ${(e as Error).message}`;
+    } finally {
+      preparing = false; refreshMake();
+    }
+  }
+  randomBtn.addEventListener('click', () => void playPack());
 
   makeBtn.addEventListener('click', async () => {
     const src = opts.getSource();
@@ -74,18 +157,12 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
         type: 'quiz-prepare', jobId: ++jobId, imageId: src.imageId, width: src.width, height: src.height,
         rgba: src.rgba.slice().buffer, binary: binary.slice().buffer, dilatePx: 6, inpaintRadius: 5, rngSeed: 12345,
       });
-      quiz = {
-        name: src.name, width: src.width, height: src.height, original, binary, prep, answers,
-        hintsUsed: 0, wrong: 0, guesses: [], finished: null,
-        tiles: pickTiles(binary, src.width, src.height, 6, 0.35, src.imageId * 7919 + 1),
-      };
+      startQuiz({ name: src.name, label: null, credit: null, packId: null, genMs: null, width: src.width, height: src.height, original, binary, prep, answers },
+        src.imageId * 7919 + 1);
       answerIn.value = '';
       setSetup(`퀴즈 준비 완료 (inpaint ${Math.round(prep.timings.inpaintMs)} ms). 정답 입력칸은 비웠습니다. 화면을 다른 사람에게 보여 주세요.` +
         (src.pending ? ' 참고: 반영되지 않은 보정 획이 있어 마지막 계산 결과의 마스크를 썼습니다.' : ''));
       opts.log(`배경 퀴즈 생성: ${src.name}, 정답 ${answers.length}개, inpaint ${prep.timings.inpaintMs.toFixed(0)} ms`);
-      play.hidden = false;
-      render();
-      play.scrollIntoView({ block: 'nearest' });
     } catch (e) {
       setSetup(`퀴즈를 만들지 못했습니다: ${(e as Error).message}`, true);
     } finally {
@@ -205,9 +282,21 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
       : q.finished === 'gave-up' ? `포기했습니다. 원래 사진을 공개합니다. (오답 ${q.wrong}번)`
       : last ? `"${last}"는 아닙니다. (오답 −${WRONG_GUESS_COST}점)` : '무엇이 있던 자리일까요? 힌트를 열면 점수가 깎입니다.';
     statusEl.className = 'quiz-status' + (q.finished === 'solved' ? ' ok' : '');
+    if (q.finished && q.label) statusEl.textContent += ` 정답: ${q.label}`;
+    creditEl.replaceChildren();
+    if (q.credit) {
+      // The file title and source URL name the product, so they are shown only after the answer is revealed.
+      const l = document.createElement('a'); l.href = q.credit.licenseUrl; l.target = '_blank'; l.rel = 'noopener'; l.textContent = q.credit.license;
+      if (q.finished) {
+        const a = document.createElement('a'); a.href = q.credit.source; a.target = '_blank'; a.rel = 'noopener'; a.textContent = q.credit.title;
+        creditEl.append('사진: ', a, ` — ${q.credit.author}, `, l, `. 변경: ${q.credit.changes}`);
+      } else {
+        creditEl.append(`사진: ${q.credit.author} (Wikimedia Commons), `, l, `. 변경: ${q.credit.changes} 사진 제목과 원본 링크는 정답 공개 후 표시합니다.`);
+      }
+    }
   }
 
   setInterval(refreshMake, 500); // reflect runtime/result state without coupling to main's render loop
   refreshMake();
-  return { get state() { return quiz; } };
+  return { get state() { return quiz; }, playPack };
 }

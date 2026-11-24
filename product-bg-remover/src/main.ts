@@ -740,6 +740,7 @@ const quizUi = initQuiz({
   get session() { return session; },
   get view() { return view; },
   get quiz() { return quizUi.state; },
+  playPack: (id?: string) => quizUi.playPack(id),
   get mode() { return document.body.classList.contains('game') ? 'game' : 'normal'; },
 };
 

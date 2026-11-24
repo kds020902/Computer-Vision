@@ -393,6 +393,30 @@ try {
   await page.fill('#quizAnswer', 'x'); await page.click('#quizMake'); await page.waitForFunction(() => !window.__app.quiz.finished);
   await page.click('#quizGiveUp');
   check('quiz: giving up reveals the photo with 0 points', (await app(() => window.__app.quiz.finished)) === 'gave-up' && (await page.locator('#quizScore').textContent()).trim() === '0점');
+  // 9e. 누끼피디아 random problems: 5 prepared photos, generated live (GrabCut -> inpaint) on click.
+  const packRes = [];
+  const window_safe_title_word = (id) => ({ gpu: 'geforce', headset: 'headset', phonewallet: 'case', cap: 'cap.jpg', earbuds: 'headphones' })[id];
+  for (const id of ['gpu', 'headset', 'phonewallet', 'cap', 'earbuds']) {
+    await page.evaluate((id) => window.__app.playPack(id), id);
+    await page.waitForFunction((id) => window.__app.quiz?.packId === id, id, { timeout: 60_000 });
+    const r = await page.evaluate(() => {
+      const q = window.__app.quiz, bg = new Uint8ClampedArray(q.prep.background), o = q.original.data;
+      let d = 0, n = 0; for (let i = 0; i < q.binary.length; i += 3) if (q.binary[i]) { d += Math.abs(bg[i * 4] - o[i * 4]) + Math.abs(bg[i * 4 + 1] - o[i * 4 + 1]) + Math.abs(bg[i * 4 + 2] - o[i * 4 + 2]); n++; }
+      const fg = q.binary.reduce((m, v) => m + (v ? 1 : 0), 0) / q.binary.length;
+      return { id: q.packId, label: q.label, genMs: Math.round(q.genMs), fg: Math.round(fg * 1000) / 10, diff: Math.round(d / n / 3), credit: document.getElementById('quizCredit').textContent };
+    });
+    r.leak = r.credit.toLowerCase().includes(window_safe_title_word(id));
+    await page.fill('#quizGuess', r.label); await page.press('#quizGuess', 'Enter');
+    r.solved = await app(() => window.__app.quiz.finished === 'solved');
+    r.creditAfter = await page.locator('#quizCredit').textContent();
+    packRes.push(r);
+  }
+  check('누끼피디아: 5 pack problems generated live (GrabCut+inpaint), each solvable by its label and credited (CC BY-SA)',
+    packRes.length === 5 && packRes.every((r) => r.solved && !r.leak && /\.jpg/.test(r.creditAfter) && r.fg > 3 && r.fg < 80 && r.diff > 10 && /CC BY-SA 4\.0/.test(r.credit) && /변경/.test(r.credit) && r.genMs < 30_000),
+    packRes.map((r) => `${r.id} ${r.genMs}ms fg${r.fg}% Δ${r.diff}`).join(', '));
+  await page.click('#quizRandom');
+  await page.waitForFunction(() => /준비 완료/.test(document.getElementById('quizPackMsg').textContent), null, { timeout: 60_000 });
+  check('누끼피디아: random button creates a new problem', !!(await app(() => window.__app.quiz?.packId)) && (await app(() => window.__app.quiz.finished)) === null);
   await page.click('#toNormal');
   check('mode switch back: OFF restores the remover with its result', (await app(() => window.__app.mode)) === 'normal' &&
     (await page.locator('#modeState').textContent()) === 'OFF' && !(await page.locator('#normalView').isHidden()) && (await app(() => !!window.__app.session.binary)));

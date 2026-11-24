@@ -1,0 +1,278 @@
+[
+ {
+  "id": "gpu",
+  "file": "/quiz/gpu.jpg",
+  "label": "그래픽 카드",
+  "answers": [
+   "그래픽카드",
+   "그래픽 카드",
+   "그래픽스카드",
+   "그래픽",
+   "글카",
+   "비디오카드",
+   "vga",
+   "gpu",
+   "graphics card",
+   "video card"
+  ],
+  "roi": {
+   "x": 32,
+   "y": 48,
+   "width": 566,
+   "height": 314
+  },
+  "iterations": 3,
+  "strokes": [],
+  "credit": {
+   "title": "2023 MSI GeForce RTX 2080 Gaming X Trio (3).jpg",
+   "author": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2023_MSI_GeForce_RTX_2080_Gaming_X_Trio_(3).jpg",
+   "changes": "긴 변 640 px로 축소. 게임에서 GrabCut으로 상품을 분리하고 cv.inpaint로 지운 이미지를 만들어 보여 줌."
+  }
+ },
+ {
+  "id": "headset",
+  "file": "/quiz/headset.jpg",
+  "label": "헤드셋",
+  "answers": [
+   "헤드셋",
+   "마이크 헤드셋",
+   "헤드폰",
+   "headset",
+   "headphone",
+   "headphones"
+  ],
+  "roi": {
+   "x": 54,
+   "y": 22,
+   "width": 499,
+   "height": 435
+  },
+  "iterations": 1,
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 8,
+    "points": [
+     {
+      "x": 268.8,
+      "y": 192.0
+     },
+     {
+      "x": 332.8,
+      "y": 182.4
+     },
+     {
+      "x": 416.0,
+      "y": 192.0
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 8,
+    "points": [
+     {
+      "x": 236.8,
+      "y": 268.8
+     },
+     {
+      "x": 332.8,
+      "y": 268.8
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 8,
+    "points": [
+     {
+      "x": 256.0,
+      "y": 352.0
+     },
+     {
+      "x": 345.6,
+      "y": 358.4
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 460.8,
+      "y": 224.0
+     },
+     {
+      "x": 473.6,
+      "y": 288.0
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 178,
+      "y": 165
+     },
+     {
+      "x": 205,
+      "y": 140
+     },
+     {
+      "x": 232,
+      "y": 116
+     }
+    ]
+   }
+  ],
+  "credit": {
+   "title": "Headset Panasonic RP-TCA430.jpg",
+   "author": "Антон Пищулин",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Headset_Panasonic_RP-TCA430.jpg",
+   "changes": "긴 변 640 px로 축소. 게임에서 GrabCut으로 상품을 분리하고 cv.inpaint로 지운 이미지를 만들어 보여 줌."
+  }
+ },
+ {
+  "id": "phonewallet",
+  "file": "/quiz/phonewallet.jpg",
+  "label": "휴대폰 지갑",
+  "answers": [
+   "휴대폰 지갑",
+   "휴대폰지갑",
+   "핸드폰 지갑",
+   "폰지갑",
+   "지갑 케이스",
+   "지갑형 케이스",
+   "플립 케이스",
+   "다이어리 케이스",
+   "휴대폰 케이스",
+   "핸드폰 케이스",
+   "스마트폰 케이스",
+   "phone wallet",
+   "wallet case",
+   "flip case"
+  ],
+  "roi": {
+   "x": 35,
+   "y": 14,
+   "width": 589,
+   "height": 451
+  },
+  "iterations": 3,
+  "strokes": [],
+  "credit": {
+   "title": "Blackview A60 Smartphone Android mobile phone and folio case.jpg",
+   "author": "Acabashi",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_and_folio_case.jpg",
+   "changes": "긴 변 640 px로 축소. 게임에서 GrabCut으로 상품을 분리하고 cv.inpaint로 지운 이미지를 만들어 보여 줌."
+  }
+ },
+ {
+  "id": "cap",
+  "file": "/quiz/cap.jpg",
+  "label": "모자",
+  "answers": [
+   "모자",
+   "캡",
+   "캡모자",
+   "야구모자",
+   "볼캡",
+   "트러커캡",
+   "메쉬캡",
+   "cap",
+   "hat",
+   "baseball cap",
+   "trucker cap"
+  ],
+  "roi": {
+   "x": 12,
+   "y": 128,
+   "width": 474,
+   "height": 487
+  },
+  "iterations": 3,
+  "strokes": [],
+  "credit": {
+   "title": "Advanced Computer Techniques baseball cap.jpg",
+   "author": "Jonathan Schilling",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Advanced_Computer_Techniques_baseball_cap.jpg",
+   "changes": "긴 변 640 px로 축소. 게임에서 GrabCut으로 상품을 분리하고 cv.inpaint로 지운 이미지를 만들어 보여 줌."
+  }
+ },
+ {
+  "id": "earbuds",
+  "file": "/quiz/earbuds.jpg",
+  "label": "블루투스 이어폰",
+  "answers": [
+   "블루투스 이어폰",
+   "블루투스이어폰",
+   "무선 이어폰",
+   "무선이어폰",
+   "이어폰",
+   "이어버드",
+   "무선 이어버드",
+   "tws",
+   "earbuds",
+   "earphones",
+   "wireless earbuds",
+   "bluetooth earphones"
+  ],
+  "roi": {
+   "x": 90,
+   "y": 77,
+   "width": 477,
+   "height": 234
+  },
+  "iterations": 3,
+  "strokes": [
+   {
+    "kind": "bg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 435.2,
+      "y": 217.6
+     },
+     {
+      "x": 441.6,
+      "y": 268.8
+     }
+    ]
+   },
+   {
+    "kind": "bg",
+    "radius": 5,
+    "points": [
+     {
+      "x": 128.0,
+      "y": 192.0
+     },
+     {
+      "x": 166.4,
+      "y": 204.8
+     }
+    ]
+   }
+  ],
+  "credit": {
+   "title": "Earfun wireless black headphones, September 2024 02.jpg",
+   "author": "Chenspec",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Earfun_wireless_black_headphones,_September_2024_02.jpg",
+   "changes": "긴 변 640 px로 축소. 게임에서 GrabCut으로 상품을 분리하고 cv.inpaint로 지운 이미지를 만들어 보여 줌."
+  }
+ }
+]

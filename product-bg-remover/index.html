@@ -185,9 +185,16 @@
       <h1 class="wiki-title" id="wikiQuiz">오늘의 문제: 이 자리에는 무엇이 있었을까?</h1>
       <p class="wiki-from">누끼피디아, 사라진 상품을 맞히는 백과사전</p>
       <p class="help">상품을 지우고 그 자리를 주변 배경으로 채운(cv.inpaint) 사진만 보고 무엇이 있었는지 맞힙니다. 힌트는 하나씩 열 수 있고 열 때마다 점수가 깎입니다.</p>
+      <div class="quiz-random">
+        <button id="quizRandom" class="primary" type="button" disabled>🎲 랜덤 문제</button>
+        <span id="quizPackMsg" class="help">준비된 사진 5장 중 하나로, 누를 때마다 브라우저에서 바로 문제를 만듭니다.</span>
+      </div>
     <div id="quizPlay" class="quiz-play" hidden>
-      <div class="quiz-board">
-        <canvas id="quizCanvas" class="quiz-canvas" aria-label="퀴즈 이미지"></canvas>
+      <div>
+        <div class="quiz-board">
+          <canvas id="quizCanvas" class="quiz-canvas" aria-label="퀴즈 이미지"></canvas>
+        </div>
+        <p id="quizCredit" class="quiz-credit"></p>
       </div>
       <div class="quiz-side">
         <div class="quiz-score">점수 <b id="quizScore">100점</b></div>

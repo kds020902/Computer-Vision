@@ -1,6 +1,6 @@
 {
-  "when": "2026-11-24T15:58:58.995Z",
-  "base": "http://localhost:4321",
+  "when": "2026-11-24T16:01:28.069Z",
+  "base": "https://matsul.web.app",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
   "passed": 40,
   "failed": 0,
@@ -8,7 +8,7 @@
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 647 ms, page→ready 806 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 828 ms, page→ready 1809 ms, setRNGSeed=true"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -18,7 +18,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 322 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 234 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -143,7 +143,7 @@
     {
       "name": "quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched",
       "ok": true,
-      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 116 ms"
+      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 161 ms"
     },
     {
       "name": "quiz: hints open only in order; scores 100→85→70→50→25, wrong guess −5, normalised correct answer solves",
@@ -158,7 +158,7 @@
     {
       "name": "누끼피디아: 5 pack problems generated live (GrabCut+inpaint), each solvable by its label and credited (CC BY-SA)",
       "ok": true,
-      "detail": "gpu 836ms fg37.3% Δ153, headset 3689ms fg14.8% Δ125, phonewallet 1042ms fg65.3% Δ89, cap 1291ms fg45.2% Δ75, earbuds 1305ms fg23.1% Δ127"
+      "detail": "gpu 972ms fg37.3% Δ153, headset 4274ms fg14.8% Δ125, phonewallet 1504ms fg65.3% Δ89, cap 1463ms fg45.2% Δ75, earbuds 1351ms fg23.1% Δ127"
     },
     {
       "name": "누끼피디아: random button creates a new problem",

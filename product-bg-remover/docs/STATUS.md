@@ -2,6 +2,11 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-24 머리말 조정 (사용자 요청)
+
+- 머리말의 설명 문구("제품 사진 배경 제거기 · … 서버로 전송되지 않습니다.") 삭제. "누끾기"를 상단 막대 가운데에 배치(3열 그리드, 측정: 막대 중심 683 px = 제목 중심 683 px, 390 px 화면도 일치), 글자 크기 46px → calc(46px + 5pt) ≈ 52.7px.
+- 확인: e2e 40/40(로컬), 배포 9ae4746(Actions run 45431827260) 후 라이브 e2e 40/40. 보고서 캡처 갱신.
+
 ## 2026-11-24 누끼피디아 랜덤 문제 5개 (사용자 요청)
 
 - 사용자 결정: 인터넷 실시간 수집 대신 "재료를 미리 준비하고 문제는 누를 때 생성"(A안), 5문제(그래픽 카드·헤드셋·휴대폰 지갑·모자·블루투스 이어폰).
@@ -86,7 +91,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (8977753), 라이브 e2e 40/40** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (9ae4746), 라이브 e2e 40/40** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 

@@ -1,14 +1,14 @@
 {
-  "when": "2026-11-18T05:37:17.054Z",
+  "when": "2026-11-24T13:42:43.612Z",
   "base": "https://matsul.web.app",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
-  "passed": 33,
+  "passed": 36,
   "failed": 0,
   "results": [
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 767 ms, page→ready 1586 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 936 ms, page→ready 1958 ms, setRNGSeed=true"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -18,7 +18,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 233 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 244 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -136,9 +136,24 @@
       "detail": "photo-suitcase_r37_transparent.png (alpha min 0), photo-suitcase_r37_mask.png 500x375"
     },
     {
+      "name": "quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched",
+      "ok": true,
+      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 109 ms"
+    },
+    {
+      "name": "quiz: hints open only in order; scores 100→85→70→50→25, wrong guess −5, normalised correct answer solves",
+      "ok": true,
+      "detail": "100점 → 85점 → 70점 → 50점 → 25점 → 20점; 정답입니다! \"SUITCASE\" — 최종 20점 (힌트 4개, 오답 1번)"
+    },
+    {
+      "name": "quiz: giving up reveals the photo with 0 points",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "no external requests and no uploads (all processing in the browser)",
       "ok": true,
-      "detail": "17 requests, external 0, non-GET 0"
+      "detail": "18 requests, external 0, non-GET 0"
     },
     {
       "name": "no uncaught page errors",

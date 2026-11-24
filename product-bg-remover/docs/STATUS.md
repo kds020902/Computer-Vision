@@ -2,6 +2,15 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-24 확장 기능 "배경 퀴즈" 추가 (사용자 요청, 마감일)
+
+- 사용자 요청: 배경 제거기는 그대로 두고, 상품을 지운 배경만 보고 무엇인지 맞히는 게임을 확장 모드로 추가. 힌트는 하나씩 열리고 점수 차감(사용자가 "포켓피디아 형식"으로 설명. 진행 방식만 참고했고 포켓몬 이름·그림·로고·디자인은 사용하지 않음).
+- 구현: `src/opencv/quiz.ts`(cv.dilate → cv.inpaint TELEA, cv.kmeans K=3, cv.findContours), `src/core/quiz.ts`(정답 정규화·점수·조각 선택), `src/quiz-ui.ts`, 같은 Worker·같은 busy/취소/60초 규칙. 배경 제거 코드·평가 데이터·수치는 변경 없음.
+- 확인(이 컨테이너, Chromium 153 headless): typecheck·build 통과, 단위 19/19, P0 통과, e2e 36/36(로컬), 배포 dcf6d36(Actions run 45405905485) 후 라이브 e2e 36/36(`evidence/e2e-result-live-matsul.json`), CI windows·ubuntu 성공.
+- 퀴즈 측정값(여행가방 샘플): inpaint 124 ms, 상품 영역 평균 화소 차 95.0, 상품에서 떨어진 배경 0.14. 사용자 정답률·재미는 측정하지 않음(평가 대상 아님).
+- 한계: 큰 상품은 inpaint 번짐으로 위치가 드러남. 출제자와 풀이자가 같은 화면을 쓰는 방식(공유 링크 없음).
+- 이 변경은 Codex 검토를 받지 않았다.
+
 ## 2026-11-18 Codex 최종 확인 (6599377)
 
 Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwright 1.63.0, Python 3.12.14)에서 독립 확인하고 **N1~N4 해결, 신규 수정 요청 없음**으로 판정했다. Codex 보고 결과: 타입·빌드 통과, 단위 16/16, 평가 도구 12/12, 출처 검사기 8/8, P0 통과, e2e 33/33, 배포 JS 자산이 로컬 수정본과 SHA-256 일치. Codex가 이번에 하지 않은 것: 전체 ZIP 생성·해제, DOCX/PDF 시각 검사, Flickr 실페이지 재조회, Safari·Firefox·실기기. 원문·증거: `docs/reviews/codex-2026-11-18/confirmation-6599377/`. (위 수치는 Codex의 기록이며 Claude가 재실행한 결과가 아니다.)
@@ -61,7 +70,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (3c9d710), 라이브 e2e 33/33** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (dcf6d36), 라이브 e2e 36/36** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 

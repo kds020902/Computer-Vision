@@ -15,7 +15,7 @@ subtitle: "컴퓨터비전응용 OpenCV 자유주제 미니프로젝트 결과�
 | 실행 형태 | 정적 웹 앱. 브라우저의 Web Worker에서 OpenCV.js(WebAssembly)로 처리하며 사진을 서버로 보내지 않음 |
 | 개발·측정 환경 | Linux 6.18 (x86_64, Intel Xeon 2.1 GHz, 4코어), Node.js 22.23.4, Chromium 153 (Playwright headless) |
 | 주요 라이브러리 | OpenCV.js 4.13.0 공식 빌드(WASM 내장, 단일 스레드), Vite 8.3.8, TypeScript 7.0.2, Vitest 5.1.0; 평가 도구 Python 3 + Pillow 12.3 |
-| 배포 | Firebase Hosting (정적 파일만). 배포 URL: https://matsul.web.app (2026-11-24 배포, 커밋 dcf6d36) |
+| 배포 | Firebase Hosting (정적 파일만). 배포 URL: https://matsul.web.app (2026-11-24 배포, 커밋 f13af5a) |
 | 소스 | 제출 ZIP의 `source/` (GitHub 비공개 저장소에서 관리) |
 
 # 2. 문제 정의 및 목표
@@ -134,6 +134,10 @@ const binary = labelsToBinary(labels);                  // 1,3 → 255 / 0,2 →
 | 윤곽선 힌트 | `cv.findContours`(RETR_EXTERNAL) | 상품 바깥 경계선 |
 
 힌트는 정해진 순서로 하나씩만 열 수 있고 점수가 깎입니다. 100점에서 시작해 윤곽선 −15, 대표 색 −15, 실루엣 −20, 일부 조각 −25이며, 오답은 −5입니다. 정답은 대소문자·공백·기호를 무시하고 비교하고, 맞히거나 포기하면 원본을 공개합니다. 브라우저 검사로 상품 영역은 크게 바뀌고(평균 화소 차 95.0) 상품에서 떨어진 배경은 거의 그대로임(0.14)을 확인했습니다(여행가방 샘플, inpaint 124 ms).
+
+![일반 모드 누끾기(위)와 게임 모드 누끼피디아(아래)](images/mode-normal.png){width=100%}
+
+![게임 모드 누끼피디아: 윤곽선·대표 색 힌트를 연 상태](images/mode-game.png){width=100%}
 
 ![문제: 상품을 지운 배경](images/quiz-1-background-only.png){width=100%}
 

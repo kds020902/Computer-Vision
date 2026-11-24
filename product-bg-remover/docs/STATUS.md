@@ -2,6 +2,13 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-24 두 모드: 누끾기 / 누끼피디아 (사용자 요청)
+
+- 사용자 전달: **보고서 제출 기한은 2026-12-01**(사용자 확인 사항, 과제 원문으로는 확인하지 않음). 영상은 아직 녹화 전.
+- 일반 모드 이름 "누끾기"(루비 "nukkikki"), 제목·루비 모두 빨강→초록→파랑 그라데이션. 게임 모드 이름 "누끼피디아", 백과사전식 화면(왼쪽 로고·메뉴, 본문 문제, "문제 정보" 상자). 왼쪽 위 ON/OFF 스위치(role=switch)로 전환하며 `#game` 해시로 유지. 로고는 직접 그린 SVG(점선 누끼 + 돋보기)이고 위키백과 로고·글꼴은 쓰지 않았다.
+- 확인: typecheck·build, 단위 19/19, P0, e2e 38/38(로컬), 배포 f13af5a(Actions run 45409204928) 후 라이브 e2e 38/38, CI windows·ubuntu 성공. 라이트·다크·390 px 화면 캡처 확인.
+- 이 변경과 직전 퀴즈 추가는 Codex 검토를 받지 않았다.
+
 ## 2026-11-24 확장 기능 "배경 퀴즈" 추가 (사용자 요청, 마감일)
 
 - 사용자 요청: 배경 제거기는 그대로 두고, 상품을 지운 배경만 보고 무엇인지 맞히는 게임을 확장 모드로 추가. 힌트는 하나씩 열리고 점수 차감(사용자가 "포켓피디아 형식"으로 설명. 진행 방식만 참고했고 포켓몬 이름·그림·로고·디자인은 사용하지 않음).
@@ -70,7 +77,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (dcf6d36), 라이브 e2e 36/36** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (f13af5a), 라이브 e2e 38/38** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 
@@ -146,7 +153,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 1. 보고서·제출 ZIP의 **학번·이름** 입력: `python scripts/make_submission.py --student-id <학번> --name <이름> --video <영상경로>`.
 2. **본인 얼굴이 나오는 5~10분 시연 영상** 녹화(대본: `docs/PRESENTATION_SCRIPT.md`, 앱 주소 https://matsul.web.app).
 3. 보고서의 생성형 AI 사용 내역 표 확인·수정.
-4. LMS 실제 제출 위치 확인 후 2026-11-24(화) 23:55까지 제출.
+4. LMS 실제 제출 위치 확인 후 제출(사용자 전달 기한 2026-12-01).
 
 ## 다음 작업 (선택)
 

@@ -2,6 +2,12 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-25 영역 지정 버튼 2단계, 상단 박스 높이 통일 (사용자 요청)
+
+- 사진을 올려도 영역 지정이 켜지지 않음. "배경 제거"를 누르면 영역 지정이 켜지고 같은 크기의 버튼이 "제거하기"로 바뀜(사각형이 있어야 활성). "제거하기"로 GrabCut 실행 후 "배경 제거"로 복귀. Esc로 끄기, "영역" 도구·수치 입력도 켬. 결과가 있을 때 다시 돌리려면 두 번 누름(켜기 → 제거하기).
+- 상단 박스 3개(영역 지정·사진·저장) 높이를 가운데 사진 박스 높이로 통일(좌우는 내용이 길면 박스 안에서 스크롤). 안내 메시지는 고정 높이 칸이라 박스 높이가 변하지 않음. 측정 757/757/757 px(1366×900).
+- 확인: e2e 46/46(로컬), 배포 12e639d(Actions run 45529046950) 후 라이브 e2e 46/46.
+
 ## 2026-11-25 사진 입력을 가운데 상자로 이동 (사용자 요청) + 사용자 직접 수정 반영
 
 - 사용자가 GitHub 웹에서 직접 문구를 수정함(744346d, 6cd3499, 0ef388e, cfd7435: 안내 문구·로그·배경 안내). Claude 변경을 그 위에 rebase해 사용자 수정을 보존.
@@ -104,7 +110,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (6c3d214), 라이브 e2e 45/45** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (12e639d), 라이브 e2e 46/46** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 

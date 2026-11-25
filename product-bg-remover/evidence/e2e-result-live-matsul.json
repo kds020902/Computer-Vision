@@ -1,19 +1,24 @@
 {
-  "when": "2026-11-25T01:43:21.450Z",
+  "when": "2026-11-25T01:55:49.764Z",
   "base": "https://matsul.web.app",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
-  "passed": 45,
+  "passed": 46,
   "failed": 0,
   "results": [
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 875 ms, page→ready 1728 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 879 ms, page→ready 1750 ms, setRNGSeed=true"
     },
     {
       "name": "image box: click while empty opens the file dialog; sample buttons on the legend row inside the box; old input panel removed",
       "ok": true,
       "detail": "{\"sameRow\":true,\"inside\":true,\"leftPanelDrop\":false}"
+    },
+    {
+      "name": "upload does not arm ROI; 배경 제거 → 제거하기 (same size, disabled until a ROI); the three top boxes have the centre box height",
+      "ok": true,
+      "detail": "{\"pre\":\"✂ 배경 제거\",\"armed\":\"✂ 제거하기\",\"heights\":[757,757,757]}"
     },
     {
       "name": "F03 ROI from reverse drag maps to image pixels",
@@ -28,7 +33,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 259 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 240 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -103,7 +108,7 @@
     {
       "name": "image box: paste (Ctrl+V) and drag-and-drop load a photo; paste inside a text field is ignored",
       "ok": true,
-      "detail": "clipboard.png:5"
+      "detail": "clipboard.png:6"
     },
     {
       "name": "R4 slow sample A then local file B: B stays loaded",
@@ -143,7 +148,7 @@
     {
       "name": "N2 JSON records the base ROI run (iterations, hash) and replaying it reproduces the correction result exactly",
       "ok": true,
-      "detail": "base 1 iter 1baa172f, base 3 iter 76cbb361, replay diff 0/187500 px"
+      "detail": "base 1 iter 1baa172f, base 3 iter b7d8eb3a, replay diff 0/187500 px"
     },
     {
       "name": "N1 file name, content and notice stay consistent when background/photo change during encoding",
@@ -158,12 +163,12 @@
     {
       "name": "RGB lamp: title gradient flows (animated background position) with a cycling glow",
       "ok": true,
-      "detail": "{\"name\":\"rgb-flow, rgb-glow\",\"a\":\"0% 50%\",\"b\":\"17.5009% 50%\"}"
+      "detail": "{\"name\":\"rgb-flow, rgb-glow\",\"a\":\"0% 50%\",\"b\":\"17.5012% 50%\"}"
     },
     {
       "name": "quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched",
       "ok": true,
-      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 112 ms"
+      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 121 ms"
     },
     {
       "name": "answer field: setter can show/hide it with a preview of accepted answers; hidden again once the quiz is made",
@@ -183,7 +188,7 @@
     {
       "name": "누끼피디아: 5 pack problems generated live (GrabCut+inpaint), each solvable by its label and credited (CC BY-SA)",
       "ok": true,
-      "detail": "gpu 1036ms fg37.3% Δ153, headset 4162ms fg14.8% Δ125, phonewallet 1204ms fg65.3% Δ89, cap 1685ms fg45.2% Δ75, earbuds 1610ms fg23.1% Δ127"
+      "detail": "gpu 1013ms fg37.3% Δ153, headset 4243ms fg14.8% Δ125, phonewallet 1364ms fg65.3% Δ89, cap 1617ms fg45.2% Δ75, earbuds 1504ms fg23.1% Δ127"
     },
     {
       "name": "누끼피디아: random button creates a new problem",
@@ -198,7 +203,7 @@
     {
       "name": "no external requests and no uploads (all processing in the browser)",
       "ok": true,
-      "detail": "25 requests, external 0, non-GET 0"
+      "detail": "26 requests, external 0, non-GET 0"
     },
     {
       "name": "no uncaught page errors",

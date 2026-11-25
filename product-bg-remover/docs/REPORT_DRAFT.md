@@ -15,7 +15,7 @@ subtitle: "컴퓨터비전응용 OpenCV 자유주제 미니프로젝트 결과�
 | 실행 형태 | 정적 웹 앱. 브라우저의 Web Worker에서 OpenCV.js(WebAssembly)로 처리하며 사진을 서버로 보내지 않음 |
 | 개발·측정 환경 | Linux 6.18 (x86_64, Intel Xeon 2.1 GHz, 4코어), Node.js 22.23.4, Chromium 153 (Playwright headless) |
 | 주요 라이브러리 | OpenCV.js 4.13.0 공식 빌드(WASM 내장, 단일 스레드), Vite 8.3.8, TypeScript 7.0.2, Vitest 5.1.0; 평가 도구 Python 3 + Pillow 12.3 |
-| 배포 | Firebase Hosting (정적 파일만). 배포 URL: https://matsul.web.app (2026-11-24 배포, 커밋 9ae4746) |
+| 배포 | Firebase Hosting (정적 파일만). 배포 URL: https://matsul.web.app (2026-11-25 배포, 커밋 dd28764) |
 | 소스 | 제출 ZIP의 `source/` (GitHub 비공개 저장소에서 관리) |
 
 # 2. 문제 정의 및 목표

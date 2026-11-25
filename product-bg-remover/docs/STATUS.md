@@ -2,6 +2,13 @@
 
 기준일: 2026-11-18 · 담당: Claude (Claude Code, 클라우드 세션) · 저장소: `kds020902/Computer-Vision` (비공개) `main`, 폴더 `product-bg-remover/`
 
+## 2026-11-25 사진 입력을 가운데 상자로 이동 (사용자 요청) + 사용자 직접 수정 반영
+
+- 사용자가 GitHub 웹에서 직접 문구를 수정함(744346d, 6cd3499, 0ef388e, cfd7435: 안내 문구·로그·배경 안내). Claude 변경을 그 위에 rebase해 사용자 수정을 보존.
+- 왼쪽 "사진 넣기" 칸 삭제. 가운데 사진 상자: 비어 있을 때 클릭 → 파일 창, 끌어놓기, Ctrl+V 이미지 붙여넣기(입력칸에 붙여넣을 때와 게임 모드에서는 무시). 사진이 들어간 뒤 상자 클릭·드래그는 영역 지정/브러시 전용(파일 창 안 열림). 샘플 버튼 4개는 범례 줄 오른쪽(760 px 미만에서만 줄바꿈). 새 안내 문구는 추가하지 않음.
+- 붙여넣기 처리기가 문서 자체가 대상일 때 오류를 내던 결함을 검사 중 발견해 수정.
+- 확인: e2e 45/45(로컬), 배포 6c3d214(Actions run 45527552560) 후 라이브 e2e 45/45.
+
 ## 2026-11-25 제목 RGB 효과, 정답 확인 (사용자 요청)
 
 - 사용자 표현 "RPG 램프"는 RGB 조명 효과로 해석(사용자에게 알림). 제목 글자(누끾기·루비·누끼피디아)에 빨강→초록→파랑 그라데이션이 4초 주기로 흐르고 빛 번짐 색이 순환. 움직임 줄이기 설정(prefers-reduced-motion)에서는 정지.
@@ -97,7 +104,7 @@ Codex가 커밋 6599377을 Windows(한글·공백 경로, Node 24.19.0, Playwrig
 | P1 기본 분할 (F01~F04, F06, F10, F11) | **완료** | `evidence/e2e-result.json` |
 | P2 보정·합성 (F05, F07~F09) | **완료** | 같은 파일, PNG 픽셀 검사 포함 |
 | P3 실사 평가 (IoU/F1/시간, B0~B3, 실패 4건) | **완료** | `evaluation/results-real/`, `evaluation/failures.csv` |
-| P4 통합·배포 | **완료: https://matsul.web.app (dd28764), 라이브 e2e 42/42** | `evidence/e2e-result-live-matsul.json` |
+| P4 통합·배포 | **완료: https://matsul.web.app (6c3d214), 라이브 e2e 45/45** | `evidence/e2e-result-live-matsul.json` |
 | P5 제출 준비 | **초안 완료** | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION_SCRIPT.md`, `scripts/make_submission.py` |
 | 학번·이름·얼굴 녹화·LMS 제출 | **사용자 행동 필요** | 에이전트가 대신할 수 없음 |
 

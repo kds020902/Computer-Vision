@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-25T01:40:53.970Z",
+  "when": "2026-11-25T01:44:50.879Z",
   "base": "http://localhost:4321",
   "browser": "Chromium 153.0.8010.12 (headless, Playwright)",
   "passed": 45,
@@ -8,7 +8,7 @@
     {
       "name": "F01 runtime: run button disabled before ready, then OpenCV ready",
       "ok": true,
-      "detail": "version 4.13.0, worker init 642 ms, page→ready 786 ms, setRNGSeed=true"
+      "detail": "version 4.13.0, worker init 703 ms, page→ready 838 ms, setRNGSeed=true"
     },
     {
       "name": "image box: click while empty opens the file dialog; sample buttons on the legend row inside the box; old input panel removed",
@@ -28,7 +28,7 @@
     {
       "name": "F04 real GrabCut result (GC_INIT_WITH_RECT, labels 0..3, non-empty foreground)",
       "ok": true,
-      "detail": "iterations undefined, grabCut 240 ms, labels [122400,0,25388,25012], fg 25012px"
+      "detail": "iterations undefined, grabCut 281 ms, labels [122400,0,25388,25012], fg 25012px"
     },
     {
       "name": "F11 run settings JSON has ROI, iterations, timings, OpenCV version",
@@ -158,12 +158,12 @@
     {
       "name": "RGB lamp: title gradient flows (animated background position) with a cycling glow",
       "ok": true,
-      "detail": "{\"name\":\"rgb-flow, rgb-glow\",\"a\":\"0% 50%\",\"b\":\"17.5016% 50%\"}"
+      "detail": "{\"name\":\"rgb-flow, rgb-glow\",\"a\":\"0% 50%\",\"b\":\"17.0845% 50%\"}"
     },
     {
       "name": "quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched",
       "ok": true,
-      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 114 ms"
+      "detail": "mean |diff| inside 95.0, outside 0.14, inpaint 147 ms"
     },
     {
       "name": "answer field: setter can show/hide it with a preview of accepted answers; hidden again once the quiz is made",
@@ -183,7 +183,7 @@
     {
       "name": "누끼피디아: 5 pack problems generated live (GrabCut+inpaint), each solvable by its label and credited (CC BY-SA)",
       "ok": true,
-      "detail": "gpu 871ms fg37.3% Δ153, headset 3886ms fg14.8% Δ125, phonewallet 1059ms fg65.3% Δ89, cap 1473ms fg45.2% Δ75, earbuds 1394ms fg23.1% Δ127"
+      "detail": "gpu 984ms fg37.3% Δ153, headset 4480ms fg14.8% Δ125, phonewallet 1031ms fg65.3% Δ89, cap 1454ms fg45.2% Δ75, earbuds 1551ms fg23.1% Δ127"
     },
     {
       "name": "누끼피디아: random button creates a new problem",

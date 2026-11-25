@@ -374,7 +374,7 @@ async function segment(mode: 'rect' | 'mask') {
       s.baseLabels = new Uint8Array(s.labels);
       s.baseRun = { resultId: jobId, imageId, roi: { ...applied.roi }, iterations, postprocess, rngSeed: RNG_SEED,
         labelsFnv1a: fnv1aHex(s.baseLabels), opencvVersion: engine.state.kind === 'ready' ? engine.state.version : 'unknown' };
-      if (dropsStrokes) { s.strokes = []; log('영역 기반으로 다시 분할해 보정 획을 초기화했습니다.'); }
+      if (dropsStrokes) { s.strokes = []; log('보정 획을 초기화했습니다.'); }
     }
     const fgPixels = s.binary.reduce((n, v) => n + (v ? 1 : 0), 0);
     s.lastRun = {

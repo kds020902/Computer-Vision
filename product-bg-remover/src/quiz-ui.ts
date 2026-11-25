@@ -131,7 +131,7 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
       }
       const item = items.find((x) => x.id === id);
       if (!item) throw new Error(`문제 ${id}가 없습니다.`);
-      packMsg.textContent = `문제 만드는 중… 사진을 불러와 GrabCut으로 상품을 분리하고 inpaint로 지우고 있습니다.`;
+      packMsg.textContent = `문제 만드는 중…`;
       const t0 = performance.now();
       const blob = await (await fetch(item.file)).blob();
       const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });

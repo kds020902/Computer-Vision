@@ -34,9 +34,9 @@
 
       <div class="step">
         <h2><span class="num">2</span> 상품 영역 지정</h2>
-        <p class="help">사진 위에서 드래그해 <b>상품 전체를 감싸는 사각형</b>을 그립니다. 바깥은 확실한 배경으로 쓰이므로 주변 배경을 조금 남겨 주세요.</p>
+        <p class="help">사진속 <b>상품을 드래그 해서</b> 영역을 지정하세요.</b></b></p>
         <details class="roi-keys">
-          <summary>키보드로 영역 입력 (작업 이미지 픽셀)</summary>
+          <summary>수치로 직접 입력하기</summary>
           <form id="roiForm" class="roi-form">
             <label>x <input id="roiX" type="number" min="0" step="1" inputmode="numeric" /></label>
             <label>y <input id="roiY" type="number" min="0" step="1" inputmode="numeric" /></label>
@@ -71,7 +71,7 @@
           <button id="undo" disabled>↶ 획 취소</button>
           <button id="clearStrokes" disabled>획 모두 지우기</button>
         </div>
-        <label class="check"><input id="post" type="checkbox" /> 3×3 열림·닫힘 후처리 (기본 끔)</label>
+        <label class="check"><input id="post" type="checkbox" /> 3×3 열림·닫힘 후처리</label>
         <button id="recompute" class="primary" disabled>↻ 다시 계산</button>
         <p id="strokeInfo" class="help"></p>
       </div>

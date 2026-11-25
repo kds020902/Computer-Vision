@@ -243,3 +243,20 @@ body.game .brand-wrap { display: none; }
 .answer-row button[aria-pressed="true"] { border-color: var(--accent-2); color: var(--accent-2); }
 .answer-preview { color: var(--text); }
 .answer-preview b { color: var(--accent-2); }
+
+/* Central image box = image input (click while empty, drop, paste) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.stage-wrap:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.stage-wrap.over { outline: 3px dashed var(--accent-2); outline-offset: -3px; }
+body:not(.has-image) .overlay { cursor: pointer !important; }
+.stage-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.stage-foot .samples { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.stage-foot .samples button { font-size: 12px; padding: 3px 9px; }
+.stage-foot { flex-wrap: nowrap; }
+.stage-foot .legend { gap: 10px; flex-wrap: nowrap; white-space: nowrap; flex: none; }
+.stage-foot .samples { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+.stage-foot .samples button { font-size: 11px; padding: 2px 7px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .stage-foot { flex-wrap: wrap; }
+  .stage-foot .samples { flex-wrap: wrap; justify-content: flex-start; margin-left: 0; }
+}

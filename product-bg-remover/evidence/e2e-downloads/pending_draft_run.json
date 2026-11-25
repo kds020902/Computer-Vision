@@ -5,7 +5,7 @@
   },
   "opencv": {
     "version": "4.13.0",
-    "initMs": 482,
+    "initMs": 639,
     "rngSeedSupported": true
   },
   "image": {
@@ -96,12 +96,12 @@
     "strokes": 1,
     "strokePoints": 9,
     "timings": {
-      "buildMs": 1.1000000000931323,
-      "grabCutMs": 133,
-      "postMs": 0.7999999999301508,
-      "totalMs": 134.90000000002328
+      "buildMs": 1.5,
+      "grabCutMs": 294.19999999995343,
+      "postMs": 1,
+      "totalMs": 296.69999999995343
     },
-    "roundTripMs": 135.59999999997672,
+    "roundTripMs": 297.5999999999767,
     "labelCounts": [
       125728,
       0,
@@ -110,7 +110,7 @@
     ],
     "foregroundPixels": 24582,
     "heapBytes": 134217728,
-    "at": "2026-11-25T00:59:31.258Z",
+    "at": "2026-11-25T01:36:10.475Z",
     "rngSeed": 12345
   },
   "pendingDraft": {

@@ -82,13 +82,27 @@ try {
   check('F01 runtime: run button disabled before ready, then OpenCV ready', disabledEarly && rt.kind === 'ready',
     `version ${rt.version}, worker init ${Math.round(rt.initMs)} ms, page→ready ${Date.now() - t0} ms, setRNGSeed=${rt.hasSetRNGSeed}`);
 
+  // 1b. The central image box is the input: click while empty opens the file dialog; samples sit beside the legend.
+  let choosers = 0;
+  page.on('filechooser', () => { choosers++; });
+  const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.click('#overlay')]);
+  const foot = await page.evaluate(() => { const c = document.querySelector('.center').getBoundingClientRect(), l = document.querySelector('.legend').getBoundingClientRect(), sm = document.querySelector('.stage-foot .samples').getBoundingClientRect();
+    return { sameRow: Math.abs(l.top - sm.top) < 6, inside: sm.right <= c.right && sm.left >= c.left, leftPanelDrop: !!document.getElementById('drop') }; });
+  check('image box: click while empty opens the file dialog; sample buttons on the legend row inside the box; old input panel removed',
+    !!fc && foot.sameRow && foot.inside && !foot.leftPanelDrop, JSON.stringify(foot));
+
   // 2. Sample → ROI → GrabCut → transparent PNG.
   await page.click('button[data-sample="synthetic-simple"]');
   await page.waitForFunction(() => window.__app.session?.work.width === 480);
   await dragImage([[330, 320], [150, 40]]); // drag from bottom-right to top-left: direction must not matter
   const roi = await app(() => window.__app.session.roi);
+  const choosersAfterRoi = choosers;
   check('F03 ROI from reverse drag maps to image pixels', roi && Math.abs(roi.x - 150) <= 1 && Math.abs(roi.y - 40) <= 1 &&
     Math.abs(roi.width - 180) <= 2 && Math.abs(roi.height - 280) <= 2, JSON.stringify(roi));
+  await page.mouse.click((await toClient(240, 200)).x, (await toClient(240, 200)).y); // a plain click on the loaded image
+  check('image box: with a photo loaded, ROI drags and clicks never open the file dialog', choosersAfterRoi === 1 && choosers === 1 &&
+    (await app(() => window.__app.session.name)) === 'synthetic-simple.png', `file dialogs opened: ${choosers}`);
+  await dragImage([[330, 320], [150, 40]]);
   await page.click('#run');
   await waitPhase('result-ready');
   const run1 = await app(() => window.__app.session.lastRun);
@@ -211,6 +225,34 @@ try {
   await page.click('#run');
   await waitPhase('result-ready');
   check('F10 recovers with a normal input after errors', w === 600);
+
+  // 7a. Paste from the clipboard and drop onto the image box load a photo; pasting into a text field does not.
+  const b64 = readFileSync(join(INPUTS, 'portrait.png')).toString('base64');
+  await page.evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const dt = new DataTransfer(); dt.items.add(new File([bytes], 'image.png', { type: 'image/png' }));
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+  }, b64);
+  await page.waitForFunction(() => window.__app.session?.name === 'clipboard.png', null, { timeout: 10_000 });
+  const pastedW = await app(() => window.__app.session.work.width);
+  await page.evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const dt = new DataTransfer(); dt.items.add(new File([bytes], 'image.png', { type: 'image/png' }));
+    const input = document.getElementById('roiX'); input.focus();
+    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+  }, b64);
+  await page.waitForTimeout(600);
+  const afterFieldPaste = await app(() => window.__app.session.name + ':' + window.__app.session.imageId);
+  const smallB64 = readFileSync(join(INPUTS, 'small-with-alpha.png')).toString('base64');
+  await page.evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const dt = new DataTransfer(); dt.items.add(new File([bytes], 'dropped.png', { type: 'image/png' }));
+    const el = document.getElementById('stageWrap');
+    for (const t of ['dragenter', 'dragover', 'drop']) el.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, smallB64);
+  await page.waitForFunction(() => window.__app.session?.name === 'dropped.png', null, { timeout: 10_000 });
+  check('image box: paste (Ctrl+V) and drag-and-drop load a photo; paste inside a text field is ignored',
+    pastedW === 600 && afterFieldPaste.startsWith('clipboard.png') && (await app(() => window.__app.session.work.width)) === 120, afterFieldPaste);
 
   // 7b. Codex R4: a slow earlier selection must not replace a later one.
   await page.route('**/samples/photo-vase.jpg', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });

@@ -15,7 +15,6 @@ const RNG_SEED = 12345;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const runtimeEl = $('runtime');
 const fileInput = $<HTMLInputElement>('file');
-const drop = $('drop');
 const samplesEl = $('samples');
 const itersSel = $<HTMLSelectElement>('iters');
 const runBtn = $<HTMLButtonElement>('run');
@@ -226,14 +225,35 @@ fileInput.addEventListener('change', () => {
   if (f) void loadFile(f, f.name, ++loadSeq);
   fileInput.value = ''; // allow choosing the same file again
 });
-['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
-drop.addEventListener('drop', (e) => {
+// The central image box is the input: click it while it is empty, drop a file on it, or paste an image.
+// Once a photo is loaded, clicks and drags on the box belong to ROI/brush work and never open the file dialog.
+const stageWrap = $('stageWrap');
+const isGame = () => document.body.classList.contains('game');
+overlay.addEventListener('click', () => { if (!session && phase !== 'processing') fileInput.click(); });
+stageWrap.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target === stageWrap) { e.preventDefault(); fileInput.click(); }
+});
+const hasFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+['dragenter', 'dragover'].forEach((t) => stageWrap.addEventListener(t, (e) => {
+  if (!hasFiles(e as DragEvent)) return;
+  e.preventDefault(); stageWrap.classList.add('over');
+}));
+['dragleave', 'drop'].forEach((t) => stageWrap.addEventListener(t, () => stageWrap.classList.remove('over')));
+document.addEventListener('paste', (e) => {
+  if (isGame()) return;
+  const t = e.target;
+  if (t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"]')) return; // pasting text into a field
+  const item = Array.from(e.clipboardData?.items ?? []).find((it) => it.kind === 'file' && it.type.startsWith('image/'));
+  const f = item?.getAsFile();
+  if (!f) return;
+  e.preventDefault();
+  void loadFile(f, f.name && f.name !== 'image.png' ? f.name : 'clipboard.png', ++loadSeq);
+});
+stageWrap.addEventListener('drop', (e) => {
   e.preventDefault();
   const f = (e as DragEvent).dataTransfer?.files?.[0];
   if (f) void loadFile(f, f.name, ++loadSeq);
 });
-drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
 
 for (const s of SAMPLES) {
   const b = document.createElement('button');
@@ -598,6 +618,7 @@ function updateControls() {
 }
 
 function render() {
+  document.body.classList.toggle('has-image', !!session);
   drawStage();
   drawOverlay();
   updateControls();

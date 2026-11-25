@@ -175,9 +175,22 @@ a { color: var(--accent-2); }
 .mode-toggle[aria-checked="true"] .mode-track { background: linear-gradient(90deg, rgb(255,0,0), rgb(0,190,0), rgb(0,80,255)); }
 .mode-toggle[aria-checked="true"] .mode-knob { transform: translateX(20px); }
 .mode-text b { min-width: 2.2em; display: inline-block; }
+/* RGB "gaming lamp": the red -> green -> blue gradient flows through the letters and the glow cycles colour. */
 .rgb-text, .brand, .brand rt, .wiki-name {
-  background: linear-gradient(90deg, rgb(255,0,0), rgb(0,190,0) 50%, rgb(0,80,255));
+  background: linear-gradient(90deg, rgb(255,0,0), rgb(0,190,0), rgb(0,80,255), rgb(255,0,0), rgb(0,190,0), rgb(0,80,255), rgb(255,0,0));
+  background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rgb-flow 4s linear infinite, rgb-glow 4s linear infinite;
+}
+.brand rt { filter: none; animation: rgb-flow 4s linear infinite; }
+@keyframes rgb-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes rgb-glow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 0, 0, .55)); }
+  33% { filter: drop-shadow(0 0 6px rgba(0, 190, 0, .55)); }
+  66% { filter: drop-shadow(0 0 6px rgba(0, 80, 255, .55)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgb-text, .brand, .brand rt, .wiki-name { animation: none; }
 }
 .top h1.brand { display: inline-block; margin: 0; font-size: 46px; line-height: 1.15; font-weight: 900; letter-spacing: .02em; }
 .top h1.brand rt { font-size: 15px; font-weight: 800; letter-spacing: .18em; }
@@ -223,3 +236,10 @@ body.game .brand-wrap { display: none; }
   .top .brand-wrap { grid-column: 1 / -1; grid-row: 2; }
   .top .runtime { grid-column: 2; grid-row: 1; }
 }
+
+.answer-row { display: flex; gap: 6px; min-width: 0; }
+.answer-row input { flex: 1; min-width: 0; }
+.answer-row button { white-space: nowrap; }
+.answer-row button[aria-pressed="true"] { border-color: var(--accent-2); color: var(--accent-2); }
+.answer-preview { color: var(--text); }
+.answer-preview b { color: var(--accent-2); }

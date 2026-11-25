@@ -215,8 +215,12 @@
       <p class="help" id="quizNeedResult">누끾기(일반 모드)에서 사진을 넣고 배경 제거를 실행한 뒤, 여기서 정답을 입력하고 문제를 만듭니다.</p>
     <div class="quiz-setup">
       <label for="quizAnswer">정답 (출제자만 입력, 여러 개는 쉼표로)</label>
-      <input id="quizAnswer" type="password" autocomplete="off" placeholder="예: 여행가방, 캐리어, suitcase" />
+      <div class="answer-row">
+        <input id="quizAnswer" type="password" autocomplete="off" placeholder="예: 여행가방, 캐리어, suitcase" />
+        <button id="quizAnswerToggle" type="button" aria-pressed="false" aria-controls="quizAnswer" title="입력한 정답을 출제자가 확인합니다">👁 보기</button>
+      </div>
       <button id="quizMake" class="primary" disabled>현재 결과로 퀴즈 만들기</button>
+      <p id="quizAnswerPreview" class="help answer-preview" hidden></p>
       <p id="quizSetupMsg" class="help">누끾기(일반 모드)에서 배경 제거를 먼저 실행한 뒤 정답을 입력하세요.</p>
     </div>
 

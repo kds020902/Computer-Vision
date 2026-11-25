@@ -360,9 +360,19 @@ try {
     normalHead.base === '누끾기' && normalHead.rt === 'nukkikki' && normalHead.clip === 'text' && /rgb\(255, 0, 0\)/.test(normalHead.img) && !normalHead.quizVisible &&
     gameHead.mode === 'game' && gameHead.checked === 'true' && gameHead.state === 'ON' && gameHead.name === '누끼피디아' && gameHead.logo && gameHead.normalHidden && /누끼피디아/.test(gameHead.title) && gameHead.hash === '#game',
     JSON.stringify({ normalHead: { ...normalHead, img: normalHead.img.slice(0, 40) }, gameHead }));
+  const lamp = await page.evaluate(async () => {
+    const el = document.querySelector('.wiki-name'), a = getComputedStyle(el).backgroundPosition;
+    await new Promise((r) => setTimeout(r, 700));
+    return { name: getComputedStyle(el).animationName, a, b: getComputedStyle(el).backgroundPosition };
+  });
+  check('RGB lamp: title gradient flows (animated background position) with a cycling glow', /rgb-flow/.test(lamp.name) && /rgb-glow/.test(lamp.name) && lamp.a !== lamp.b, JSON.stringify(lamp));
   await page.click('#quizMake');
   const noAnswerMsg = (await page.locator('#quizSetupMsg').textContent()).trim();
   await page.fill('#quizAnswer', '여행가방, 캐리어, suitcase');
+  const hiddenType = await page.locator('#quizAnswer').getAttribute('type');
+  await page.click('#quizAnswerToggle');
+  const shown = { type: await page.locator('#quizAnswer').getAttribute('type'), preview: (await page.locator('#quizAnswerPreview').textContent()).trim(),
+    previewVisible: await page.locator('#quizAnswerPreview').isVisible(), pressed: await page.locator('#quizAnswerToggle').getAttribute('aria-pressed') };
   await page.click('#quizMake');
   await page.waitForFunction(() => window.__app.quiz, null, { timeout: 60_000 });
   const qa = await page.evaluate(() => {
@@ -375,6 +385,7 @@ try {
       if (q.binary[i]) { inD += d; inN++; } else if (!near(x, y)) { outD += d; outN++; }
     }
     return { inside: inD / inN, outside: outD / outN, colors: q.prep.colors.length, outlines: q.prep.outlines.length, answerField: document.getElementById('quizAnswer').value,
+      answerType: document.getElementById('quizAnswer').type, previewHidden: document.getElementById('quizAnswerPreview').hidden,
       inpaintMs: q.prep.timings.inpaintMs, sameMask: s.binary.reduce((n, v) => n + (v ? 1 : 0), 0) };
   });
   check('quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched',
@@ -388,6 +399,9 @@ try {
   await page.fill('#quizGuess', '  SUITCASE '); await page.press('#quizGuess', 'Enter');
   const solved = await app(() => window.__app.quiz.finished);
   const status = (await page.locator('#quizStatus').textContent()).trim();
+  check('answer field: setter can show/hide it with a preview of accepted answers; hidden again once the quiz is made',
+    hiddenType === 'password' && shown.type === 'text' && shown.pressed === 'true' && shown.previewVisible && /인정되는 정답 3개/.test(shown.preview) && /캐리어/.test(shown.preview) &&
+    qa.answerType === 'password' && qa.previewHidden, JSON.stringify(shown));
   check('quiz: hints open only in order; scores 100→85→70→50→25, wrong guess −5, normalised correct answer solves',
     lockedSecond && scores.join(' ') === '100점 85점 70점 50점 25점 20점' && solved === 'solved' && /정답입니다/.test(status), `${scores.join(' → ')}; ${status}`);
   await page.fill('#quizAnswer', 'x'); await page.click('#quizMake'); await page.waitForFunction(() => !window.__app.quiz.finished);

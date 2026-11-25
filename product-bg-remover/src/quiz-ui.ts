@@ -50,6 +50,28 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => QuizSource | null; log: (t: string) => void }) {
   const makeBtn = $<HTMLButtonElement>('quizMake');
   const answerIn = $<HTMLInputElement>('quizAnswer');
+  const answerToggle = $<HTMLButtonElement>('quizAnswerToggle');
+  const answerPreview = $('quizAnswerPreview');
+  // The setter can show the answer field to check it (the player should not be looking yet).
+  function setAnswerVisible(show: boolean) {
+    answerIn.type = show ? 'text' : 'password';
+    answerToggle.setAttribute('aria-pressed', String(show));
+    answerToggle.textContent = show ? '🙈 숨기기' : '👁 보기';
+    updateAnswerPreview();
+  }
+  function updateAnswerPreview() {
+    const show = answerIn.type === 'text';
+    const raw = answerIn.value.split(/[,/]/).map((x) => x.trim()).filter(Boolean);
+    answerPreview.hidden = !show;
+    answerPreview.replaceChildren();
+    if (!show) return;
+    if (raw.length === 0) { answerPreview.textContent = '아직 입력한 정답이 없습니다.'; return; }
+    answerPreview.append(`인정되는 정답 ${parseAnswers(answerIn.value).length}개: `);
+    raw.forEach((r, i) => { const b = document.createElement('b'); b.textContent = r; answerPreview.append(...(i ? [' · ', b] : [b])); });
+    answerPreview.append(' (띄어쓰기·대소문자·기호는 무시하고 비교)');
+  }
+  answerToggle.addEventListener('click', () => setAnswerVisible(answerIn.type === 'password'));
+  answerIn.addEventListener('input', updateAnswerPreview);
   const setupMsg = $('quizSetupMsg');
   const play = $('quizPlay');
   const canvas = $<HTMLCanvasElement>('quizCanvas');
@@ -160,6 +182,7 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
       startQuiz({ name: src.name, label: null, credit: null, packId: null, genMs: null, width: src.width, height: src.height, original, binary, prep, answers },
         src.imageId * 7919 + 1);
       answerIn.value = '';
+      setAnswerVisible(false);
       setSetup(`퀴즈 준비 완료 (inpaint ${Math.round(prep.timings.inpaintMs)} ms). 정답 입력칸은 비웠습니다. 화면을 다른 사람에게 보여 주세요.` +
         (src.pending ? ' 참고: 반영되지 않은 보정 획이 있어 마지막 계산 결과의 마스크를 썼습니다.' : ''));
       opts.log(`배경 퀴즈 생성: ${src.name}, 정답 ${answers.length}개, inpaint ${prep.timings.inpaintMs.toFixed(0)} ms`);

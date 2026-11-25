@@ -260,3 +260,17 @@ body:not(.has-image) .overlay { cursor: pointer !important; }
   .stage-foot { flex-wrap: wrap; }
   .stage-foot .samples { flex-wrap: wrap; justify-content: flex-start; margin-left: 0; }
 }
+
+/* ROI is armed only after pressing '배경 제거' */
+body.has-image .overlay:not(.armed) { cursor: default !important; }
+#run { height: 40px; }
+#run[aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); }
+
+/* The three top boxes share the centre box's height (left/right scroll if their content is longer). */
+.layout { align-items: stretch; }
+@media (min-width: 1001px) {
+  .layout > .steps, .layout > .side { contain: size; overflow-y: auto; }
+}
+/* Fixed slot for the status message so the centre box (and the row) never changes height. */
+#message.message { height: 58px; overflow-y: auto; font-size: 13px; line-height: 1.45; padding: 7px 12px; flex: none; }
+#message.message[hidden] { display: block !important; visibility: hidden; }

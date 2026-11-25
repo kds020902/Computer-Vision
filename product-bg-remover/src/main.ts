@@ -113,6 +113,8 @@ let loadSeq = 0;
 let bgSeq = 0;
 let phase: Phase = 'idle';
 let tool: Tool = 'rect';
+// ROI selection is armed only after pressing '배경 제거' (button then reads '제거하기'). Uploading a photo arms nothing.
+let roiMode = false;
 let view: View = 'original';
 type BgKind = 'transparent' | 'solid' | 'image';
 let bgKind: BgKind = 'transparent';
@@ -198,6 +200,7 @@ async function loadFile(file: Blob, name: string, token: number) {
       strokes: [], lastRun: null,
     };
     syncRoiInputs(null);
+    roiMode = false;
     phase = 'image-ready';
     view = 'original';
     setTool('rect');
@@ -210,7 +213,7 @@ async function loadFile(file: Blob, name: string, token: number) {
     const notes: string[] = [];
     if (hadResult) notes.push('이전 결과를 지우고 새 사진을 불러왔습니다.');
     if (session.hadTransparency) notes.push('이 사진에는 이미 투명한 부분이 있습니다. 원래 투명했던 픽셀은 결과에서도 투명하게 유지됩니다.');
-    notes.push('상품 전체를 감싸도록 사진 위에서 드래그하세요.');
+    notes.push('"배경 제거"를 누른 뒤 상품 전체를 감싸도록 드래그하세요.');
     showMessage(notes.join(' '), 'info');
     render();
   } catch (e) {
@@ -288,7 +291,10 @@ overlay.addEventListener('pointerdown', (e) => {
   if (!session || phase === 'processing' || e.button !== 0) return;
   overlay.setPointerCapture(e.pointerId);
   const p = pointerToImage(e);
-  if (tool === 'rect') drag = { kind: 'rect', start: p, cur: p };
+  if (tool === 'rect') {
+    if (!roiMode) return; // not armed: uploading a photo must not start region selection
+    drag = { kind: 'rect', start: p, cur: p };
+  }
   else {
     if (!session.baseLabels) return;
     drag = { kind: 'stroke', stroke: { kind: tool, radius: Number(brush.value), points: [p] } };
@@ -332,6 +338,7 @@ function applyRoi(r: Rect) {
   if (err) { showMessage(err, 'error'); render(); return; }
   const changed = !!s.baseLabels;
   s.roi = r;
+  roiMode = true;
   s.baseLabels = s.labels = s.binary = null; s.baseRun = null;
   s.strokes = []; s.lastRun = null;
   phase = 'image-ready';
@@ -340,7 +347,7 @@ function applyRoi(r: Rect) {
   log(`상품 영역: x=${r.x} y=${r.y} w=${r.width} h=${r.height}`);
   const warn = roiTouchesBorder(r, s.work.width, s.work.height)
     ? ' 사각형이 사진 가장자리에 닿았습니다. 가장자리 밖으로 잘린 상품은 분리가 어려우니 상품 주변에 여백이 있는 사진을 권장합니다.' : '';
-  showMessage((changed ? '영역을 바꿔 이전 결과와 보정 획을 초기화했습니다. ' : '') + '"배경 제거"를 누르세요.' + warn, 'info');
+  showMessage((changed ? '영역을 바꿔 이전 결과와 보정 획을 초기화했습니다. ' : '') + '"제거하기"를 누르세요.' + warn, 'info');
   render();
 }
 
@@ -396,6 +403,7 @@ async function segment(mode: 'rect' | 'mask') {
         labelsFnv1a: fnv1aHex(s.baseLabels), opencvVersion: engine.state.kind === 'ready' ? engine.state.version : 'unknown' };
       if (dropsStrokes) { s.strokes = []; log('보정 획을 초기화했습니다.'); }
     }
+    if (mode === 'rect') roiMode = false;
     const fgPixels = s.binary.reduce((n, v) => n + (v ? 1 : 0), 0);
     s.lastRun = {
       resultId: jobId, applied, initMode: res.initMode, strokes: strokes.length,
@@ -419,7 +427,21 @@ async function segment(mode: 'rect' | 'mask') {
   }
 }
 
-runBtn.addEventListener('click', () => void segment('rect'));
+runBtn.addEventListener('click', () => {
+  if (!session) return;
+  if (!roiMode) { // 1st press: arm region selection
+    roiMode = true;
+    setTool('rect');
+    view = 'original';
+    showMessage('상품 전체를 감싸도록 사진 위에서 드래그한 뒤 "제거하기"를 누르세요.', 'info');
+    render();
+    return;
+  }
+  void segment('rect'); // 2nd press (with a ROI): run GrabCut
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && roiMode && !drag && phase !== 'processing') { roiMode = false; render(); }
+});
 recomputeBtn.addEventListener('click', () => void segment(session && session.strokes.length > 0 ? 'mask' : 'rect'));
 cancelBtn.addEventListener('click', () => { if (engine.busy) engine.cancel(); });
 undoBtn.addEventListener('click', () => {
@@ -439,11 +461,12 @@ resetBtn.addEventListener('click', () => {
   if (engine.busy) engine.cancel('원본으로 되돌려 작업을 중단했습니다.');
   Object.assign(session, { roi: null, baseLabels: null, baseRun: null, labels: null, binary: null, strokes: [], lastRun: null });
   syncRoiInputs(null);
+  roiMode = false;
   phase = 'image-ready';
   view = 'original';
   setTool('rect');
   timeInfo.textContent = '-';
-  showMessage('원본 상태로 되돌렸습니다. 영역을 다시 지정하세요.', 'info');
+  showMessage('원본 상태로 되돌렸습니다. "배경 제거"를 눌러 영역을 다시 지정하세요.', 'info');
   log('원본으로 되돌림');
   render();
 });
@@ -454,7 +477,10 @@ function setTool(t: Tool) {
   for (const b of toolBtns) b.setAttribute('aria-checked', String(b.dataset.tool === t));
   overlay.style.cursor = t === 'rect' ? 'crosshair' : 'cell';
 }
-for (const b of toolBtns) b.addEventListener('click', () => setTool(b.dataset.tool as Tool));
+for (const b of toolBtns) b.addEventListener('click', () => {
+  setTool(b.dataset.tool as Tool);
+  if (b.dataset.tool === 'rect' && session && phase !== 'processing') { roiMode = true; render(); }
+});
 brush.addEventListener('input', () => { brushOut.textContent = `${brush.value} px`; });
 for (const b of tabBtns) b.addEventListener('click', () => { view = b.dataset.view as View; render(); });
 for (const r of bgRadios) r.addEventListener('change', () => {
@@ -593,7 +619,10 @@ function updateControls() {
   const s = session;
   const busy = phase === 'processing';
   const hasResult = !!s?.binary;
-  runBtn.disabled = !ready || busy || !s?.roi;
+  runBtn.disabled = !ready || busy || !s || (roiMode && !s.roi);
+  runBtn.textContent = roiMode ? '✂ 제거하기' : '✂ 배경 제거';
+  runBtn.setAttribute('aria-pressed', String(roiMode));
+  overlay.classList.toggle('armed', roiMode || tool !== 'rect');
   for (const b of toolBtns) b.disabled = busy || !s || (b.dataset.tool !== 'rect' && !s.baseLabels);
   undoBtn.disabled = busy || !s || s.strokes.length === 0;
   clearBtn.disabled = undoBtn.disabled;
@@ -762,6 +791,7 @@ const quizUi = initQuiz({
   get view() { return view; },
   get quiz() { return quizUi.state; },
   playPack: (id?: string) => quizUi.playPack(id),
+  get roiMode() { return roiMode; },
   get mode() { return document.body.classList.contains('game') ? 'game' : 'normal'; },
 };
 

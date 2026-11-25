@@ -58,6 +58,8 @@ async function toClient(x, y) {
   }, [x, y]);
 }
 async function dragImage(points) {
+  // A user arms region selection with '배경 제거' first; strokes (살리기/지우기) need no arming.
+  if (await page.evaluate(() => !!window.__app.session && !window.__app.roiMode && document.querySelector('.tool[aria-checked="true"]')?.dataset.tool === 'rect' && !document.body.classList.contains('game'))) await page.click('#run');
   await page.locator('#stageWrap').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   const p0 = await toClient(...points[0]);
   await page.mouse.move(p0.x, p0.y);
@@ -90,6 +92,21 @@ try {
     return { sameRow: Math.abs(l.top - sm.top) < 6, inside: sm.right <= c.right && sm.left >= c.left, leftPanelDrop: !!document.getElementById('drop') }; });
   check('image box: click while empty opens the file dialog; sample buttons on the legend row inside the box; old input panel removed',
     !!fc && foot.sameRow && foot.inside && !foot.leftPanelDrop, JSON.stringify(foot));
+
+  // 1c. Uploading does not arm region selection; '배경 제거' arms it and becomes '제거하기' with the same size; equal box heights.
+  await page.click('button[data-sample="synthetic-cluttered"]');
+  await page.waitForFunction(() => window.__app.session?.name === 'synthetic-cluttered.png');
+  const pre = { label: (await page.locator('#run').textContent()).trim(), box: await page.locator('#run').boundingBox(), enabled: await page.locator('#run').isEnabled() };
+  { const a = await toClient(100, 60), b = await toClient(300, 300); await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 6 }); await page.mouse.up(); }
+  const roiUnarmed = await app(() => window.__app.session.roi);
+  await page.click('#run');
+  const armed = { label: (await page.locator('#run').textContent()).trim(), box: await page.locator('#run').boundingBox(), disabled: await page.locator('#run').isDisabled(), mode: await app(() => window.__app.roiMode) };
+  const heights = await page.evaluate(() => ['.steps', '.center', '.side'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)));
+  await page.keyboard.press('Escape');
+  check('upload does not arm ROI; 배경 제거 → 제거하기 (same size, disabled until a ROI); the three top boxes have the centre box height',
+    pre.label === '✂ 배경 제거' && pre.enabled && roiUnarmed === null && armed.label === '✂ 제거하기' && armed.disabled && armed.mode === true &&
+    Math.abs(pre.box.width - armed.box.width) < 1 && Math.abs(pre.box.height - armed.box.height) < 1 && heights[0] === heights[1] && heights[1] === heights[2],
+    JSON.stringify({ pre: pre.label, armed: armed.label, heights }));
 
   // 2. Sample → ROI → GrabCut → transparent PNG.
   await page.click('button[data-sample="synthetic-simple"]');
@@ -272,7 +289,8 @@ try {
   await page.click('.tool[data-tool="fg"]');
   await dragImage([[600, 400], [700, 400]]);
   await page.selectOption('#iters', '5');
-  await page.click('#run');
+  await page.click('#run'); // arm (button becomes 제거하기; the existing ROI is kept)
+  await page.click('#run'); // run
   await page.waitForTimeout(150);
   await page.click('#cancel');
   await page.waitForTimeout(300);

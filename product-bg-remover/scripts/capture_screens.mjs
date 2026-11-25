@@ -12,6 +12,7 @@ const P = async (x, y) => p.evaluate(([x, y]) => { const c = document.getElement
   return [r.left + (r.width - c.width * s) / 2 + x * s, r.top + (r.height - c.height * s) / 2 + y * s]; }, [x, y]);
 const drag = async (pts) => { await p.mouse.move(...await P(...pts[0])); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(...await P(...q), { steps: 6 }); await p.mouse.up(); };
 await p.click('button[data-sample="photo-suitcase"]'); await p.waitForTimeout(300);
+await p.click('#run'); // arm region selection
 await drag([[roi.x, roi.y], [roi.x + roi.width, roi.y + roi.height]]);
 await p.screenshot({ path: root + 'docs/images/app-1-roi.png' });
 await p.click('#run'); await p.waitForFunction(() => window.__app.phase === 'result-ready');

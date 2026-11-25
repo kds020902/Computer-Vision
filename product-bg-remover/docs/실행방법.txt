@@ -27,7 +27,7 @@
   1) 오른쪽 위 "OpenCV 4.13.0 준비됨" 확인
   2) 가운데 사진 상자를 클릭해 사진 선택, 사진 파일 끌어놓기, Ctrl+V 붙여넣기, 또는 상자 아래 샘플 버튼
      (사진이 들어간 뒤에는 상자 클릭·드래그가 영역 지정에만 쓰입니다. 다른 사진은 끌어놓기·붙여넣기로 바꿉니다)
-  3) 사진 위에서 상품 전체를 감싸는 사각형을 드래그(또는 "키보드로 영역 입력"에 x/y/폭/높이 입력) → "배경 제거"
+  3) "배경 제거"를 누르면 영역 지정이 켜지고 버튼이 "제거하기"로 바뀝니다. 상품 전체를 감싸는 사각형을 드래그(또는 "수치로 직접 입력하기")한 뒤 "제거하기" (Esc: 영역 지정 끄기)
   4) 잘못된 부분을 "＋ 살리기" / "－ 지우기"로 칠하고 "다시 계산" (획 취소 후에도 "다시 계산"을 눌러야 결과가 바뀝니다)
   5) 배경: 투명 / 단색 / 이미지 → "PNG 저장" (마스크 PNG, 실행 설정 JSON도 저장 가능. 파일명의 _r숫자는 같은 결과끼리 같습니다)
 
@@ -41,7 +41,7 @@
   npm test                                 단위 테스트 19개 (Vitest)
   npx playwright install chromium          브라우저 검사용 Chromium 설치 (최초 1회)
   node scripts/p0_grabcut_check.mjs        Worker에서 cv.grabCut 실제 호출 검사
-  npm run e2e                              프로덕션 빌드를 headless Chromium으로 45개 항목 검사 (Python 필요)
+  npm run e2e                              프로덕션 빌드를 headless Chromium으로 46개 항목 검사 (Python 필요)
   python scripts/check_evaluation.py       평가 도구 자체 검사 12개
   python scripts/check_flickr_sources.py --self-test    출처 검사기 오프라인 검사
 

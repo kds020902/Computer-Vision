@@ -1,6 +1,7 @@
 // "배경 퀴즈" (extension): the product is erased with cv.inpaint so only the background remains.
 // Players open hints one by one (each costs points) and type what the product is.
-import { HINTS, isCorrect, parseAnswers, pickTiles, scoreOf, WRONG_GUESS_COST } from './core/quiz';
+import { HINTS, isCorrect, normalizeAnswer, parseAnswers, pickTiles, scoreOf, ratingOf } from './core/quiz';
+import { describeSpecs } from './core/quiz-specs';
 import type { QuizPrepareResult, Rect, Stroke } from './core/types';
 import type { SegmentationEngine } from './opencv/loader';
 
@@ -39,6 +40,7 @@ interface QuizState {
   prep: QuizPrepareResult;
   answers: string[];
   hintsUsed: number;
+  openedHints: Set<string>;
   wrong: number;
   guesses: string[];
   finished: null | 'solved' | 'gave-up';
@@ -101,10 +103,11 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
     const src = opts.getSource();
     makeBtn.disabled = preparing || !src || opts.engine.state.kind !== 'ready' || opts.engine.busy;
     randomBtn.disabled = preparing || opts.engine.state.kind !== 'ready' || opts.engine.busy;
+    ($('quizNext') as HTMLButtonElement).disabled = randomBtn.disabled;
   }
 
-  function startQuiz(q: Omit<QuizState, 'hintsUsed' | 'wrong' | 'guesses' | 'finished' | 'tiles'>, seed: number) {
-    quiz = { ...q, hintsUsed: 0, wrong: 0, guesses: [], finished: null, tiles: pickTiles(q.binary, q.width, q.height, 6, 0.35, seed) };
+  function startQuiz(q: Omit<QuizState, 'hintsUsed' | 'openedHints' | 'wrong' | 'guesses' | 'finished' | 'tiles'>, seed: number) {
+    quiz = { ...q, hintsUsed: 0, openedHints: new Set(), wrong: 0, guesses: [], finished: null, tiles: pickTiles(q.binary, q.width, q.height, 6, 0.2, seed) };
     guessIn.value = '';
     play.hidden = false;
     render();
@@ -126,7 +129,14 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
     try {
       const items = await loadPack();
       if (!id) {
-        if (order.length === 0) order = items.map((x) => x.id).sort(() => Math.random() - 0.5).filter((x, i, a) => a.length < 2 || x !== quiz?.packId || i > 0);
+        if (order.length === 0) {
+          order = items.map((x) => x.id);
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          if (order.length > 1 && order[0] === quiz?.packId) [order[0], order[1]] = [order[1], order[0]];
+        }
         id = order.shift()!;
       }
       const item = items.find((x) => x.id === id);
@@ -163,6 +173,7 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
     }
   }
   randomBtn.addEventListener('click', () => void playPack());
+  $('quizNext').addEventListener('click', () => void playPack());
 
   makeBtn.addEventListener('click', async () => {
     const src = opts.getSource();
@@ -194,9 +205,10 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
   });
 
   function openHint(i: number) {
-    if (!quiz || quiz.finished || i !== quiz.hintsUsed) return;
-    quiz.hintsUsed++;
-    opts.log(`퀴즈 힌트: ${HINTS[i].label} (−${HINTS[i].cost})`);
+    if (!quiz || quiz.finished || !HINTS[i] || quiz.openedHints.has(HINTS[i].id)) return;
+    quiz.openedHints.add(HINTS[i].id);
+    quiz.hintsUsed = quiz.openedHints.size;
+    opts.log(`퀴즈 힌트: ${HINTS[i].label} (+1)`);
     render();
   }
 
@@ -214,12 +226,14 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
 
   giveUpBtn.addEventListener('click', () => {
     if (!quiz || quiz.finished) return;
+    if (!window.confirm('추리를 마치고 정답을 공개할까요?')) return;
     quiz.finished = 'gave-up';
     render();
   });
 
   saveBtn.addEventListener('click', () => {
     if (!quiz) return;
+    const fileName = `${quiz.name.replace(/\.[^.]+$/, '')}_quiz-background.png`;
     const c = document.createElement('canvas');
     c.width = quiz.width; c.height = quiz.height;
     c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(quiz.prep.background), quiz.width, quiz.height), 0, 0);
@@ -227,7 +241,7 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
       if (!b) return;
       const url = URL.createObjectURL(b);
       const a = document.createElement('a');
-      a.href = url; a.download = `${quiz!.name.replace(/\.[^.]+$/, '')}_quiz-background.png`;
+      a.href = url; a.download = fileName;
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     }, 'image/png');
@@ -236,7 +250,7 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
   function render() {
     if (!quiz) return;
     const q = quiz;
-    const open = (id: string) => HINTS.findIndex((h) => h.id === id) < q.hintsUsed;
+    const open = (id: string) => q.openedHints.has(id);
     canvas.width = q.width; canvas.height = q.height;
     const ctx = canvas.getContext('2d')!;
     if (q.finished) {
@@ -287,25 +301,64 @@ export function initQuiz(opts: { engine: SegmentationEngine; getSource: () => Qu
       }
     }
     hintsEl.replaceChildren();
+    const specs = describeSpecs(q.prep.specs);
+    const visualMeta: Record<string, { value: string; detail: string; cv: string }> = {
+      outline: { value: '외곽선 표시됨', detail: q.finished ? '정답 공개' : '캔버스 경계선 표시', cv: 'findContours' },
+      colors: { value: `주요 ${q.prep.colors.length}색 추출`, detail: q.prep.colors.map((c) => `${Math.round(c.share * 100)}%`).join(' · '), cv: 'kmeans (K=3)' },
+      silhouette: { value: '실루엣 표시됨', detail: q.finished ? '정답 공개' : '전경 영역 음영 표시', cv: 'GrabCut mask' },
+      tiles: { value: '일부 조각 공개', detail: q.finished ? '정답 공개' : '원본 화소 일부 복원', cv: 'mask tiles' },
+    };
     HINTS.forEach((h, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.hint = h.id;
-      const used = i < q.hintsUsed;
-      b.textContent = used ? `✓ ${h.label}` : `힌트 ${i + 1}: ${h.label} (−${h.cost}점)`;
-      b.disabled = used || !!q.finished || i !== q.hintsUsed;
+      const used = open(h.id);
+      const revealed = used || !!q.finished;
+      const spec = specs.find((s) => s.id === h.id);
+      const vmeta = visualMeta[h.id];
+      const valText = spec?.value ?? vmeta?.value ?? '공개됨 ✓';
+      const detText = spec?.detail ?? vmeta?.detail ?? (q.finished ? '정답 공개' : '사진 위에 표시 중');
+      const cvTag = spec?.source ?? vmeta?.cv ?? 'OpenCV';
+      b.className = 'hint-card' + (revealed ? ' is-open' : '') + (vmeta ? ' is-visual' : ' is-spec');
+      b.setAttribute('aria-label', revealed ? `${h.label}: ${valText}` : `${h.label} 힌트 열기, 1점 추가`);
+      b.setAttribute('aria-pressed', String(revealed));
+      b.title = revealed ? `OpenCV: ${cvTag}` : `${h.label} 단서 열기 (+1점)`;
+      const head = document.createElement('span'); head.className = 'hint-head';
+      const label = document.createElement('span'); label.className = 'hint-label'; label.textContent = h.label;
+      const badge = document.createElement('span'); badge.className = 'hint-badge'; badge.textContent = revealed ? cvTag : '+1';
+      head.append(label, badge);
+      const value = document.createElement('strong'); value.className = 'hint-value'; value.textContent = revealed ? valText : '?';
+      const detail = document.createElement('small'); detail.textContent = revealed ? detText : '클릭해 단서 열기';
+      b.append(head, value);
+      if (revealed && h.id === 'colors' && q.prep.colors.length) {
+        const dots = document.createElement('span'); dots.className = 'hint-color-dots';
+        for (const c of q.prep.colors) {
+          const d = document.createElement('i');
+          d.style.background = `rgb(${c.rgb.join(',')})`;
+          dots.append(d);
+        }
+        b.append(dots);
+      }
+      b.append(detail);
+      b.disabled = used || !!q.finished;
       b.addEventListener('click', () => openHint(i));
       hintsEl.append(b);
     });
-    const score = q.finished === 'gave-up' ? 0 : scoreOf(q.hintsUsed, q.wrong);
+    const score = scoreOf(q.hintsUsed, q.guesses.length);
     scoreEl.textContent = `${score}점`;
     guessIn.disabled = giveUpBtn.disabled = !!q.finished;
+    guessForm.querySelector('button')!.disabled = !!q.finished;
+    $('quizNext').hidden = !q.finished;
+    $('quizRating').textContent = q.finished === 'solved' ? `🏆 ${ratingOf(score)}` : q.finished === 'gave-up' ? '정답 공개됨' : '적은 단서로 도전하세요';
+    $('quizProgress').textContent = `힌트 ${q.hintsUsed}개 · 추측 ${q.guesses.length}회`;
+    const wrongEl = $('quizWrong'); wrongEl.replaceChildren();
+    q.guesses.filter((g) => !isCorrect(g, q.answers)).forEach((g) => { const chip = document.createElement('span'); chip.className = 'wrong-chip'; chip.textContent = g; wrongEl.append(chip); });
     const last = q.guesses[q.guesses.length - 1];
-    statusEl.textContent = q.finished === 'solved' ? `정답입니다! "${last}" — 최종 ${score}점 (힌트 ${q.hintsUsed}개, 오답 ${q.wrong}번)`
-      : q.finished === 'gave-up' ? `포기했습니다. 원래 사진을 공개합니다. (오답 ${q.wrong}번)`
-      : last ? `"${last}"는 아닙니다. (오답 −${WRONG_GUESS_COST}점)` : '무엇이 있던 자리일까요? 힌트를 열면 점수가 깎입니다.';
-    statusEl.className = 'quiz-status' + (q.finished === 'solved' ? ' ok' : '');
-    if (q.finished && q.label) statusEl.textContent += ` 정답: ${q.label}`;
+    const solvedExtra = q.label && last && normalizeAnswer(last) !== normalizeAnswer(q.label) ? ` (대표명: ${q.label})` : '';
+    statusEl.textContent = q.finished === 'solved' ? `정답입니다! "${last}"${solvedExtra} — 최종 ${score}점 · ${ratingOf(score)}`
+      : q.finished === 'gave-up' ? `원래 사진과 모든 도감 단서를 공개했습니다. 정답: ${q.label ?? q.answers.join(' / ')}`
+      : last ? `"${last}"는 오답입니다. 다른 도감 단서를 열어 보세요. (추측 +1점)` : '빈자리에 있던 상품은 무엇일까요? 필요한 도감 칸만 골라 열어 보세요.';
+    statusEl.className = 'quiz-status' + (q.finished === 'solved' ? ' ok' : q.finished === 'gave-up' ? ' revealed' : '');
     creditEl.replaceChildren();
     if (q.credit) {
       // The file title and source URL name the product, so they are shown only after the answer is revealed.

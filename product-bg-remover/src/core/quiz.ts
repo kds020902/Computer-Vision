@@ -1,20 +1,27 @@
 // "배경 퀴즈" (extension): pure rules, no DOM, unit-tested.
 
-export const START_SCORE = 100;
-export const WRONG_GUESS_COST = 5;
+export const START_SCORE = 0;
+export const WRONG_GUESS_COST = 1;
 
 export interface Hint {
-  id: 'outline' | 'colors' | 'silhouette' | 'tiles';
+  id: 'outline' | 'colors' | 'silhouette' | 'tiles' | 'size' | 'aspect' | 'roundness' | 'corners' | 'solidity' | 'texture' | 'brightness';
   label: string;
   cost: number;
 }
 
-/** Hints open in this order; each one costs points. The answer itself is never a hint. */
+/** Independent cards: each new disclosure costs one point, in any order. */
 export const HINTS: readonly Hint[] = [
-  { id: 'outline', label: '윤곽선', cost: 15 },
-  { id: 'colors', label: '대표 색', cost: 15 },
-  { id: 'silhouette', label: '실루엣', cost: 20 },
-  { id: 'tiles', label: '일부 조각', cost: 25 },
+  { id: 'outline', label: '윤곽선', cost: 1 },
+  { id: 'colors', label: '대표 색', cost: 1 },
+  { id: 'silhouette', label: '실루엣', cost: 1 },
+  { id: 'tiles', label: '일부 조각', cost: 1 },
+  { id: 'size', label: '크기 비중', cost: 1 },
+  { id: 'aspect', label: '체형', cost: 1 },
+  { id: 'roundness', label: '둥근 정도', cost: 1 },
+  { id: 'corners', label: '꼭짓점', cost: 1 },
+  { id: 'solidity', label: '오목함', cost: 1 },
+  { id: 'texture', label: '표면 무늬', cost: 1 },
+  { id: 'brightness', label: '밝기', cost: 1 },
 ];
 
 /** Lower-case, remove spaces and common punctuation so "Travel  Suitcase!" == "travelsuitcase". */
@@ -32,9 +39,12 @@ export function isCorrect(guess: string, answers: readonly string[]): boolean {
   return g.length > 0 && answers.includes(g);
 }
 
-export function scoreOf(hintsUsed: number, wrongGuesses: number): number {
-  const hintCost = HINTS.slice(0, hintsUsed).reduce((n, h) => n + h.cost, 0);
-  return Math.max(0, START_SCORE - hintCost - wrongGuesses * WRONG_GUESS_COST);
+export function scoreOf(hintsUsed: number, guesses: number): number {
+  return START_SCORE + hintsUsed + guesses;
+}
+
+export function ratingOf(score: number): string {
+  return score <= 3 ? '누끼 명탐정' : score <= 6 ? '예리한 관찰자' : score <= 9 ? '단서 수집가' : score <= 12 ? '끈기의 탐정' : '새싹 탐정';
 }
 
 /** Deterministic PRNG (mulberry32) so a quiz shows the same tiles every time it is replayed. */

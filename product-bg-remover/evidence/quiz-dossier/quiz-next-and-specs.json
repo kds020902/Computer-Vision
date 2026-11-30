@@ -1,0 +1,114 @@
+{
+  "passed": true,
+  "errors": [],
+  "rounds": [
+    {
+      "id": "cap",
+      "label": "모자",
+      "specs": {
+        "areaRatio": 0.4518000730994152,
+        "aspect": 0.9957081545064378,
+        "circularity": 0.7258608123786071,
+        "solidity": 0.957203648594942,
+        "vertices": 8,
+        "edgeDensity": 0.19892713455520786,
+        "brightness": 133.2339838878215
+      },
+      "score": 0,
+      "cards": 11,
+      "finalScore": 2,
+      "nextVisible": true,
+      "specText": "밝기\n중간 밝기\n평균 밝기 133 / 255"
+    },
+    {
+      "id": "phonewallet",
+      "label": "휴대폰 지갑",
+      "specs": {
+        "areaRatio": 0.652958984375,
+        "aspect": 1.337995337995338,
+        "circularity": 0.6469314434378929,
+        "solidity": 0.9145713378662019,
+        "vertices": 8,
+        "edgeDensity": 0.10518504383593592,
+        "brightness": 75.70782046871962
+      },
+      "score": 0,
+      "cards": 11,
+      "finalScore": 2,
+      "nextVisible": true,
+      "specText": "밝기\n중간 밝기\n평균 밝기 76 / 255"
+    },
+    {
+      "id": "gpu",
+      "label": "그래픽 카드",
+      "specs": {
+        "areaRatio": 0.3731903698979592,
+        "aspect": 1.9081272084805654,
+        "circularity": 0.46974038048553385,
+        "solidity": 0.9034499863829125,
+        "vertices": 6,
+        "edgeDensity": 0.20381072073790635,
+        "brightness": 99.52188494648922
+      },
+      "score": 0,
+      "cards": 11,
+      "finalScore": 2,
+      "nextVisible": true,
+      "specText": "밝기\n중간 밝기\n평균 밝기 100 / 255"
+    },
+    {
+      "id": "headset",
+      "label": "헤드셋",
+      "specs": {
+        "areaRatio": 0.14775390625,
+        "aspect": 1.1334894613583137,
+        "circularity": 0.050536769490874184,
+        "solidity": 0.3027870664734923,
+        "vertices": 14,
+        "edgeDensity": 0.06537873208316809,
+        "brightness": 28.27695527649262
+      },
+      "score": 0,
+      "cards": 11,
+      "finalScore": 2,
+      "nextVisible": true,
+      "specText": "밝기\n어두운 편\n평균 밝기 28 / 255"
+    },
+    {
+      "id": "earbuds",
+      "label": "블루투스 이어폰",
+      "specs": {
+        "areaRatio": 0.23090413411458333,
+        "aspect": 2.076923076923077,
+        "circularity": 0.2518719635264244,
+        "solidity": 0.8049341402634389,
+        "vertices": 9,
+        "edgeDensity": 0.127229213309658,
+        "brightness": 34.11893139725448
+      },
+      "score": 0,
+      "cards": 11,
+      "finalScore": 2,
+      "nextVisible": true,
+      "specText": "밝기\n어두운 편\n평균 밝기 34 / 255"
+    },
+    {
+      "id": "phonewallet",
+      "label": "휴대폰 지갑",
+      "specs": {
+        "areaRatio": 0.652958984375,
+        "aspect": 1.337995337995338,
+        "circularity": 0.6469314434378929,
+        "solidity": 0.9145713378662019,
+        "vertices": 8,
+        "edgeDensity": 0.10518504383593592,
+        "brightness": 75.70782046871962
+      },
+      "score": 0,
+      "cards": 11,
+      "finalScore": 2,
+      "nextVisible": true,
+      "specText": "밝기\n중간 밝기\n평균 밝기 76 / 255"
+    }
+  ]
+}

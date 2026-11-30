@@ -1,4 +1,5 @@
 // Shared types between the UI thread and the segmentation worker.
+import type { RawSpecs } from './quiz-specs';
 
 /** Integer rectangle in work-image pixel coordinates. */
 export interface Rect {
@@ -80,6 +81,7 @@ export interface QuizPrepareResult {
   colors: { rgb: [number, number, number]; share: number }[];
   /** external contours as flat [x0, y0, x1, y1, ...] arrays */
   outlines: number[][];
+  specs: RawSpecs;
   timings: { inpaintMs: number; totalMs: number };
 }
 

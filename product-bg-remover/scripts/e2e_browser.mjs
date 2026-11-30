@@ -12,7 +12,7 @@ const { chromium } = playwright;
 
 const ROOT = ROOT_DIR;
 const INPUTS = join(ROOT, 'tests/browser-inputs');
-const OUT = join(ROOT, 'evidence');
+const OUT = process.env.E2E_OUT_DIR || join(ROOT, 'evidence');
 const DL = join(OUT, 'e2e-downloads');
 rmSync(DL, { recursive: true, force: true });
 mkdirSync(DL, { recursive: true });
@@ -402,7 +402,7 @@ try {
     dl2.suggestedFilename() === `${nameA}_r${ridA}_mask.png` && n1.b_size[0] === sizeA[0] && n1.b_size[1] === sizeA[1] && /이전 사진/.test(n1msg),
     `${dl1.suggestedFilename()} (alpha min ${n1.a_alpha_min}), ${dl2.suggestedFilename()} ${n1.b_size.join('x')}`);
 
-  // 9d. Extension "배경 퀴즈": product erased with cv.inpaint, hints open in order with score deductions.
+  // 9d. Product dossier quiz: independent hints and additive effort score.
   await page.click('button[data-sample="photo-suitcase"]');
   await page.waitForFunction(() => window.__app.session?.name === 'photo-suitcase.jpg');
   await page.locator('.roi-keys summary').evaluate((el) => { el.parentElement.open = true; });
@@ -415,17 +415,11 @@ try {
     clip: getComputedStyle(document.querySelector('.brand')).backgroundClip, img: getComputedStyle(document.querySelector('.brand rt')).backgroundImage, quizVisible: !document.getElementById('gameView').hidden }));
   await page.click('#modeToggle');
   const gameHead = await page.evaluate(() => ({ mode: window.__app.mode, checked: document.getElementById('modeToggle').getAttribute('aria-checked'), state: document.getElementById('modeState').textContent,
-    name: document.querySelector('.wiki-name').textContent, logo: !!document.querySelector('.wiki-side .wiki-logo-svg'), normalHidden: document.getElementById('normalView').hidden, title: document.title, hash: location.hash }));
-  check('mode switch: 누끾기 title with nukkikki ruby in an RGB gradient; ON shows 누끼피디아 with a left logo and hides the remover',
+    normalHidden: document.getElementById('normalView').hidden, title: document.title, hash: location.hash }));
+  check('mode switch: ON shows the quiz, updates the title and preserves the remover session',
     normalHead.base === '누끾기' && normalHead.rt === 'nukkikki' && normalHead.clip === 'text' && /rgb\(255, 0, 0\)/.test(normalHead.img) && !normalHead.quizVisible &&
-    gameHead.mode === 'game' && gameHead.checked === 'true' && gameHead.state === 'ON' && gameHead.name === '누끼피디아' && gameHead.logo && gameHead.normalHidden && /누끼피디아/.test(gameHead.title) && gameHead.hash === '#game',
+    gameHead.mode === 'game' && gameHead.checked === 'true' && gameHead.state === 'ON' && gameHead.normalHidden && /누끼피디아/.test(gameHead.title) && gameHead.hash === '#game',
     JSON.stringify({ normalHead: { ...normalHead, img: normalHead.img.slice(0, 40) }, gameHead }));
-  const lamp = await page.evaluate(async () => {
-    const el = document.querySelector('.wiki-name'), a = getComputedStyle(el).backgroundPosition;
-    await new Promise((r) => setTimeout(r, 700));
-    return { name: getComputedStyle(el).animationName, a, b: getComputedStyle(el).backgroundPosition };
-  });
-  check('RGB lamp: title gradient flows (animated background position) with a cycling glow', /rgb-flow/.test(lamp.name) && /rgb-glow/.test(lamp.name) && lamp.a !== lamp.b, JSON.stringify(lamp));
   await page.click('#quizMake');
   const noAnswerMsg = (await page.locator('#quizSetupMsg').textContent()).trim();
   await page.fill('#quizAnswer', '여행가방, 캐리어, suitcase');
@@ -451,22 +445,50 @@ try {
   check('quiz: product area replaced by cv.inpaint (large change inside, none outside), hint data ready, answer field cleared, main result untouched',
     /정답을 먼저/.test(noAnswerMsg) && qa.inside > 30 && qa.outside < 0.5 && qa.colors === 3 && qa.outlines >= 1 && qa.answerField === '' && qa.sameMask === binBefore,
     `mean |diff| inside ${qa.inside.toFixed(1)}, outside ${qa.outside.toFixed(2)}, inpaint ${Math.round(qa.inpaintMs)} ms`);
-  const scores = [(await page.locator('#quizScore').textContent()).trim()];
-  const lockedSecond = await page.locator('#quizHints button >> nth=1').isDisabled();
-  for (let i = 0; i < 4; i++) { await page.click(`#quizHints button >> nth=${i}`); scores.push((await page.locator('#quizScore').textContent()).trim()); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const quizMobile = await page.evaluate(() => {
+    const rect = document.getElementById('quizCanvas').getBoundingClientRect();
+    return { width: window.innerWidth, scroll: document.documentElement.scrollWidth,
+      canvasLeft: rect.left, canvasRight: rect.right, canvasWidth: rect.width };
+  });
+  check('quiz: the card and canvas fit a 390px mobile viewport without horizontal scrolling',
+    quizMobile.scroll <= quizMobile.width + 1 && quizMobile.canvasWidth > 0 &&
+    quizMobile.canvasLeft >= -1 && quizMobile.canvasRight <= quizMobile.width + 1, JSON.stringify(quizMobile));
+  await page.screenshot({ path: join(OUT, 'quiz-mobile.png'), fullPage: true });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.screenshot({ path: join(OUT, 'quiz-desktop.png'), fullPage: true });
+  const readScore = async () => Number((await page.locator('#quizScore').textContent()).match(/\d+/)?.[0]);
+  const scores = [await readScore()];
+  const hintCount = await page.locator('#quizHints button').count();
+  const freelyAvailable = await page.locator('#quizHints button').evaluateAll((buttons) => buttons.every((b) => !b.disabled));
+  // Open in reverse order: a sequential unlock implementation must fail this check.
+  for (let i = hintCount - 1; i >= 0; i--) { await page.locator('#quizHints button').nth(i).click(); scores.push(await readScore()); }
+  const afterHints = await readScore();
+  await page.locator('#quizHints button').first().evaluate((el) => el.click());
+  check('quiz: every hint is independently available and reopening a hint is free',
+    hintCount >= 4 && freelyAvailable && scores.every((n, i) => n === i) && await readScore() === afterHints, JSON.stringify(scores));
+  await page.fill('#quizGuess', '   '); await page.press('#quizGuess', 'Enter');
+  check('quiz: empty guesses do not consume points', await readScore() === afterHints);
   await page.fill('#quizGuess', '가방'); await page.press('#quizGuess', 'Enter');
-  scores.push((await page.locator('#quizScore').textContent()).trim());
+  scores.push(await readScore());
   await page.fill('#quizGuess', '  SUITCASE '); await page.press('#quizGuess', 'Enter');
   const solved = await app(() => window.__app.quiz.finished);
   const status = (await page.locator('#quizStatus').textContent()).trim();
   check('answer field: setter can show/hide it with a preview of accepted answers; hidden again once the quiz is made',
     hiddenType === 'password' && shown.type === 'text' && shown.pressed === 'true' && shown.previewVisible && /인정되는 정답 3개/.test(shown.preview) && /캐리어/.test(shown.preview) &&
     qa.answerType === 'password' && qa.previewHidden, JSON.stringify(shown));
-  check('quiz: hints open only in order; scores 100→85→70→50→25, wrong guess −5, normalised correct answer solves',
-    lockedSecond && scores.join(' ') === '100점 85점 70점 50점 25점 20점' && solved === 'solved' && /정답입니다/.test(status), `${scores.join(' → ')}; ${status}`);
+  check('quiz: wrong and successful guesses each cost one point; normalised aliases solve',
+    scores.at(-1) === hintCount + 1 && await readScore() === hintCount + 2 && solved === 'solved' && /정답/.test(status), `${scores.join(' → ')}; ${status}`);
+  check('quiz: finished games lock hints and answer entry', await page.locator('#quizGuess').isDisabled() &&
+    await page.locator('#quizHints button').evaluateAll((buttons) => buttons.every((b) => b.disabled)));
   await page.fill('#quizAnswer', 'x'); await page.click('#quizMake'); await page.waitForFunction(() => !window.__app.quiz.finished);
+  await page.locator('#quizHints button').last().click();
+  page.once('dialog', (dialog) => dialog.dismiss());
   await page.click('#quizGiveUp');
-  check('quiz: giving up reveals the photo with 0 points', (await app(() => window.__app.quiz.finished)) === 'gave-up' && (await page.locator('#quizScore').textContent()).trim() === '0점');
+  check('quiz: cancelling answer reveal preserves the game and score', (await app(() => window.__app.quiz.finished)) === null && await readScore() === 1);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('#quizGiveUp');
+  check('quiz: confirmed answer reveal ends the game without resetting the effort score', (await app(() => window.__app.quiz.finished)) === 'gave-up' && await readScore() === 1);
   // 9e. 누끼피디아 random problems: 5 prepared photos, generated live (GrabCut -> inpaint) on click.
   const packRes = [];
   const window_safe_title_word = (id) => ({ gpu: 'geforce', headset: 'headset', phonewallet: 'case', cap: 'cap.jpg', earbuds: 'headphones' })[id];
@@ -477,16 +499,18 @@ try {
       const q = window.__app.quiz, bg = new Uint8ClampedArray(q.prep.background), o = q.original.data;
       let d = 0, n = 0; for (let i = 0; i < q.binary.length; i += 3) if (q.binary[i]) { d += Math.abs(bg[i * 4] - o[i * 4]) + Math.abs(bg[i * 4 + 1] - o[i * 4 + 1]) + Math.abs(bg[i * 4 + 2] - o[i * 4 + 2]); n++; }
       const fg = q.binary.reduce((m, v) => m + (v ? 1 : 0), 0) / q.binary.length;
-      return { id: q.packId, label: q.label, genMs: Math.round(q.genMs), fg: Math.round(fg * 1000) / 10, diff: Math.round(d / n / 3), credit: document.getElementById('quizCredit').textContent };
+      return { id: q.packId, label: q.label, genMs: Math.round(q.genMs), fg: Math.round(fg * 1000) / 10, diff: Math.round(d / n / 3), credit: document.getElementById('quizCredit').textContent,
+        initialScore: Number(document.getElementById('quizScore').textContent.match(/\d+/)?.[0]) };
     });
     r.leak = r.credit.toLowerCase().includes(window_safe_title_word(id));
     await page.fill('#quizGuess', r.label); await page.press('#quizGuess', 'Enter');
     r.solved = await app(() => window.__app.quiz.finished === 'solved');
+    r.finalScore = await readScore();
     r.creditAfter = await page.locator('#quizCredit').textContent();
     packRes.push(r);
   }
   check('누끼피디아: 5 pack problems generated live (GrabCut+inpaint), each solvable by its label and credited (CC BY-SA)',
-    packRes.length === 5 && packRes.every((r) => r.solved && !r.leak && /\.jpg/.test(r.creditAfter) && r.fg > 3 && r.fg < 80 && r.diff > 10 && /CC BY-SA 4\.0/.test(r.credit) && /변경/.test(r.credit) && r.genMs < 30_000),
+    packRes.length === 5 && packRes.every((r) => r.solved && r.initialScore === 0 && r.finalScore === 1 && !r.leak && /\.jpg/.test(r.creditAfter) && r.fg > 3 && r.fg < 80 && r.diff > 10 && /CC BY-SA 4\.0/.test(r.credit) && /변경/.test(r.credit) && r.genMs < 30_000),
     packRes.map((r) => `${r.id} ${r.genMs}ms fg${r.fg}% Δ${r.diff}`).join(', '));
   await page.click('#quizRandom');
   await page.waitForFunction(() => /준비 완료/.test(document.getElementById('quizPackMsg').textContent), null, { timeout: 60_000 });
@@ -528,5 +552,5 @@ const summary = {
   passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results,
 };
 writeFileSync(join(OUT, 'e2e-result.json'), JSON.stringify(summary, null, 2));
-console.log(`\n${summary.passed} passed, ${summary.failed} failed → evidence/e2e-result.json`);
+console.log(`\n${summary.passed} passed, ${summary.failed} failed → ${join(OUT, 'e2e-result.json')}`);
 process.exit(summary.failed ? 1 : 0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HINTS, isCorrect, normalizeAnswer, parseAnswers, pickTiles, rng, scoreOf, START_SCORE, WRONG_GUESS_COST } from '../src/core/quiz';
+import { HINTS, isCorrect, normalizeAnswer, parseAnswers, pickTiles, rng, scoreOf, START_SCORE } from '../src/core/quiz';
 
 describe('quiz rules', () => {
   it('normalises answers (case, spaces, punctuation) and splits aliases', () => {
@@ -9,12 +9,18 @@ describe('quiz rules', () => {
     expect(isCorrect('가방', parseAnswers('여행가방'))).toBe(false);
     expect(isCorrect('   ', parseAnswers('여행가방'))).toBe(false);
   });
-  it('scores: 100 minus opened hint costs in order, minus 5 per wrong guess, never below 0', () => {
-    expect(scoreOf(0, 0)).toBe(START_SCORE);
-    const costs = HINTS.map((h) => h.cost);
-    expect(scoreOf(2, 0)).toBe(100 - costs[0] - costs[1]);
-    expect(scoreOf(1, 3)).toBe(100 - costs[0] - 3 * WRONG_GUESS_COST);
-    expect(scoreOf(HINTS.length, 100)).toBe(0);
+  it('starts at zero and counts every hint and guess, including the successful guess', () => {
+    expect(START_SCORE).toBe(0);
+    expect(scoreOf(0, 0)).toBe(0);
+    expect(scoreOf(0, 1)).toBe(1);
+    expect(scoreOf(2, 3)).toBe(5);
+    expect(scoreOf(HINTS.length, 100)).toBe(HINTS.length + 100);
+  });
+  it('charges equally for visual and information hints so selection order does not affect the score', () => {
+    expect(new Set(HINTS.map((h) => h.id)).size).toBe(HINTS.length);
+    expect(HINTS.length).toBeGreaterThanOrEqual(4);
+    for (const h of HINTS) expect(h.cost).toBe(1);
+    expect(scoreOf(3, 2)).toBe(scoreOf(2, 3));
   });
   it('picks tiles deterministically and only where the product is', () => {
     const w = 40, h = 30, bin = new Uint8Array(w * h);

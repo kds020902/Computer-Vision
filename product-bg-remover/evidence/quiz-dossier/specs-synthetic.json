@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "empty": false,
+      "specs": {
+        "areaRatio": 0.078125,
+        "aspect": 1.6666666666666667,
+        "circularity": 0.7295476273336298,
+        "solidity": 1,
+        "vertices": 4,
+        "edgeDensity": 0,
+        "brightness": 180
+      }
+    },
+    {
+      "empty": true,
+      "specs": {
+        "areaRatio": 0,
+        "aspect": 1,
+        "circularity": 0,
+        "solidity": 0,
+        "vertices": 0,
+        "edgeDensity": 0,
+        "brightness": 0
+      }
+    }
+  ]
+}

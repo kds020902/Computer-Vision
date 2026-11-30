@@ -5,7 +5,7 @@
   },
   "opencv": {
     "version": "4.13.0",
-    "initMs": 737,
+    "initMs": 538,
     "rngSeedSupported": true
   },
   "image": {
@@ -96,12 +96,12 @@
     "strokes": 1,
     "strokePoints": 9,
     "timings": {
-      "buildMs": 1.5999999998603016,
-      "grabCutMs": 217.20000000018626,
-      "postMs": 0.8999999999068677,
-      "totalMs": 219.69999999995343
+      "buildMs": 1.199999999254942,
+      "grabCutMs": 195.5,
+      "postMs": 1.199999999254942,
+      "totalMs": 197.89999999850988
     },
-    "roundTripMs": 220.80000000004657,
+    "roundTripMs": 198.60000000149012,
     "labelCounts": [
       125728,
       0,
@@ -110,7 +110,7 @@
     ],
     "foregroundPixels": 24582,
     "heapBytes": 134217728,
-    "at": "2026-11-25T01:55:55.235Z",
+    "at": "2026-11-30T13:19:01.646Z",
     "rngSeed": 12345
   },
   "pendingDraft": {
@@ -165,5 +165,5 @@
     "color": "#ffffff",
     "image": null
   },
-  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
 }

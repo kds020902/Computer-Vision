@@ -5,6 +5,7 @@
 //  4) cv.findContours on the mask -> outline (hint).
 import type { CV } from './grabcut';
 import type { QuizPrepareRequest, QuizPrepareResult } from '../core/types';
+import { measureSpecs } from './quiz-specs';
 
 export function prepareQuiz(cv: CV, req: QuizPrepareRequest): QuizPrepareResult {
   const { width: w, height: h } = req;
@@ -67,10 +68,11 @@ export function prepareQuiz(cv: CV, req: QuizPrepareRequest): QuizPrepareResult 
         if (cv.contourArea(c) >= minArea) outlines.push(Array.from(c.data32S as Int32Array));
       } finally { c.delete(); }
     }
+    const specs = measureSpecs(cv, new Uint8Array(req.rgba), bin, w, h);
     const t3 = performance.now();
     return {
       type: 'quiz-ready', jobId: req.jobId, imageId: req.imageId, width: w, height: h,
-      background: background.buffer as ArrayBuffer, colors, outlines,
+      background: background.buffer as ArrayBuffer, colors, outlines, specs,
       timings: { inpaintMs: t2 - t1, totalMs: t3 - t0 },
     };
   } finally {

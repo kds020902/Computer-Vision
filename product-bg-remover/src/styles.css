@@ -274,3 +274,163 @@ body.has-image .overlay:not(.armed) { cursor: default !important; }
 /* Fixed slot for the status message so the centre box (and the row) never changes height. */
 #message.message { height: 58px; overflow-y: auto; font-size: 13px; line-height: 1.45; padding: 7px 12px; flex: none; }
 #message.message[hidden] { display: block !important; visibility: hidden; }
+
+/* Product dossier: balanced 2-column desktop card + tactile Pokédex/dossier tiles + crisp mobile stack. */
+.dossier { padding: 20px 16px 52px; }
+.dossier-main { max-width: 1080px; margin: auto; min-width: 0; }
+.dossier-appbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(20, 42, 80, .04);
+}
+.dossier-appbar #toNormal { font-weight: 700; padding: 4px 8px; border-radius: 8px; }
+.dossier-mode {
+  font-size: 12px; font-weight: 700; color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent-2) 25%, var(--line));
+  padding: 4px 12px; border-radius: 99px; white-space: nowrap;
+}
+.dossier-intro { text-align: center; padding: 20px 0 12px; }
+.dossier-intro h1 { font-size: clamp(23px, 3.2vw, 31px); margin: 6px 0; letter-spacing: -.03em; }
+.dossier-eyebrow { font-size: 12px; font-weight: 700; color: var(--accent-2); letter-spacing: .05em; margin: 0; }
+.dossier .quiz-random { justify-content: center; margin-bottom: 16px; gap: 8px 12px; }
+.dossier .quiz-random #quizRandom { padding: 9px 20px; border-radius: 999px; box-shadow: 0 4px 14px rgba(36, 59, 107, .18); }
+.dossier .quiz-random .help { flex-basis: 100%; text-align: center; font-size: 12.5px; }
+
+.dossier .quiz-play {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px 22px; align-items: start;
+  padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 14px 38px rgba(20, 42, 80, .07);
+}
+.dossier .quiz-play > div { min-width: 0; }
+.dossier-scorebar {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  padding: 12px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-2) 9%, var(--bg)), var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent-2) 18%, var(--line));
+}
+.dossier .quiz-score { display: flex; flex-direction: column; gap: 2px; }
+.score-kicker { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.score-main { display: flex; align-items: baseline; gap: 8px; }
+.dossier .quiz-score b { margin: 0; font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.score-rule {
+  font-size: 11px; font-weight: 600; color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, var(--panel));
+  padding: 2px 8px; border-radius: 99px;
+}
+.dossier-rank-box { text-align: right; }
+#quizRating {
+  display: inline-block; font-size: 13.5px; font-weight: 800; color: var(--accent-2);
+  background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent-2) 24%, var(--line));
+  padding: 4px 12px; border-radius: 99px;
+}
+#quizProgress { font-size: 12px; color: var(--muted); margin: 5px 2px 0; font-variant-numeric: tabular-nums; }
+
+.dossier-visual-col { display: flex; flex-direction: column; gap: 10px; }
+.dossier .quiz-board {
+  height: min(44vh, 360px); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 14px; padding: 6px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, .04);
+}
+.dossier .quiz-canvas { border-radius: 9px; }
+.dossier .quiz-colors:empty { display: none; }
+.dossier .quiz-colors { padding: 4px 0 0; }
+.dossier .swatch { height: 32px; min-width: 62px; border-radius: 99px; font-size: 11.5px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+.dossier .quiz-credit { overflow-wrap: anywhere; font-size: 11.5px; margin: 0; line-height: 1.45; }
+
+.dossier-guess-box {
+  display: flex; flex-direction: column; gap: 9px; margin-top: 2px;
+  padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line);
+}
+.quiz-wrong-row { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.quiz-wrong-row:has(#quizWrong:empty) { display: none; }
+.quiz-wrong-row > span { font-weight: 700; white-space: nowrap; }
+#quizWrong { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.wrong-chip {
+  background: color-mix(in srgb, var(--danger) 8%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--line));
+  border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; color: var(--danger); overflow-wrap: anywhere;
+}
+.dossier #quizGuessForm { flex-wrap: nowrap; }
+.dossier #quizGuess { padding: 9px 12px; border-radius: 10px; font-size: 14.5px; }
+.dossier #quizGuessForm button { white-space: nowrap; padding: 9px 16px; border-radius: 10px; }
+.dossier .quiz-status { font-size: 13.5px; line-height: 1.45; min-height: 1.4em; }
+.dossier .quiz-status.ok {
+  padding: 8px 12px; border-radius: 10px;
+  background: color-mix(in srgb, #0b7a3e 10%, var(--panel)); border: 1px solid color-mix(in srgb, #0b7a3e 30%, var(--line));
+}
+.dossier .quiz-status.revealed {
+  padding: 8px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-2) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent-2) 26%, var(--line));
+}
+.dossier-actions { gap: 6px; }
+.dossier-actions button { font-size: 13px; padding: 6px 12px; }
+
+.dossier-cards-col { display: flex; flex-direction: column; gap: 10px; }
+.dossier-section-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 0 2px; }
+.dossier-section-head h2 { font-size: 15.5px; font-weight: 800; margin: 0; }
+.dossier-section-head > span { font-size: 11.5px; color: var(--muted); }
+
+.dossier .quiz-hints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hint-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 3px; min-height: 82px; padding: 9px 10px; border-radius: 12px;
+  background: var(--bg); border: 1px dashed color-mix(in srgb, var(--accent-2) 30%, var(--line));
+  text-align: center !important; transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.hint-card:hover:not(:disabled) {
+  transform: translateY(-1px); border-style: solid; border-color: var(--accent-2);
+  box-shadow: 0 4px 12px rgba(36, 59, 107, .1);
+}
+.hint-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hint-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.hint-label { color: var(--muted); font-size: 11.5px; font-weight: 700; }
+.hint-badge {
+  font-size: 10px; font-weight: 700; color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 11%, var(--panel));
+  padding: 1px 6px; border-radius: 99px; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
+}
+.hint-value {
+  font-size: 20px; line-height: 1.2; color: var(--accent-2); font-weight: 800;
+}
+.hint-card:not(.is-open) .hint-value {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-2) 12%, var(--panel)); font-size: 16px;
+}
+.hint-card small { font-size: 10.5px; color: var(--muted); line-height: 1.25; }
+.hint-color-dots { display: inline-flex; gap: 5px; margin: 1px 0; }
+.hint-color-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); display: inline-block; }
+
+button.hint-card.is-open,
+button.hint-card.is-open:disabled {
+  opacity: 1; cursor: default; border-style: solid;
+  background: color-mix(in srgb, var(--accent-2) 7%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent-2) 32%, var(--line));
+  box-shadow: 0 2px 8px rgba(36, 59, 107, .06);
+}
+.hint-card.is-open .hint-value { font-size: 13.5px; color: var(--text); }
+.hint-card.is-open .hint-badge { color: var(--muted); background: var(--bg); font-family: ui-monospace, Consolas, monospace; font-size: 9.5px; }
+
+.dossier-guide { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; background: var(--panel); }
+.dossier-guide summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
+.dossier .quiz-setup { grid-template-columns: minmax(0, 1fr) auto; margin-top: 10px; }
+.dossier .quiz-setup label { grid-column: 1 / -1; font-size: 12px; }
+.dossier .quiz-setup .answer-row { min-width: 0; }
+
+@media (max-width: 920px) {
+  .dossier .quiz-play { grid-template-columns: 1fr; padding: 16px; }
+  .dossier .quiz-board { height: min(42vh, 320px); }
+}
+@media (max-width: 520px) {
+  .dossier { padding: 12px 10px 36px; }
+  .dossier .quiz-play { padding: 12px; border-radius: 16px; gap: 14px; }
+  .dossier-scorebar { padding: 10px 12px; flex-wrap: wrap; }
+  .dossier-rank-box { text-align: left; }
+  .dossier .quiz-setup { grid-template-columns: 1fr; }
+  .dossier-section-head { align-items: baseline; flex-wrap: wrap; }
+  .dossier-appbar { padding: 8px 12px; }
+  .dossier-appbar .wiki-name { font-size: 18px; }
+  .hint-card { min-height: 76px; padding: 8px 7px; }
+  .hint-badge { display: none; }
+  .dossier-guide { padding: 12px 14px; }
+}

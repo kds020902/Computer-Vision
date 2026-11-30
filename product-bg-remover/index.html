@@ -150,61 +150,64 @@
   </section>
   </div>
 
-  <div id="gameView" class="wiki" hidden>
-    <aside class="wiki-side" aria-label="누끼피디아 메뉴">
-      <a class="wiki-logo" href="#game" aria-label="누끼피디아 대문">
-          <svg class="wiki-logo-svg" viewBox="0 0 120 120" aria-hidden="true">
-            <defs><linearGradient id="nkRgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(255,0,0)"/><stop offset=".5" stop-color="rgb(0,190,0)"/><stop offset="1" stop-color="rgb(0,80,255)"/></linearGradient></defs>
-            <rect x="14" y="20" width="62" height="70" rx="8" fill="none" stroke="url(#nkRgb)" stroke-width="5" stroke-dasharray="10 7"/>
-            <path d="M30 70 l10-18 9 12 7-9 12 15z" fill="url(#nkRgb)" opacity=".35"/>
-            <circle cx="72" cy="66" r="24" fill="#fff" fill-opacity=".85" stroke="#1f2a44" stroke-width="7"/>
-            <text x="72" y="76" text-anchor="middle" font-size="30" font-weight="800" fill="#1f2a44">?</text>
-            <line x1="89" y1="84" x2="108" y2="103" stroke="#1f2a44" stroke-width="10" stroke-linecap="round"/>
-          </svg>
+  <div id="gameView" class="dossier" hidden>
+    <main class="dossier-main" id="quiz" aria-label="누끼피디아 게임">
+      <div class="dossier-appbar">
+        <button type="button" id="toNormal" class="linklike">← 누끾기</button>
         <span class="wiki-name">누끼피디아</span>
-      </a>
-      <nav class="wiki-nav">
-        <h3>둘러보기</h3>
-        <a href="#wikiQuiz">오늘의 문제</a>
-        <a href="#wikiRules">규칙</a>
-        <a href="#wikiHow">문제 만드는 법</a>
-        <h3>도구</h3>
-        <button type="button" id="toNormal" class="linklike">누끾기(일반 모드)로 가기</button>
-      </nav>
-    </aside>
-    <main class="wiki-main" id="quiz" aria-label="누끼피디아 게임">
-      <div class="wiki-tabs"><span class="on">문서</span><span>문제 사진</span></div>
-      <h1 class="wiki-title" id="wikiQuiz">오늘의 문제: 이 자리에는 무엇이 있었을까?</h1>
-      <p class="wiki-from">누끼피디아, 사라진 상품을 맞히는 백과사전</p>
-      <p class="help">상품을 지우고 그 자리를 주변 배경으로 채운(cv.inpaint) 사진만 보고 무엇이 있었는지 맞힙니다. 힌트는 하나씩 열 수 있고 열 때마다 점수가 깎입니다.</p>
+        <span class="dossier-mode">자유 모드</span>
+      </div>
+      <header class="dossier-intro">
+        <p class="dossier-eyebrow">사라진 상품의 단서를 모아 보세요</p>
+        <h1 id="wikiQuiz">무엇이 있던 자리일까요?</h1>
+        <p class="help">배경 속 빈자리와 숨겨진 상품 도감. 필요한 단서만 열고, 적은 시도로 정답을 찾아보세요.</p>
+      </header>
       <div class="quiz-random">
-        <button id="quizRandom" class="primary" type="button" disabled>🎲 랜덤 문제</button>
-        <span id="quizPackMsg" class="help">준비된 사진 5장 중 하나로, 누를 때마다 브라우저에서 바로 문제를 만듭니다.</span>
+        <button id="quizRandom" class="primary" type="button" disabled>랜덤 문제 시작</button>
+        <span id="quizPackMsg" class="help">사진 5장으로 즐기는 상품 추리. 한 바퀴를 돌 때까지 다른 문제가 나옵니다.</span>
       </div>
     <div id="quizPlay" class="quiz-play" hidden>
-      <div>
+      <div class="dossier-scorebar">
+        <div class="quiz-score">
+          <span class="score-kicker">현재 시도 점수</span>
+          <div class="score-main"><b id="quizScore">0점</b><span class="score-rule">낮을수록 고득점</span></div>
+        </div>
+        <div class="dossier-rank-box">
+          <strong id="quizRating">적은 단서로 도전하세요</strong>
+          <p id="quizProgress">힌트 0개 · 추측 0회</p>
+        </div>
+      </div>
+      <div class="dossier-visual-col">
         <div class="quiz-board">
           <canvas id="quizCanvas" class="quiz-canvas" aria-label="퀴즈 이미지"></canvas>
         </div>
-        <p id="quizCredit" class="quiz-credit"></p>
-      </div>
-      <div class="quiz-side">
-        <div class="quiz-score">점수 <b id="quizScore">100점</b></div>
-        <div id="quizHints" class="quiz-hints"></div>
         <div id="quizColors" class="quiz-colors" aria-label="대표 색 힌트"></div>
-        <form id="quizGuessForm" class="row">
-          <input id="quizGuess" type="text" autocomplete="off" placeholder="무엇일까요?" aria-label="정답 입력" />
-          <button type="submit">확인</button>
-        </form>
-        <p id="quizStatus" class="quiz-status" role="status" aria-live="polite"></p>
-        <div class="row wrap">
-          <button id="quizGiveUp" type="button">포기하고 정답 보기</button>
-          <button id="quizSaveBg" type="button">문제 사진 PNG 저장</button>
+        <p id="quizCredit" class="quiz-credit"></p>
+        <div class="dossier-guess-box">
+          <div class="quiz-wrong-row" aria-label="오답 기록"><span>오답 기록</span><div id="quizWrong" aria-live="polite"></div></div>
+          <form id="quizGuessForm" class="row">
+            <input id="quizGuess" type="text" autocomplete="off" placeholder="어떤 상품이 있었을까요?" aria-label="정답 입력" />
+            <button type="submit" class="primary">추측 +1점</button>
+          </form>
+          <p id="quizStatus" class="quiz-status" role="status" aria-live="polite"></p>
+          <div class="row wrap dossier-actions">
+            <button id="quizGiveUp" type="button">정답 보기</button>
+            <button id="quizNext" type="button" class="primary" hidden>다음 문제 →</button>
+            <button id="quizSaveBg" type="button">문제 사진 PNG 저장</button>
+          </div>
         </div>
+      </div>
+      <div class="quiz-side dossier-cards-col">
+        <div class="dossier-section-head">
+          <h2>상품 비전 도감</h2>
+          <span>원하는 칸만 골라 열기 · 각 +1점</span>
+        </div>
+        <div id="quizHints" class="quiz-hints"></div>
       </div>
     </div>
 
-      <h2 class="wiki-h2" id="wikiHow">문제 만드는 법</h2>
+      <details class="dossier-guide" open>
+      <summary id="wikiHow">내 사진으로 출제하기</summary>
       <p class="help" id="quizNeedResult">누끾기(일반 모드)에서 사진을 넣고 배경 제거를 실행한 뒤, 여기서 정답을 입력하고 문제를 만듭니다.</p>
     <div class="quiz-setup">
       <label for="quizAnswer">정답 (출제자만 입력, 여러 개는 쉼표로)</label>
@@ -216,14 +219,18 @@
       <p id="quizAnswerPreview" class="help answer-preview" hidden></p>
       <p id="quizSetupMsg" class="help">누끾기(일반 모드)에서 배경 제거를 먼저 실행한 뒤 정답을 입력하세요.</p>
     </div>
-
-      <h2 class="wiki-h2" id="wikiRules">규칙</h2>
+      </details>
+      <details class="dossier-guide">
+      <summary id="wikiRules">게임 가이드</summary>
       <ul class="wiki-rules">
-        <li>100점에서 시작합니다. 힌트는 윤곽선 −15, 대표 색 −15, 실루엣 −20, 일부 조각 −25 순서로만 열립니다.</li>
-        <li>오답은 −5점, 포기하면 0점입니다. 맞히거나 포기하면 원래 사진이 공개됩니다.</li>
+        <li>0점에서 시작하며 낮을수록 좋습니다. 힌트는 원하는 순서로 열 수 있고 처음 열 때만 +1점입니다.</li>
+        <li>추측은 정답·오답 모두 한 번에 +1점입니다. 빈 입력은 세지 않습니다.</li>
+        <li>맞히거나 정답 보기를 확인하면 원본 사진과 모든 도감 정보를 공개합니다. 정답 보기로 끝내면 기존 점수는 유지하고 등급은 부여하지 않습니다.</li>
+        <li>크기·체형·둥근 정도·꼭짓점·오목함·표면 무늬·밝기는 사진 속 분리된 영역에서 계산한 단서입니다. 실제 상품의 크기나 재질을 뜻하지 않습니다.</li>
         <li>정답은 띄어쓰기·대소문자·기호를 무시하고 비교하며, 출제자가 쉼표로 적은 여러 표현을 모두 인정합니다.</li>
         <li>큰 상품은 채운 자리에 번진 자국이 남아 위치는 보일 수 있습니다. "무엇이" 있었는지를 맞히는 게임입니다.</li>
       </ul>
+      </details>
     </main>
   </div>
 

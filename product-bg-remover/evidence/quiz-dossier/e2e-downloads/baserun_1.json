@@ -1,0 +1,123 @@
+{
+  "app": {
+    "name": "product-bg-remover",
+    "version": "1.0.0"
+  },
+  "opencv": {
+    "version": "4.13.0",
+    "initMs": 519,
+    "rngSeedSupported": true
+  },
+  "image": {
+    "name": "photo-suitcase.jpg",
+    "original": [
+      500,
+      375
+    ],
+    "work": [
+      500,
+      375
+    ],
+    "hadTransparency": false
+  },
+  "run": {
+    "resultId": 35,
+    "applied": {
+      "roi": {
+        "x": 187,
+        "y": 130,
+        "width": 282,
+        "height": 208
+      },
+      "iterations": 3,
+      "postprocess": false,
+      "mode": "mask",
+      "strokes": [
+        {
+          "kind": "fg",
+          "radius": 12,
+          "points": [
+            {
+              "x": 420.0000184955019,
+              "y": 309.9999966371815
+            },
+            {
+              "x": 420.99999461949034,
+              "y": 310.50000571679146
+            },
+            {
+              "x": 422.0000127787104,
+              "y": 311.00001479640156
+            },
+            {
+              "x": 422.9999889026989,
+              "y": 311.49998184078
+            },
+            {
+              "x": 424.00000706191895,
+              "y": 311.99999092038996
+            },
+            {
+              "x": 424.99998318590735,
+              "y": 312.5
+            },
+            {
+              "x": 426.0000013451274,
+              "y": 313.00000907961004
+            },
+            {
+              "x": 427.00001950434745,
+              "y": 313.50001815922
+            },
+            {
+              "x": 427.9999956283359,
+              "y": 313.9999852035985
+            }
+          ]
+        }
+      ],
+      "baseRun": {
+        "resultId": 34,
+        "imageId": 22,
+        "roi": {
+          "x": 187,
+          "y": 130,
+          "width": 282,
+          "height": 208
+        },
+        "iterations": 1,
+        "postprocess": false,
+        "rngSeed": 12345,
+        "labelsFnv1a": "1baa172f",
+        "opencvVersion": "4.13.0"
+      }
+    },
+    "initMode": "GC_INIT_WITH_MASK",
+    "strokes": 1,
+    "strokePoints": 9,
+    "timings": {
+      "buildMs": 5.800000000745058,
+      "grabCutMs": 331.6000000014901,
+      "postMs": 0.8000000007450581,
+      "totalMs": 338.20000000298023
+    },
+    "roundTripMs": 338.9000000022352,
+    "labelCounts": [
+      128844,
+      664,
+      22073,
+      35919
+    ],
+    "foregroundPixels": 36583,
+    "heapBytes": 268435456,
+    "at": "2026-11-30T13:09:57.143Z",
+    "rngSeed": 12345
+  },
+  "pendingDraft": null,
+  "background": {
+    "kind": "transparent",
+    "color": "#00ff00",
+    "image": null
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+}

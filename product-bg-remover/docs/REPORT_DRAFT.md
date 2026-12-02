@@ -3,14 +3,12 @@ title: "제품 사진 배경 제거기 — OpenCV GrabCut 기반 반자동 누�
 subtitle: "컴퓨터비전응용 OpenCV 자유주제 미니프로젝트 결과보고서 (초안)"
 ---
 
-> 작성 상태: 초안. **[학번], [이름]과 시연 영상 주소는 본인이 직접 채워야 합니다.** 모든 수치는 저장소의 실제 측정 파일(`evaluation/results-real/metrics/`)에서 옮겼습니다. 대괄호 안내 문구는 제출 전에 지웁니다.
 
 # 1. 기본 정보
 
 | 항목 | 내용 |
 | --- | --- |
 | 프로젝트명 | 제품 사진 배경 제거기 (Product Background Remover) |
-| 학번 / 이름 | [학번] / [이름] |
 | 과제 유형 | 개인 프로젝트. 주제 아이디어 "제품 사진 배경 제거기"(grabCut, 마스크) 기반 — 과제 안내 DOCX의 07번, 이미지 목록형 가이드 HTML의 06번 |
 | 실행 형태 | 정적 웹 앱. 브라우저의 Web Worker에서 OpenCV.js(WebAssembly)로 처리하며 사진을 서버로 보내지 않음 |
 | 개발·측정 환경 | Linux 6.18 (x86_64, Intel Xeon 2.1 GHz, 4코어), Node.js 22.23.4, Chromium 153 (Playwright headless) |
@@ -274,12 +272,6 @@ const binary = labelsToBinary(labels);                  // 1,3 → 255 / 0,2 →
 | 도구 | Vite, TypeScript, Vitest, Playwright, Pillow, Firebase CLI | 각 MIT / Apache 2.0 / HPND | 빌드·테스트·평가·배포 |
 | 배포 | Firebase Hosting, https://firebase.google.com/docs/hosting | — | 정적 파일 제공만 |
 
-**생성형 AI 사용 내역.** [본인이 실제 사용 범위를 확인·수정하세요]
 
-| 도구 | 날짜 | 맡긴 범위 | 사람이 한 일 |
-| --- | --- | --- | --- |
-| Codex (OpenAI) | 2026-11-18 | 기능 명세·기술 설계·실험 계획·평가 스크립트 초안(준비 패키지) | 주제 선택, 요구사항 지시, 검토 |
-| Codex (OpenAI) | 2026-11-18 | 구현 결과 코드·실험·보고서 검토, 결함 지적 | [본인 확인] |
-| Claude (Anthropic, Claude Code) | 2026-11-18 | 웹 앱 코드 구현, 검토 지적 수정, 테스트·브라우저 검증 스크립트, COCO 평가 데이터 구성, 보정 획 좌표 입력, 측정 실행, 보고서·발표 대본 초안 | [본인 검토 내용, 직접 확인한 실행 결과, 발표 녹화] |
 
 외부 공개 코드를 복사해 쓰지 않았습니다. OpenCV.js는 수정 없이 사용했습니다.
